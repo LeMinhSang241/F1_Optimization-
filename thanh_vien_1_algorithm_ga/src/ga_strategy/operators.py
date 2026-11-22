@@ -13,8 +13,10 @@ Phân công: Thành viên 1 (Algorithm & GA Lead) tích hợp hoàn chỉnh tài
 """
 
 from typing import List, Tuple, Dict, Optional, Union, Any
-import random
-import numpy as np
+import random as _random
+import itertools
+
+from f1lab.schemas import RuleConfig
 
 
 COMPOUNDS: List[str] = ['Soft', 'Medium', 'Hard']
@@ -111,7 +113,8 @@ def heuristic_weighted_initialization(
     pop_size: int,
     total_laps: int = 53,
     cliff_limits: Optional[Dict[str, int]] = None,
-    deg_coeffs: Optional[Dict[str, Tuple[float, float]]] = None
+    deg_coeffs: Optional[Dict[str, Tuple[float, float]]] = None,
+    rng=None
 ) -> List[List[Tuple[str, int]]]:
     """Khởi tạo quần thể đa dạng cấu trúc theo phân phối thực tế chuyên gia F1:
     - 65% cá thể 1-stop (2 stints)
@@ -121,6 +124,7 @@ def heuristic_weighted_initialization(
     100% cá thể sinh ra đều thỏa mãn ngay luật FIA (dùng ít nhất 2 loại lốp khô khác nhau).
     Hỗ trợ linh hoạt mọi độ dài cuộc đua (Monza 53 vòng, Silverstone 52 vòng, v.v.).
     """
+    random = rng if rng is not None else _random
     if pop_size <= 0:
         return []
 
@@ -142,7 +146,7 @@ def heuristic_weighted_initialization(
         max_p = max(min_p, min(total_laps - MIN_STINT_LENGTH, int(total_laps * 0.68)))
         pit_lap = random.randint(min_p, max_p) if max_p >= min_p else total_laps // 2
         stints = [(c1, pit_lap), (c2, total_laps - pit_lap)]
-        population.append(physics_guided_repair(stints, total_laps, cliff_limits, deg_coeffs))
+        population.append(physics_guided_repair(stints, total_laps, cliff_limits, deg_coeffs, rng=random))
 
     # 2. Nhóm 2-stop: 3 stints (Medium-Hard-Medium, Soft-Hard-Soft, Soft-Medium-Hard, etc.)
     for _ in range(n_2stop):
@@ -160,7 +164,7 @@ def heuristic_weighted_initialization(
             l3 = MIN_STINT_LENGTH
             l2 = max(MIN_STINT_LENGTH, total_laps - l1 - l3)
         stints = [(c1, l1), (c2, l2), (c3, l3)]
-        population.append(physics_guided_repair(stints, total_laps, cliff_limits, deg_coeffs))
+        population.append(physics_guided_repair(stints, total_laps, cliff_limits, deg_coeffs, rng=random))
 
     # 3. Nhóm 3-stop: 4 stints (Chiến lược tấn công tốc lực ngắn)
     for _ in range(n_3stop):
@@ -176,7 +180,7 @@ def heuristic_weighted_initialization(
             l4 = MIN_STINT_LENGTH
             l3 = max(MIN_STINT_LENGTH, total_laps - (l1 + l2 + l4))
         stints = [(c1, l1), (c2, l2), (c3, l3), (c4, l4)]
-        population.append(physics_guided_repair(stints, total_laps, cliff_limits, deg_coeffs))
+        population.append(physics_guided_repair(stints, total_laps, cliff_limits, deg_coeffs, rng=random))
 
     return population
 
@@ -187,7 +191,8 @@ def physics_guided_repair(
     cliff_limits: Optional[Dict[str, int]] = None,
     deg_coeffs: Optional[Dict[str, Tuple[float, float]]] = None,
     min_compounds: int = 2,
-    min_stints: int = 2
+    min_stints: int = 2,
+    rng=None
 ) -> List[Tuple[str, int]]:
     """Toán tử sửa chữa định hướng vật lý (Physics-Guided Repair Operator).
     
@@ -197,6 +202,7 @@ def physics_guided_repair(
     (R3) Độ an toàn cơ học vách lốp: Tối ưu dung sai an toàn (L_max - l_k) dựa trên
          đạo hàm giải tích suy giảm lốp ∇t_deg(a) = d1(c) + 2*d2(c)*a.
     """
+    random = rng if rng is not None else _random
     if total_laps <= 0:
         return []
 
@@ -376,9 +382,11 @@ def adaptive_crossover(
     cliff_limits: Optional[Dict[str, int]] = None,
     deg_coeffs: Optional[Dict[str, Tuple[float, float]]] = None,
     min_compounds: int = 2,
-    min_stints: int = 2
+    min_stints: int = 2,
+    rng=None
 ) -> Tuple[List[Tuple[str, int]], List[Tuple[str, int]]]:
     """Toán tử lai ghép mốc pit chuẩn hóa (Normalized Stint Crossover)."""
+    random = rng if rng is not None else _random
     if random.random() > pc:
         return [tuple(s) for s in parent1], [tuple(s) for s in parent2]
 
@@ -400,8 +408,8 @@ def adaptive_crossover(
             c2[-1][0] = parent1[-1][0]
 
     return (
-        physics_guided_repair(c1, total_laps, cliff_limits, deg_coeffs, min_compounds, min_stints),
-        physics_guided_repair(c2, total_laps, cliff_limits, deg_coeffs, min_compounds, min_stints)
+        physics_guided_repair(c1, total_laps, cliff_limits, deg_coeffs, min_compounds, min_stints, rng=random),
+        physics_guided_repair(c2, total_laps, cliff_limits, deg_coeffs, min_compounds, min_stints, rng=random)
     )
 
 
@@ -412,14 +420,16 @@ def tri_level_mutation(
     cliff_limits: Optional[Dict[str, int]] = None,
     deg_coeffs: Optional[Dict[str, Tuple[float, float]]] = None,
     min_compounds: int = 2,
-    min_stints: int = 2
+    min_stints: int = 2,
+    rng=None
 ) -> List[Tuple[str, int]]:
     """Toán tử Đột biến Đa hình thái 3 Cấp độ (Tri-Level Polymorphic Mutation: Micro, Meso, Macro)."""
+    random = rng if rng is not None else _random
     if random.random() > pm:
         return [tuple(s) for s in individual]
 
     if not individual:
-        return physics_guided_repair([], total_laps, cliff_limits, deg_coeffs, min_compounds, min_stints)
+        return physics_guided_repair([], total_laps, cliff_limits, deg_coeffs, min_compounds, min_stints, rng=random)
 
     mutated = [list(s) for s in individual]
     rand_choice = random.random()
@@ -505,9 +515,79 @@ def tri_level_mutation(
             merged_comp = 'Hard' if merged_len > 25 else ('Medium' if merged_len > 18 else c1)
             mutated = mutated[:idx] + [[merged_comp, merged_len]] + mutated[idx + 2:]
 
-    return physics_guided_repair(mutated, total_laps, cliff_limits, deg_coeffs, min_compounds, min_stints)
+    return physics_guided_repair(mutated, total_laps, cliff_limits, deg_coeffs, min_compounds, min_stints, rng=random)
 
 
 # Aliases for backward compatibility
 repair_operator = physics_guided_repair
 adaptive_mutation = tri_level_mutation
+
+
+def repair_to_rules(individual, total_laps, cliff_limits, deg_coeffs, rules: RuleConfig, rng):
+    """Rule-aware boundary repair used by optimizers, not by historical operator tests.
+
+    Compound sequences are tiny (at most four stints in the default experiment).
+    Enumerating those sequences guarantees compound/adjacency/hard-capacity repair
+    without obtaining or seeding an exact optimal pit strategy from DP.
+    """
+    minimum = rules.min_stint_length
+    lower = max(rules.min_stops + 1, rules.min_compounds)
+    upper = min(rules.max_stops + 1, total_laps // minimum)
+    if lower > upper:
+        raise ValueError("no feasible strategy for the requested stint/stop constraints")
+    # Guard exponential configuration errors rather than hanging a local worker.
+    if upper > 8:
+        raise ValueError("GA repair supports at most 8 stints; lower max_stops")
+    raw = [[c if c in COMPOUNDS else rng.choice(COMPOUNDS), max(minimum, int(length))]
+           for c, length in individual] if individual else [[rng.choice(COMPOUNDS), total_laps]]
+    while len(raw) > upper:
+        i = min(range(len(raw) - 1), key=lambda j: raw[j][1] + raw[j + 1][1])
+        raw[i:i + 2] = [[raw[i][0], raw[i][1] + raw[i + 1][1]]]
+    while len(raw) < lower:
+        i = max(range(len(raw)), key=lambda j: raw[j][1])
+        c, length = raw[i]
+        raw[i:i + 1] = [[c, max(minimum, length // 2)],
+                        [rng.choice([other for other in COMPOUNDS if other != c]), max(minimum, length - length // 2)]]
+
+    # Prefer preserving the proposed compounds. Only change them for feasibility.
+    while True:
+        original = tuple(c for c, _ in raw)
+        original_caps = [cliff_limits[c] if rules.cliff_mode == "hard" else total_laps for c in original]
+        if (len(set(original)) >= rules.min_compounds and min(original_caps) >= minimum
+                and sum(original_caps) >= total_laps
+                and (rules.allow_same_compound or all(a != b for a, b in zip(original, original[1:])))):
+            compounds, caps = original, original_caps
+            break
+        candidates = []
+        for seq in itertools.product(COMPOUNDS, repeat=len(raw)):
+            if len(set(seq)) < rules.min_compounds:
+                continue
+            if not rules.allow_same_compound and any(a == b for a, b in zip(seq, seq[1:])):
+                continue
+            caps = [cliff_limits[c] if rules.cliff_mode == "hard" else total_laps for c in seq]
+            if min(caps) < minimum or sum(caps) < total_laps:
+                continue
+            changes = sum(c != raw[i][0] for i, c in enumerate(seq))
+            candidates.append((changes, seq, caps))
+        if candidates:
+            _, compounds, caps = min(candidates, key=lambda item: item[0])
+            break
+        if len(raw) >= upper:
+            raise ValueError("no feasible strategy within hard tyre limits and stop bounds")
+        i = max(range(len(raw)), key=lambda j: raw[j][1])
+        c, length = raw[i]
+        raw[i:i + 1] = [[c, length // 2], [c, length - length // 2]]
+
+    lengths = [max(minimum, min(cap, raw[i][1])) for i, cap in enumerate(caps)]
+    while sum(lengths) > total_laps:
+        available = [i for i, length in enumerate(lengths) if length > minimum]
+        i = max(available, key=lambda j: (max(0, lengths[j] - cliff_limits[compounds[j]]),
+                                         tyre_deg_derivative(compounds[j], lengths[j], deg_coeffs)))
+        lengths[i] -= 1
+    while sum(lengths) < total_laps:
+        available = [i for i, length in enumerate(lengths) if length < caps[i]]
+        i = min(available, key=lambda j: (
+            max(0, lengths[j] + 1 - cliff_limits[compounds[j]]),
+            tyre_deg_derivative(compounds[j], lengths[j] + 1, deg_coeffs)))
+        lengths[i] += 1
+    return list(zip(compounds, lengths))

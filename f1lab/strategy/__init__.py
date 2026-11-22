@@ -1,0 +1,1 @@
+"""Analytical strategy evaluation and exact finite reference."""

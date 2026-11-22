@@ -1,8 +1,6 @@
 from typing import Dict, Tuple, Any
 import numpy as np
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
+import math
 
 THERMAL_COEFFICIENTS: Dict[str, Dict[str, float]] = {
     "Soft": {"kappa1": 0.30, "kappa2": 1.80, "theta2": 1.20},
@@ -13,6 +11,8 @@ THERMAL_COEFFICIENTS: Dict[str, Dict[str, float]] = {
 T_REF: float = 42.0
 
 def relative_temperature_delta(t_track: float, t_ref: float = T_REF) -> float:
+    if not math.isfinite(t_track) or not math.isfinite(t_ref) or t_ref <= 0:
+        raise ValueError("temperature must be finite and reference temperature must be positive")
     return (t_track - t_ref) / t_ref
 
 def adjust_degradation_parameters(
@@ -20,7 +20,9 @@ def adjust_degradation_parameters(
     d1_nominal: float,
     d2_nominal: float,
     t_track: float,
-    t_ref: float = T_REF
+    t_ref: float = T_REF,
+    *,
+    minimum_fractions: Tuple[float, float] = (0.20, 0.10)
 ) -> Tuple[float, float]:
     delta_t = relative_temperature_delta(t_track, t_ref)
     coeffs = THERMAL_COEFFICIENTS.get(compound, {"kappa1": 0.20, "kappa2": 1.00, "theta2": 0.50})
@@ -32,13 +34,17 @@ def adjust_degradation_parameters(
     thermal_runaway = max(0.0, delta_t) ** 2
     d2_adj = d2_nominal * (1.0 + k2 * delta_t + th2 * thermal_runaway)
     
-    return max(0.0, d1_adj), max(0.0, d2_adj)
+    return max(d1_nominal * minimum_fractions[0], d1_adj), max(d2_nominal * minimum_fractions[1], d2_adj)
 
 def plot_temperature_sensitivity(
     base_params: Dict[str, Dict[str, float]],
     temperatures: Tuple[float, float, float] = (32.0, 42.0, 54.0),
     save_path: str = "tyre/figures/fig_tyre_temperature_sensitivity.png"
 ) -> None:
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 6))
     
     colors = {"Soft": "#e10600", "Medium": "#ffd100", "Hard": "#ffffff"}

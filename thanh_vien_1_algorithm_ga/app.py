@@ -8,9 +8,10 @@ import matplotlib.pyplot as plt
 import numpy as np
 import time
 
-from src.tyre_model.pirelli_physics import PirelliPhysicsTyreModel
-from src.simulator.race_sim import F1RaceSimulator
-from src.ga_strategy.optimizer import F1StrategyGAOptimizer
+from f1lab.config import load_model_profile
+from thanh_vien_1_algorithm_ga.src.tyre_model.pirelli_physics import PirelliPhysicsTyreModel
+from thanh_vien_1_algorithm_ga.src.simulator.race_sim import F1RaceSimulator
+from thanh_vien_1_algorithm_ga.src.ga_strategy.optimizer import F1StrategyGAOptimizer
 
 st.set_page_config(
     page_title="F1 Pit-Stop Strategy Optimizer (GA)",
@@ -32,9 +33,14 @@ race_choice = st.sidebar.selectbox(
 )
 
 circuit_name = "Silverstone" if "Silverstone" in race_choice else "Monza"
-total_laps = 53 if circuit_name == "Monza" else 52
-default_pit_loss = 23.2 if circuit_name == "Monza" else 21.5
-default_t_ref = 30.0 if circuit_name == "Monza" else 28.0
+model_source = st.sidebar.selectbox("Model profile", ["Legacy nominal", "Fitted JSON artifact (origin unverified)"])
+profile_id = ("legacy_" if model_source == "Legacy nominal" else "artifact_") + circuit_name.lower()
+profile = load_model_profile(profile_id)
+total_laps = profile.total_laps
+default_pit_loss = profile.pit_loss
+default_t_ref = profile.t_ref
+st.sidebar.caption(f"Profile: {profile.id} · quality: {profile.provenance.quality}")
+seed = st.sidebar.number_input("Optimizer seed", min_value=0, value=42, step=1)
 
 pit_loss = st.sidebar.slider(
     "Tổn thất thời gian vào Pit (Pit Loss - Giây)",
@@ -67,14 +73,14 @@ with col1:
 if run_btn:
     with st.spinner("Đang chạy Giải thuật Di truyền qua các thế hệ..."):
         start_time = time.time()
-        tyre_model = PirelliPhysicsTyreModel(track=circuit_name, t_track=track_temp, t_ref=default_t_ref)
+        tyre_model = PirelliPhysicsTyreModel(profile=profile, t_track=track_temp)
         simulator = F1RaceSimulator(total_laps=total_laps, pit_loss=pit_loss, tyre_model=tyre_model)
         optimizer = F1StrategyGAOptimizer(
             simulator=simulator,
             pop_size=pop_size,
             generations=generations
         )
-        best_strategy, best_time, details = optimizer.optimize()
+        best_strategy, best_time, details = optimizer.optimize(seed=int(seed))
         exec_duration = time.time() - start_time
 
     st.success(f"Tối ưu hoàn tất trong {exec_duration:.2f} giây!")
@@ -104,6 +110,7 @@ if run_btn:
         ax.legend()
         ax.grid(True, alpha=0.3)
         st.pyplot(fig)
+        plt.close(fig)
 
         # Biểu đồ phân bổ lốp (Timeline)
         fig2, ax2 = plt.subplots(figsize=(8, 1.8))
@@ -123,3 +130,4 @@ if run_btn:
         ax2.set_xlabel("Vòng đua (Laps)")
         ax2.set_title("Timeline Chiến lược Lốp Tối ưu")
         st.pyplot(fig2)
+        plt.close(fig2)

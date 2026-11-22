@@ -5,11 +5,11 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 
 import json
 import argparse
+from pathlib import Path
+import hashlib
+from datetime import datetime, timezone
 from typing import Dict, Any, List
 import numpy as np
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 
 from tyre.fitter import WLSFitter, isolate_response_variable
 from tyre.metrics import calculate_metrics
@@ -99,7 +99,13 @@ def generate_circuit_telemetry(circuit_key: str, seed: int = 42) -> Dict[str, Di
         
     return dataset
 
-def run_training_pipeline(circuit_key: str, weighting: str = "inverse_age_variance", seed: int = 42) -> Dict[str, Any]:
+def run_training_pipeline(circuit_key: str, weighting: str = "inverse_age_variance", seed: int = 42,
+                          output_root=None, *, make_plots: bool = True) -> Dict[str, Any]:
+    """Fit synthetic telemetry. Write new artifacts, not archived model files."""
+    if weighting not in ("inverse_age_variance", "uniform"):
+        raise ValueError("weighting must be inverse_age_variance or uniform")
+    root = (Path(output_root).resolve() if output_root is not None
+            else Path(__file__).resolve().parents[1] / "output/training")
     cfg = CIRCUITS_CONFIG[circuit_key]
     data = generate_circuit_telemetry(circuit_key, seed=seed)
     fitter = WLSFitter(tikhonov_lambda=1e-9, delta_huber=1.2)
@@ -155,20 +161,32 @@ def run_training_pipeline(circuit_key: str, weighting: str = "inverse_age_varian
         }
 
     for d in ["tyre/models", "models", "tyre/figures", "figures"]:
-        os.makedirs(d, exist_ok=True)
+        (root / d).mkdir(parents=True, exist_ok=True)
         
     model_payload = {
+        "schema_version": 1,
         "circuit": circuit_key,
         "circuit_name": cfg["name"],
         "total_laps": cfg["total_laps"],
         "alpha_fuel": cfg["alpha_fuel"],
         "gamma_track": cfg["gamma_track"],
         "t_pit": cfg["t_pit"],
-        "compounds": fitted_params
+        "t_ref": 30.0 if circuit_key == "monza" else 28.0,
+        "compounds": fitted_params,
+        "provenance": {
+            "quality": "synthetic_fit", "source": "tyre.train.generate_circuit_telemetry",
+            "notes": "WLS fit to generated synthetic samples, not downloaded race telemetry.",
+            "seed": seed, "weighting": weighting,
+            "created_at": datetime.now(timezone.utc).isoformat(),
+            "generator_configuration_sha256": hashlib.sha256(
+                json.dumps(cfg, sort_keys=True).encode("utf-8")).hexdigest(),
+            "fitter": {"tikhonov_lambda": fitter.tikhonov_lambda,
+                       "delta_huber": fitter.delta_huber, "max_irls_iter": fitter.max_irls_iter},
+        },
     }
     
     for path in [f"tyre/models/tyre_params_{circuit_key}.json", f"models/tyre_params_{circuit_key}.json"]:
-        with open(path, "w", encoding="utf-8") as f:
+        with open(root / path, "w", encoding="utf-8") as f:
             json.dump(model_payload, f, indent=2)
 
     max_l = max(cp["l_max"] for cp in cfg["compounds"].values())
@@ -188,6 +206,8 @@ def run_training_pipeline(circuit_key: str, weighting: str = "inverse_age_varian
         tensor_data[c_name] = c_tensor
 
     tensor_payload = {
+        "schema_version": 1,
+        "provenance": model_payload["provenance"],
         "circuit": circuit_key,
         "dimensions": {
             "compounds": c_names,
@@ -198,8 +218,15 @@ def run_training_pipeline(circuit_key: str, weighting: str = "inverse_age_varian
     }
     
     for path in [f"tyre/models/lookup_tensor_{circuit_key}.json", f"models/lookup_tensor_{circuit_key}.json"]:
-        with open(path, "w", encoding="utf-8") as f:
+        with open(root / path, "w", encoding="utf-8") as f:
             json.dump(tensor_payload, f, indent=2)
+
+    if not make_plots:
+        return model_payload
+
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
 
     fig, ax = plt.subplots(figsize=(10, 6))
     fig.patch.set_facecolor("#15151e")
@@ -224,7 +251,7 @@ def run_training_pipeline(circuit_key: str, weighting: str = "inverse_age_varian
     plt.tight_layout()
     
     for path in [f"tyre/figures/fit_validation_{circuit_key}.png", f"figures/fit_validation_{circuit_key}.png"]:
-        plt.savefig(path, dpi=300, facecolor=fig.get_facecolor(), edgecolor="none")
+        plt.savefig(root / path, dpi=300, facecolor=fig.get_facecolor(), edgecolor="none")
     plt.close()
     
     return model_payload
@@ -234,9 +261,12 @@ def main() -> None:
     parser.add_argument("--circuit", type=str, default="monza", choices=["monza", "silverstone"])
     parser.add_argument("--weighting", type=str, default="inverse_age_variance")
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--output-root", type=Path)
+    parser.add_argument("--no-plots", action="store_true")
     args = parser.parse_args()
     
-    res = run_training_pipeline(args.circuit, args.weighting, args.seed)
+    res = run_training_pipeline(args.circuit, args.weighting, args.seed,
+                                output_root=args.output_root, make_plots=not args.no_plots)
     print(f"Successfully trained tyre model for {args.circuit.upper()}")
     for c_name, cp in res["compounds"].items():
         m = cp["metrics"]

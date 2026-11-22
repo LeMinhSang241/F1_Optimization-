@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "profiles": {
+    "legacy_monza": {
+      "circuit": "Monza", "total_laps": 53, "pit_loss": 23.2,
+      "alpha_fuel": 0.058, "gamma_track": 0.022, "t_ref": 30.0,
+      "compounds": {
+        "Soft": {"t_base": 81.5, "d1": 0.12, "d2": 0.005, "l_max": 22, "code": "C4"},
+        "Medium": {"t_base": 82.2, "d1": 0.07, "d2": 0.002, "l_max": 35, "code": "C3"},
+        "Hard": {"t_base": 83.0, "d1": 0.04, "d2": 0.001, "l_max": 48, "code": "C2"}
+      }
+    },
+    "legacy_silverstone": {
+      "circuit": "Silverstone", "total_laps": 52, "pit_loss": 21.5,
+      "alpha_fuel": 0.062, "gamma_track": 0.025, "t_ref": 28.0,
+      "compounds": {
+        "Soft": {"t_base": 89.2, "d1": 0.145, "d2": 0.0065, "l_max": 18, "code": "C3"},
+        "Medium": {"t_base": 89.85, "d1": 0.085, "d2": 0.0028, "l_max": 30, "code": "C2"},
+        "Hard": {"t_base": 90.6, "d1": 0.05, "d2": 0.0014, "l_max": 42, "code": "C1"}
+      }
+    }
+  },
+  "artifacts": {
+    "artifact_monza": {"file": "tyre_params_monza.json", "t_ref": 30.0},
+    "artifact_silverstone": {"file": "tyre_params_silverstone.json", "t_ref": 28.0}
+  }
+}

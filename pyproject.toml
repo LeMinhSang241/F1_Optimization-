@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "f1-optimization-lab"
+version = "0.1.0"
+description = "Reproducible analytical F1 strategy experiments"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "scipy>=1.10"]
+
+[project.optional-dependencies]
+data = ["pandas>=2", "fastf1>=3.1", "pyarrow>=12"]
+plots = ["matplotlib>=3.7", "seaborn>=0.12"]
+web = ["fastapi>=0.111", "uvicorn>=0.29", "pydantic>=2"]
+legacy = ["scikit-learn>=1.2.2", "streamlit>=1.28", "matplotlib>=3.7"]
+test = ["pytest>=7.3"]
+
+[project.scripts]
+f1lab = "f1lab.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["f1lab*", "tyre*", "thanh_vien_1_algorithm_ga*"]
+exclude = ["*.tests*"]
+
+[tool.setuptools.package-data]
+f1lab = ["data/*.json"]
+tyre = ["models/tyre_params_*.json"]

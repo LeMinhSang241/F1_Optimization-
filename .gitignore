@@ -1,3 +1,10 @@
 .venv/
 __pycache__/
 *.pyc
+*.egg-info/
+build/
+dist/
+output/
+.pytest_cache/
+node_modules/
+data/cache*/

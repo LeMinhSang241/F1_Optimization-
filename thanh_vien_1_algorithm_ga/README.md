@@ -1,4 +1,10 @@
 # THÀNH VIÊN 1: GIẢI THUẬT DI TRUYỀN THÍCH NGHI ĐỘNG (DAGA-F1)
+
+> **Lưu ý phiên bản:** các bảng benchmark và khẳng định hiệu năng dưới đây là
+> tài liệu lịch sử, không phải kết quả kiểm chứng của implementation hiện tại.
+> Standard GA/DP/model loading đã được sửa để dùng chung rules và lưu raw runs;
+> hãy chạy lại benchmark theo `/home/hexx/F1_Optimization-/README.md` trước khi
+> dùng số liệu trong báo cáo. Audit: `/home/hexx/F1_Optimization-/docs/model_audit.md`.
 ## Dynamic Adaptive Genetic Algorithm for F1 Pit-Stop & Tyre Strategy Optimization
 **Đơn vị:** Nhóm Đề án DS106 — Khoa Khoa học Dữ liệu, Trường ĐH Công nghệ Thông tin (UIT - ĐHQG-HCM)  
 **Phân công:** Thành viên 1 (Algorithm & GA Lead)  
@@ -99,17 +105,17 @@ thanh_vien_1_algorithm_ga/
 
 ## 4. HƯỚNG DẪN CHẠY KIỂM THỬ VÀ MÔ PHỎNG
 
-### Chạy toàn bộ 49 test cases tự động:
+### Chạy bộ test legacy:
 ```bash
-python -m unittest discover tests
+python -m unittest discover -s /home/hexx/F1_Optimization-/thanh_vien_1_algorithm_ga/tests
 ```
 
 ### Chạy kịch bản thực nghiệm đối chứng học thuật (10 seeds):
 ```bash
-python src/benchmark/run_comparison.py
+python -m f1lab benchmark --seeds 10 --output /home/hexx/F1_Optimization-/output/benchmark.json
 ```
 
 ### Khởi chạy bảng điều khiển tương tác (Streamlit Dashboard):
 ```bash
-streamlit run app.py
+python -m streamlit run /home/hexx/F1_Optimization-/thanh_vien_1_algorithm_ga/app.py
 ```

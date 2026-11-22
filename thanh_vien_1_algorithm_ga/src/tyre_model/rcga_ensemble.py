@@ -6,9 +6,6 @@ Phân công: Thành viên 3 (Tyre Degradation Modeler).
 
 from typing import Dict, List, Tuple, Optional
 import numpy as np
-from sklearn.linear_model import Ridge
-from sklearn.preprocessing import PolynomialFeatures
-from sklearn.pipeline import make_pipeline
 
 
 class RealValuedGATyreEnsemble:
@@ -17,12 +14,29 @@ class RealValuedGATyreEnsemble:
     """
 
     def __init__(self, base_models: Optional[List] = None):
-        self.base_models = base_models or [
-            make_pipeline(PolynomialFeatures(degree=1), Ridge()),
-            make_pipeline(PolynomialFeatures(degree=2), Ridge()),
-        ]
-        self.weights = np.ones(len(self.base_models)) / len(self.base_models)
+        # The legacy analytical predictor does not use learned ensemble weights.
+        self._base_models = base_models
+        num_models = len(base_models) if base_models else 2
+        self.weights = np.ones(num_models) / num_models
         self.is_fitted = False
+
+    @property
+    def base_models(self):
+        """Load optional sklearn training models only when requested."""
+        if self._base_models is None:
+            try:
+                from sklearn.linear_model import Ridge
+                from sklearn.preprocessing import PolynomialFeatures
+                from sklearn.pipeline import make_pipeline
+            except ImportError as error:
+                raise RuntimeError("Ensemble training requires scikit-learn; install f1-optimization-lab[legacy].") from error
+            self._base_models = [make_pipeline(PolynomialFeatures(degree=degree), Ridge())
+                                 for degree in (1, 2)]
+        return self._base_models
+
+    @base_models.setter
+    def base_models(self, value):
+        self._base_models = value
 
     def optimize_weights_rcga(
         self,
