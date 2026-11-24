@@ -1,0 +1,19 @@
+{
+  "name": "Five-lap Arena against a fixed field with rotated grid",
+  "description": "Each candidate runs separately against the same two fixed controls. environment_seed modulo3 rotates all three grid positions. Timing over this finite deterministic design is descriptive; no IID p-value is claimed. Physical pit_service_s is stationary hold, not total pit loss.",
+  "scenarios": [{
+    "model_profile": "synthetic_generic", "model_mode": "full_2d", "race_mode": "arena", "track_id": "monza", "total_laps": 5,
+    "temperature_c": 30, "timestep_s": 0.05, "sample_interval_s": 1.0, "max_time_s": 1300, "pit_service_s": 2.5,
+    "dirty_air": true, "collisions": false, "off_track": false, "random_sc": false, "grid_rotation": true,
+    "rules": {"min_stint_length": 1, "min_stops": 1, "max_stops": 2, "min_compounds": 2},
+    "reference_field": [
+      {"id": "reference-balanced", "name": "Fixed medium-hard", "color": "#88aaff", "strategy": [["Medium", 2], ["Hard", 3]], "pace": "balanced", "racing_line": "center", "replan": false},
+      {"id": "reference-save", "name": "Fixed hard-medium save", "color": "#ffaa88", "strategy": [["Hard", 3], ["Medium", 2]], "pace": "save", "racing_line": "center", "replan": false}
+    ]
+  }],
+  "solvers": ["daga", "sga", "greedy"], "paces": ["balanced"], "racing_lines": ["center"],
+  "optimizer_seeds": [11, 22], "environment_seeds": [0, 1, 2],
+  "optimizer": {"population": 12, "generations": 4, "evaluation_budget": 48},
+  "replay_policy": {"mode": "top", "count": 1},
+  "limits": {"max_runs": 30, "max_evaluations": 1000000}
+}

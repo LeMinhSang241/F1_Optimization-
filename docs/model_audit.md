@@ -1,8 +1,12 @@
-# Analytical model audit — Phase 1
+# Model integration audit
 
-Status: analytical foundation implemented. Multi-track physics, race engine,
-batch persistence and React replay are **not implemented yet**. See
-`/home/hexx/F1_Optimization-/implementation_plan.md` for the full approved scope.
+The analytical foundation below is preserved. The checkout now also implements
+multi-track physical dynamics, Ghost/Arena, local batch persistence/API and React
+replay/results. Those are explicitly estimated separate models, **not** evidence
+that every analytical time coefficient has a physically calibrated equivalent.
+See [physics model](physics_model.md), [experiment protocol](experiment_protocol.md)
+and [implementation checkpoints](../implementation_plan.md). Phase-1 verification
+numbers below are historical checkpoints, not the final integrated test count.
 
 ## Single numerical path
 
@@ -78,8 +82,12 @@ physics-aware repair with DAGA; this is disclosed, **not** presented as an
 independent textbook GA with all heuristics removed. DAGA adds weighted
 initialization, adaptive rates and diversity-triggered mutation boosts.
 
-Current ablation switches: adaptive cooling, chaos and structural mutation.
-A full physics-repair ablation and experiment matrix are still pending.
+Ablation switches now include adaptive cooling, chaos, structural mutation and
+`physics_repair`. Disabling repair guidance bypasses inner crossover/mutation
+heuristics, uses uniform initialization and neutral random legal lap allocation;
+required feasibility repair remains. The manifest labels `neutral_feasibility`
+versus `gradient_guided`. Batch matrices cross these treatments with seed,
+pace/line and explicit snapshot replanning while preserving cohort identities.
 Both solvers report actual fitness evaluation counts; raw results contain
 strategy, score, validity, history, runtime and paired seed. No outcome is
 declared statistically significant merely because a test ran successfully.
@@ -98,13 +106,17 @@ limits, field bunching or a persistent event schedule. Those require the
 planned race engine. Its scope is serialized as
 `immediate_box_vs_existing_stay_plan`.
 
-## Remaining legacy branch
+## Legacy compatibility and data bridge
 
-`/home/hexx/F1_Optimization-/tyre/simulator.py` still exposes its historical
-standalone solvers, restricted compound GA and hard-coded Monte Carlo example.
-It is not used by the new CLI/benchmark/reference. Its migration to a general
-event/experiment runner is pending; do not mix its Monte Carlo outputs with
-the new benchmark as independent calibrated evidence.
+[Standalone simulator](../tyre/simulator.py) now delegates model/rules/evaluation,
+DP and GA to the shared numerical core, preserving legacy return facades.
+Monte Carlo accepts configurable contestants and common pre-generated lap-window
+schedules. Its limited analytical SC pit-cost-only assumption is labelled;
+it is not physical field dynamics. Full physical paired experiments use the
+new runner and engine instead. The optional FastF1 loader cleans pit/flag/outlier
+rows with an explicit report and records insufficient pit-loss evidence rather
+than silently returning 22 seconds; [data-source notes](data_sources.md) describe
+mock-tested versus actual-data capabilities.
 
 WLS fitting still uses clipped unconstrained normal-equation coefficients,
 not an exact constrained least-squares solver. Physical interpretation and

@@ -383,7 +383,8 @@ def adaptive_crossover(
     deg_coeffs: Optional[Dict[str, Tuple[float, float]]] = None,
     min_compounds: int = 2,
     min_stints: int = 2,
-    rng=None
+    rng=None,
+    physics_repair: bool = True,
 ) -> Tuple[List[Tuple[str, int]], List[Tuple[str, int]]]:
     """Toán tử lai ghép mốc pit chuẩn hóa (Normalized Stint Crossover)."""
     random = rng if rng is not None else _random
@@ -407,6 +408,8 @@ def adaptive_crossover(
             c1[-1][0] = parent2[-1][0]
             c2[-1][0] = parent1[-1][0]
 
+    if not physics_repair:
+        return [tuple(s) for s in c1], [tuple(s) for s in c2]
     return (
         physics_guided_repair(c1, total_laps, cliff_limits, deg_coeffs, min_compounds, min_stints, rng=random),
         physics_guided_repair(c2, total_laps, cliff_limits, deg_coeffs, min_compounds, min_stints, rng=random)
@@ -421,7 +424,8 @@ def tri_level_mutation(
     deg_coeffs: Optional[Dict[str, Tuple[float, float]]] = None,
     min_compounds: int = 2,
     min_stints: int = 2,
-    rng=None
+    rng=None,
+    physics_repair: bool = True,
 ) -> List[Tuple[str, int]]:
     """Toán tử Đột biến Đa hình thái 3 Cấp độ (Tri-Level Polymorphic Mutation: Micro, Meso, Macro)."""
     random = rng if rng is not None else _random
@@ -515,6 +519,8 @@ def tri_level_mutation(
             merged_comp = 'Hard' if merged_len > 25 else ('Medium' if merged_len > 18 else c1)
             mutated = mutated[:idx] + [[merged_comp, merged_len]] + mutated[idx + 2:]
 
+    if not physics_repair:
+        return [tuple(s) for s in mutated]
     return physics_guided_repair(mutated, total_laps, cliff_limits, deg_coeffs, min_compounds, min_stints, rng=random)
 
 
@@ -523,7 +529,7 @@ repair_operator = physics_guided_repair
 adaptive_mutation = tri_level_mutation
 
 
-def repair_to_rules(individual, total_laps, cliff_limits, deg_coeffs, rules: RuleConfig, rng):
+def repair_to_rules(individual, total_laps, cliff_limits, deg_coeffs, rules: RuleConfig, rng, *, physics_guided=True):
     """Rule-aware boundary repair used by optimizers, not by historical operator tests.
 
     Compound sequences are tiny (at most four stints in the default experiment).
@@ -581,13 +587,15 @@ def repair_to_rules(individual, total_laps, cliff_limits, deg_coeffs, rules: Rul
     lengths = [max(minimum, min(cap, raw[i][1])) for i, cap in enumerate(caps)]
     while sum(lengths) > total_laps:
         available = [i for i, length in enumerate(lengths) if length > minimum]
-        i = max(available, key=lambda j: (max(0, lengths[j] - cliff_limits[compounds[j]]),
-                                         tyre_deg_derivative(compounds[j], lengths[j], deg_coeffs)))
+        i = (max(available, key=lambda j: (max(0, lengths[j] - cliff_limits[compounds[j]]),
+                                          tyre_deg_derivative(compounds[j], lengths[j], deg_coeffs)))
+             if physics_guided else rng.choice(available))
         lengths[i] -= 1
     while sum(lengths) < total_laps:
         available = [i for i, length in enumerate(lengths) if length < caps[i]]
-        i = min(available, key=lambda j: (
+        i = (min(available, key=lambda j: (
             max(0, lengths[j] + 1 - cliff_limits[compounds[j]]),
             tyre_deg_derivative(compounds[j], lengths[j] + 1, deg_coeffs)))
+             if physics_guided else rng.choice(available))
         lengths[i] += 1
     return list(zip(compounds, lengths))

@@ -1,4 +1,8 @@
-"""Validated numerical contracts. Web/physics schemas belong to later phases."""
+"""Validated numerical contracts shared by analytical and physical strategy rules.
+
+Physical state contracts live in physics/vehicle.py and tracks/geometry.py;
+experiment and HTTP manifests are finite, validated JSON data at the boundary.
+"""
 
 from dataclasses import asdict, dataclass, field
 import math

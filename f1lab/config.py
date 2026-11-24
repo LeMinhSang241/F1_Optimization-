@@ -6,7 +6,7 @@ from importlib.resources import files
 import json
 from pathlib import Path
 
-from .schemas import CompoundParameters, ModelProfile, SourceProvenance
+from .schemas import CompoundParameters, ModelProfile, SourceProvenance, RuleConfig, finite_number, integer
 
 
 def configuration_hash(snapshot: dict) -> str:
@@ -62,9 +62,12 @@ def load_model_profile(profile_id: str = "legacy_monza", **overrides) -> ModelPr
     resource = files("f1lab").joinpath("data/model_profiles.json")
     catalog = json.loads(resource.read_text())
     if profile_id in catalog["profiles"]:
-        profile = _parse_profile(catalog["profiles"][profile_id], profile_id, SourceProvenance(
+        entry = catalog["profiles"][profile_id]
+        metadata = entry.get("provenance", {})
+        profile = _parse_profile(entry, profile_id, SourceProvenance(
             source="f1lab/data/model_profiles.json", checksum=hashlib.sha256(resource.read_bytes()).hexdigest(),
-            notes="Preserved nominal analytical coefficients; not a real-telemetry calibration.",
+            quality=metadata.get("quality", "legacy_unverified"),
+            notes=metadata.get("notes", "Preserved nominal analytical coefficients; not a real-telemetry calibration."),
         ))
     elif profile_id in catalog["artifacts"]:
         entry = catalog["artifacts"][profile_id]
@@ -77,3 +80,56 @@ def load_model_profile(profile_id: str = "legacy_monza", **overrides) -> ModelPr
     if set(overrides) - allowed:
         raise ValueError(f"unsupported profile overrides: {set(overrides) - allowed}")
     return replace(profile, **overrides) if overrides else profile
+
+
+def resolve_model(scenario: dict):
+    """Resolve user-customized coefficients without overwriting source artifacts."""
+    from .models.tyre import AnalyticalTyreModel
+
+    if not isinstance(scenario, dict):
+        raise ValueError("scenario must be an object")
+    profile = load_model_profile(scenario.get("model_profile", "legacy_monza"))
+    overrides = scenario.get("model_overrides", {})
+    if not isinstance(overrides, dict):
+        raise ValueError("model_overrides must be an object")
+    allowed = {"compounds", "total_laps", "pit_loss", "alpha_fuel", "gamma_track", "t_ref"}
+    if set(overrides) - allowed:
+        raise ValueError(f"unsupported model_overrides: {sorted(set(overrides) - allowed)}")
+    updates = {key: value for key, value in overrides.items() if key != "compounds"}
+    if "compounds" in overrides:
+        compounds = overrides["compounds"]
+        if not isinstance(compounds, dict) or set(compounds) - set(profile.compounds):
+            raise ValueError("model_overrides.compounds must contain known compound objects")
+        effective = dict(profile.compounds)
+        for compound, values in compounds.items():
+            if not isinstance(values, dict) or set(values) - {"t_base", "d1", "d2", "l_max"}:
+                raise ValueError(f"invalid coefficient overrides for {compound}")
+            effective[compound] = replace(effective[compound], **values)
+        updates["compounds"] = effective
+    if overrides:
+        updates["provenance"] = SourceProvenance(
+            source=profile.provenance.source, quality="estimated",
+            checksum=profile.provenance.checksum,
+            notes="User-customized coefficients; not a newly calibrated real-data fit.",
+            metadata={"original_profile": profile.id, "original_provenance": profile.snapshot()["provenance"],
+                      "user_overrides": overrides},
+        )
+    if scenario.get("total_laps") is not None:
+        updates["total_laps"] = integer("total_laps", scenario["total_laps"], 1)
+    if scenario.get("pit_loss_s") is not None:
+        updates["pit_loss"] = finite_number("pit_loss_s", scenario["pit_loss_s"], 0)
+    profile = replace(profile, **updates) if updates else profile
+    return AnalyticalTyreModel(profile, t_track=scenario.get("temperature_c"))
+
+
+def resolve_rules(scenario: dict) -> RuleConfig:
+    """Short physical labs default to 1-lap stints; explicit rules always win."""
+    values = scenario.get("rules", {})
+    if not isinstance(values, dict):
+        raise ValueError("scenario.rules must be an object")
+    if scenario.get("model_mode", "full_2d") != "analytical":
+        values = {"min_stint_length": 1, **values}
+    try:
+        return RuleConfig(**values)
+    except TypeError as error:
+        raise ValueError(f"invalid scenario.rules: {error}") from error

@@ -164,4 +164,102 @@ Implemented and validated in the first delivery:
 - Synthetic-training provenance and separate default artifact output; legacy Streamlit model/seed controls and AppTest smoke coverage.
 - 30 new tests plus 48 legacy tests passing in this environment; wheel build and installed CLI from `/tmp` checked.
 
-Still pending: legacy standalone `/home/hexx/F1_Optimization-/tyre/simulator.py` migration; full snapshot/event replanning; physics-repair ablation; experiment matrix/store/workers; track catalog import; physics/controller presets; Ghost/Arena engine; React replay/results UI and cross-map reporting. No map downloads or UI copying have been performed in this first delivery.
+At the end of that first delivery, the remaining items were legacy migration, event/snapshot replanning, repair ablation, batch persistence, maps, physics and React UI. The following checkpoint supersedes that pending list.
+
+## Integrated delivery checkpoint — 2026-11-23
+
+Implemented:
+
+- Batch Cartesian matrices, numeric scenario sweeps, independent optimizer/environment seed axes, named component ablations including genuine neutral-feasibility repair, and explicit replanning treatments. Five cost-preview presets ship for analytical comparison, ablation, all-40-map studies, fixed-field Arena and same-SC replanning.
+- SQLite metadata with deterministically closed connections, single-coordinator process workers (spawn), bounded queue/work/BLAS, case-by-case statuses, cancellation/termination and resume. Numerical-source/model/map/preset/dependency fingerprints prevent mixed evidence after code changes; failed/interrupted/unexecuted samples remain visible.
+- Failure-aware cohort summaries, seed-unit CI, paired deltas/effect sizes/Wilcoxon/Holm, tolerance ties and normalized cross-map ranks; no survivor-only ranking, raw cross-track time pooling or fabricated p-values. JSON/CSV/Parquet export includes full configuration/manifests; SVG/PNG publication plots use recorded measurements only.
+- Pinned MIT bacinger/f1-circuits revision with raw source/license/checksums and **40 offline geometry caches**. Source-order/start/centerline accuracy remains unverified. Widths, pits and racing lines are explicitly estimated. Safe custom closed-polyline/GeoJSON sandbox JSON is accepted with forced synthetic provenance.
+- Shared estimated force/grip/wear/fuel vehicle dynamics, periodic track-speed evaluator and fixed-step planar Ghost/Arena. Physical motion generates lap/finish times and telemetry; it is not lap-time animation. Dirty air/following/lateral passing, physical pit branch/service/merge, SC/VSC speed/order constraints, optional contact/off-track failures and quarter-lap checkpoint deltas are implemented at reduced-order fidelity.
+- Snapshot suffix replanning retains actual current wear/age/fuel/progress and completed history, compares bounded alternatives using current observations and an explicit forecast, and never peeks at scheduled hidden flag end. It is not DAGA warm-population reuse or an exact physical reference.
+- Local FastAPI job/catalog/track/experiment/replay/export/plot API with loopback/origin guards and no submitted-code execution. One launcher serves built React from the same local origin; the lab does not replace the DSH GUI.
+- React dashboard: Lab, Experiments, Results, Models/Tracks; multi-car solver/manual pit plans, pace/line presets, detached math/vehicle overrides, browser presets/import/export; real Canvas replay play/pause/seek/speed, pan/zoom/minimap/follow, 1–4 synchronized cameras, checkpoint timing tower, events and bounded on-demand persisted replay chunks; detailed customizable/searchable/sortable/paginated tables and scientific plots.
+- Standalone legacy simulator now delegates common scoring/DP/GA instead of maintaining divergent numerical logic; configurable paired analytical Monte Carlo is explicitly pit-cost-only. FastF1 loader is optional/lazy, mock-tested, reports filters/provenance and missing pit-loss evidence honestly.
+- Installable numerical wheel includes cached tracks/presets and runs outside the source checkout. The web frontend/launcher is delivered in this source checkout; runtime dependency lock and npm lock are included. Original model and benchmark artifacts remain unchanged.
+
+Verification checkpoints are recorded rather than assumed:
+
+- Lead integrated Python run: **128 core/integration tests + 48 legacy tests passed**; subsequent targeted tests cover additional final UI/API refinements.
+- Owned physics suite: **25 tests passed** including timestep halving, power-limited/impossible vehicle configurations, Ghost independence, mixed-line Arena SC order, physical pit accounting, snapshot immutability and tight-corner route adherence.
+- Final all-map physical smoke (generic synthetic model, balanced/center, 3 laps Soft2/Medium1): **40/40 finished, zero route-excursion ticks**, maximum absolute lateral offset about **0.0591 m**. Fast-evaluator residual is **9.314% mean / 11.216% maximum absolute** in this exact small study; this is not predictive accuracy, held-out calibration or a global bound.
+- Real-browser tests exercise default three-car optimization→dynamics→persistent replay, four synchronized cameras, play/pause/seek, actual matrix preview/run→results, archive chunk seeking, catalog search and mobile width without JavaScript errors. Frontend unit/type/build reports are documented in the final handoff.
+- Real process runs verify sequential/parallel repeatability, prestart/inflight cancellation/resume, fixed-field Arena rotations, and SC-with/without-replan on the same schedule. A tested replan case found **no improvement** and is reported as such; deterministic small samples do not justify significance claims.
+
+### Deliberate scientific and extension limits
+
+The approved **local optimization lab** is implemented, not a professional racing/game simulator. It remains dry-only, reduced-order and uncalibrated; no true tyre-core thermal/CFD/contact impulse model, surveyed pits/centerlines, full Trackmania drift physics, arbitrary Python controller editor, 3D, graphical track editor or validated real-race prediction is claimed. Pace is currently per car (not an independent per-stint pace optimizer). Snapshot continuation/replanning is in-process; experiment resume restarts interrupted cases, not a mid-tick cross-process race restore. Full dynamics optimize with a surrogate and validate chosen plans afterwards, not full-engine fitness for every GA chromosome. These limits are explicit in [physics_model.md](docs/physics_model.md) and [experiment_protocol.md](docs/experiment_protocol.md), rather than hidden as finished research capabilities.
+
+Start with `.venv/bin/python scripts/run_lab.py --build`; use `--port 8001` when 8000 is occupied. See [README.md](README.md) for reproducible commands and experiment interpretation.
+
+## User-directed viewer and campaign revision — 2026-11-24
+
+The user rejected the card-heavy four-page dashboard after seeing it. The revised
+acceptance criteria supersede that visual design:
+
+1. **Race Viewer:** one dominant large race canvas and a compact right-hand race
+   order/selected-car configuration panel. No permanent wide navigation sidebar,
+   marketing intro, left setup column or below-fold dashboard cards. Session,
+   candidate, model/map and preset controls move to drawers/secondary tabs. Cars
+   adapt the actual MIT TrafficJudge body/window/light renderer with correct
+   forward heading; they are not the previous rectangular glyphs. Whole-track
+   and close follow views remain selectable, default presentation emphasizes
+   watching the cars. Recorded versus next-run configuration remains explicit.
+2. **Analysis:** consolidate all numerical tables, cohort-filtered plots,
+   comparisons, provenance and exports into the second main page.
+3. **Full Experiments:** orchestrate a declared sequence of reference, tuning,
+   ablation, sensitivity, physical validation, Arena/SC and disjoint-seed holdout
+   stages, ending in stored reports. Longer studies mean more meaningful paired
+   replicates/maps/budgets, not sleeps or unlimited compute. Preview exposes
+   unique cases, work/car-step bounds and a hard wall-time/worker budget.
+4. **Portable/Kaggle execution:** prepare deterministic paired shards,
+   allowlisted source/config/map snapshots, notebook/kernel metadata and an
+   idempotent fingerprint-validating collector. Preparation is not submission.
+   Never store account tokens in source, notebooks, UI or logs. Credentials
+   exposed in chat must be revoked/replaced outside chat; no remote submission
+   is performed without working private credentials and an agreed quota/budget.
+   Shards do not rotate accounts or evade platform compute limits.
+5. Validate the redesigned desktop/mobile viewer with screenshots, actual car
+   replay/config controls, end-to-end local campaign smoke, source bundle
+   portability, missing/duplicate/mismatched shard collection, deadline/resume,
+   secret/symlink exclusions, existing Python regressions and npm tests/build.
+
+Implementation scopes: frontend teammate owns `frontend/`; experiments teammate
+owns `f1lab/campaigns/`, `configs/campaigns/`, campaign tests and remote execution
+documentation; Lead owns HTTP/CLI integration, browser validation, packaging,
+hand-off and final review. This is an explicitly authorized implementation
+revision, not a return to the old planning-only step.
+
+### Revision verification checkpoint
+
+- Viewer-first layout implemented with exactly three primary navigation entries,
+  a 1290×773 race canvas at 1600×1000 browser viewport, right timing/config panel,
+  TrafficJudge body/window/lights adaptation, drawer configuration and explicit
+  recorded-versus-next-run values. Desktop/mobile and actual replay screenshots
+  were inspected; no horizontal overflow at 390px.
+- Frontend **43 tests, typecheck and production build passed**. Browser end-to-end
+  tests exercised three-car physics/replay, play/pause/seek, custom matrix→Analysis,
+  models drawer, saved replay chunks, and campaign→stage Analysis with no JS errors.
+- Campaign smoke executes **14/14 valid cases across seven real stages**. Research
+  preview is **612 cases / 218,210 estimated work / 4-hour aggregate wall cap**;
+  extended is **3,172 cases / 886,370 work / 12-hour cap**. These larger studies
+  have not been fully executed; caps are not duration predictions.
+- **141 core/integration Python tests plus 48 legacy tests passed** in the final
+  release run. Nine campaign tests include real spawn workers, deadline/resume,
+  paired shard partitioning, fresh portable source execution and strict collection.
+  Independent tests execute two actual local portable shards, partial/missing
+  collection, full collection, repeat ingestion, tampered evidence rejection and
+  monotonic resume without duplicate samples.
+- Prepared research kit with three compute shards is generated locally under
+  `output/kaggle/research-kit.zip`; no credentials are embedded and no Kaggle jobs
+  were authenticated, uploaded or submitted. Credentials exposed in chat must be
+  revoked/replaced privately before any future remote actions. No account quota
+  circumvention is implemented or implied.
+
+Scientific boundaries from the earlier checkpoint remain: dry reduced-order
+uncalibrated dynamics, physical optimization via a distinct surrogate, estimated
+map/pit/vehicle data and no general proof of DAGA superiority. Longer computation
+adds declared observations rather than manufacturing significance.

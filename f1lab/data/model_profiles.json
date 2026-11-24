@@ -10,6 +10,16 @@
         "Hard": {"t_base": 83.0, "d1": 0.04, "d2": 0.001, "l_max": 48, "code": "C2"}
       }
     },
+    "synthetic_generic": {
+      "circuit": "Generic synthetic sandbox", "total_laps": 5, "pit_loss": 23.0,
+      "alpha_fuel": 0.06, "gamma_track": 0.02, "t_ref": 30.0,
+      "provenance": {"quality": "synthetic", "notes": "Explicit generic experimental coefficients and life scales; not calibrated to any circuit or real race."},
+      "compounds": {
+        "Soft": {"t_base": 82.0, "d1": 0.12, "d2": 0.005, "l_max": 22, "code": "synthetic-S"},
+        "Medium": {"t_base": 82.7, "d1": 0.07, "d2": 0.002, "l_max": 35, "code": "synthetic-M"},
+        "Hard": {"t_base": 83.5, "d1": 0.04, "d2": 0.001, "l_max": 48, "code": "synthetic-H"}
+      }
+    },
     "legacy_silverstone": {
       "circuit": "Silverstone", "total_laps": 52, "pit_loss": 21.5,
       "alpha_fuel": 0.062, "gamma_track": 0.025, "t_ref": 28.0,

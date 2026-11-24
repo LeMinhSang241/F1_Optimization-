@@ -23,7 +23,7 @@ class AdaptiveGAOptimizer:
     def __init__(self, simulator, pop_size=60, generations=50,
                  initial_pc=.88, initial_pm=.25, min_pc=.65, min_pm=.08,
                  elitism_rate=.05, diversity_threshold=.15, *,
-                 adaptive=True, chaos=True, split_merge=True,
+                 adaptive=True, chaos=True, split_merge=True, physics_repair=True,
                  evaluation_budget=None):
         self.simulator = simulator
         self.pop_size = max(2, integer("pop_size", pop_size, 1))
@@ -39,9 +39,10 @@ class AdaptiveGAOptimizer:
         self.min_pc, self.min_pm = min_pc, min_pm
         self.elitism_count = max(1, min(self.pop_size - 1, int(self.pop_size * elitism_rate)))
         self.diversity_threshold = diversity_threshold
-        if not all(isinstance(value, bool) for value in (adaptive, chaos, split_merge)):
-            raise ValueError("adaptive, chaos and split_merge must be boolean")
+        if not all(isinstance(value, bool) for value in (adaptive, chaos, split_merge, physics_repair)):
+            raise ValueError("adaptive, chaos, split_merge and physics_repair must be boolean")
         self.adaptive, self.chaos, self.split_merge = adaptive, chaos, split_merge
+        self.physics_repair = physics_repair
         self.evaluation_budget = None if evaluation_budget is None else integer(
             "evaluation_budget", evaluation_budget, self.pop_size)
         self.rng = random.Random()
@@ -57,7 +58,7 @@ class AdaptiveGAOptimizer:
 
     def _repair(self, individual):
         return repair_to_rules(individual, self.simulator.total_laps, self.cliff_limits,
-                               self.deg_coeffs, self.rules, self.rng)
+                               self.deg_coeffs, self.rules, self.rng, physics_guided=self.physics_repair)
 
     def _calculate_diversity(self, population):
         if len(population) < 2:
@@ -74,17 +75,32 @@ class AdaptiveGAOptimizer:
         return float(np.mean(distances))
 
     def _initial_population(self):
+        if not self.physics_repair:
+            lower = max(self.rules.min_stops + 1, self.rules.min_compounds)
+            upper = min(self.rules.max_stops + 1, self.simulator.total_laps // self.rules.min_stint_length)
+            if lower > upper:
+                raise ValueError("no feasible initial population")
+            population = []
+            for _ in range(self.pop_size):
+                count = self.rng.randint(lower, upper)
+                lengths = [self.rules.min_stint_length] * count
+                for _ in range(self.simulator.total_laps - sum(lengths)):
+                    lengths[self.rng.randrange(count)] += 1
+                population.append(self._repair([(self.rng.choice(COMPOUNDS), length) for length in lengths]))
+            return population
         population = heuristic_weighted_initialization(
             self.pop_size, self.simulator.total_laps, self.cliff_limits, self.deg_coeffs, rng=self.rng)
         return [self._repair(individual) for individual in population]
 
     def _children(self, parent1, parent2, pc, pm):
         a, b = adaptive_crossover(parent1, parent2, self.simulator.total_laps, pc,
-                                  self.cliff_limits, self.deg_coeffs, rng=self.rng)
+                                  self.cliff_limits, self.deg_coeffs, rng=self.rng,
+                                  physics_repair=self.physics_repair)
         result = []
         for child in (a, b):
             proposal = tri_level_mutation(child, self.simulator.total_laps, pm,
-                                          self.cliff_limits, self.deg_coeffs, rng=self.rng)
+                                          self.cliff_limits, self.deg_coeffs, rng=self.rng,
+                                          physics_repair=self.physics_repair)
             if not self.split_merge and len(proposal) != len(child):
                 proposal = child
             result.append(self._repair(proposal))
@@ -146,7 +162,9 @@ class AdaptiveGAOptimizer:
                         next_population.append(child)
             population = next_population
         best_details.update(runtime_seconds=time.perf_counter() - started, evaluation_count=evaluations,
-                            optimizer_seed=seed, rules=asdict(self.rules))
+                            optimizer_seed=seed, rules=asdict(self.rules),
+                            physics_repair=self.physics_repair,
+                            repair_scope="gradient_guided" if self.physics_repair else "neutral_feasibility")
         self.best_individual, self.best_fitness, self.best_details = best_strategy, best_score, best_details
         return best_strategy, best_score, best_details
 

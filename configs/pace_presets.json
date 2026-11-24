@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "presets": {
+    "balanced": {"id": "balanced", "speed_margin": 0.94, "grip_utilization": 0.94, "throttle_limit": 0.94, "wear_multiplier": 1.0},
+    "push": {"id": "push", "speed_margin": 0.985, "grip_utilization": 0.98, "throttle_limit": 1.0, "wear_multiplier": 1.65},
+    "save": {"id": "save", "speed_margin": 0.87, "grip_utilization": 0.86, "throttle_limit": 0.78, "wear_multiplier": 0.62}
+  },
+  "racing_lines": {
+    "center": {"id": "center", "description": "Source center polyline with no lateral offset"},
+    "balanced": {"id": "balanced", "description": "Estimated modest outward turn offset; not a surveyed racing line"},
+    "late_apex": {"id": "late_apex", "description": "Estimated preview-dependent turn offset; not an optimized or validated line"}
+  },
+  "provenance": {"quality": "estimated", "source": "Explicit comparative controller assumptions, uncalibrated"}
+}

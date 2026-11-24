@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "name": "End-to-end scientific smoke study",
+  "description": "Every study role executes a real bounded calculation: reference, paired tuning, neutral-repair ablation, sensitivity, track and full2D validation, held-out maps/seeds. Small samples test the pipeline, not statistical power.",
+  "budget": {"max_cases": 100, "max_evaluations": 1000000, "max_wall_time_s": 300, "max_workers": 2},
+  "stages": [
+    {"id": "reference", "name": "Exact analytical reference", "role": "reference", "spec": {"scenarios": [{"model_mode": "analytical", "model_profile": "legacy_monza", "total_laps": 8, "rules": {"min_stint_length": 1}}], "solvers": ["dp", "greedy"], "optimizer_seeds": [11], "environment_seeds": [101]}},
+    {"id": "tuning", "name": "Paired optimizer baseline", "role": "tuning", "spec": {"scenarios": [{"model_mode": "analytical", "model_profile": "legacy_monza", "total_laps": 8, "rules": {"min_stint_length": 1}}], "solvers": ["daga", "sga"], "optimizer_seeds": [11, 12], "environment_seeds": [101], "optimizer": {"population": 6, "generations": 2, "evaluation_budget": 12}}},
+    {"id": "ablation", "name": "True neutral guidance ablation", "role": "ablation", "spec": {"scenarios": [{"model_mode": "analytical", "model_profile": "legacy_monza", "total_laps": 8, "rules": {"min_stint_length": 1}}], "solvers": ["daga"], "optimizer_seeds": [11, 12], "environment_seeds": [101], "ablations": [{"name": "no_physics_repair", "optimizer": {"physics_repair": false}}], "optimizer": {"population": 6, "generations": 2, "evaluation_budget": 12}}},
+    {"id": "sensitivity", "name": "Temperature sensitivity", "role": "sensitivity", "spec": {"scenarios": [{"model_mode": "analytical", "model_profile": "legacy_monza", "total_laps": 8, "rules": {"min_stint_length": 1}}], "solvers": ["greedy"], "optimizer_seeds": [11], "environment_seeds": [101], "sweep": {"temperature_c": [25, 35]}}},
+    {"id": "track_validation", "name": "Multi-track speed envelope", "role": "validation", "spec": {"scenarios": [{"model_mode": "track_based", "model_profile": "synthetic_generic", "total_laps": 2, "rules": {"min_stint_length": 1, "max_stops": 1}}], "sweep": {"track_id": ["monza", "silverstone"]}, "solvers": ["greedy"], "optimizer_seeds": [21], "environment_seeds": [201]}},
+    {"id": "physics_validation", "name": "Force-integrated validation", "role": "validation", "spec": {"scenarios": [{"model_mode": "full_2d", "model_profile": "synthetic_generic", "track_id": "monza", "total_laps": 2, "timestep_s": 0.1, "sample_interval_s": 1, "max_time_s": 600, "rules": {"min_stint_length": 1, "max_stops": 1}}], "solvers": ["greedy"], "optimizer_seeds": [21], "environment_seeds": [201]}},
+    {"id": "holdout", "name": "Unseen map and seed holdout", "role": "holdout", "spec": {"scenarios": [{"model_mode": "full_2d", "model_profile": "synthetic_generic", "track_id": "spa", "total_laps": 2, "timestep_s": 0.1, "sample_interval_s": 1, "max_time_s": 650, "rules": {"min_stint_length": 1, "max_stops": 1}}], "solvers": ["greedy"], "optimizer_seeds": [901], "environment_seeds": [9901]}}
+  ]
+}

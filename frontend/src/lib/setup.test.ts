@@ -1,0 +1,16 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {cohortIds,cohortRuns,parseSetup} from './setup';
+import {DEFAULT_CARS,DEFAULT_OPTIMIZER,DEFAULT_SCENARIO} from '../types';
+const valid=()=>({scenario:structuredClone(DEFAULT_SCENARIO),cars:structuredClone(DEFAULT_CARS),optimizer:{...DEFAULT_OPTIMIZER}});
+test('setup import preserves valid reproducible inputs',()=>assert.deepEqual(parseSetup(valid()),valid()));
+test('rejects missing setup shape',()=>{for(const value of [null,[],{},'bad'])assert.throws(()=>parseSetup(value),/setup JSON/);});
+test('rejects nonfinite values instead of serializing to null',()=>{const value=valid();value.scenario.temperature_c=NaN;assert.throws(()=>parseSetup(value),/finite/);});
+test('rejects duplicate car IDs',()=>{const value=valid();value.cars[1].id=value.cars[0].id;assert.throws(()=>parseSetup(value),/unique/);});
+test('rejects executable-style and prototype keys',()=>assert.throws(()=>parseSetup(JSON.parse('{"scenario":{"__proto__":{"polluted":true}},"cars":[],"optimizer":{}}')),/unsafe key/));
+test('rejects malformed manual strategy and impossible lap sum',()=>{const value=valid();value.cars[0].strategy=[['Soft',1]];assert.throws(()=>parseSetup(value),/sum/);});
+test('rejects physics timestep beyond engine bounds',()=>{const value=valid();value.scenario.timestep_s=.2;assert.throws(()=>parseSetup(value),/timestep_s/);});
+test('rejects unknown pace controllers',()=>{const value=valid();(value.cars[0] as Record<string,unknown>).pace='untrusted';assert.throws(()=>parseSetup(value),/pace/);});
+test('detaches defaults from imported scenario edits',()=>{const value=parseSetup(valid());value.scenario.rules.min_stops=0;assert.equal(DEFAULT_SCENARIO.rules.min_stops,1);});
+test('cohort filter never pools unlike map or model IDs',()=>{const runs=[{id:1,cohort_id:'monza-full'},{id:2,cohort_id:'silverstone-full'},{id:3,cohort_id:'monza-analytical'},{id:4,cohort_id:'monza-full'}];assert.deepEqual(cohortRuns(runs,'monza-full').map(run=>run.id),[1,4]);assert.deepEqual(cohortIds(runs),['monza-full','silverstone-full','monza-analytical']);});
+test('empty or absent cohort does not silently return all runs',()=>assert.deepEqual(cohortRuns([{cohort_id:'a'}],'b'),[]));

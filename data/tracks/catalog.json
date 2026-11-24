@@ -1,0 +1,972 @@
+{
+  "schema_version": 1,
+  "source": "https://github.com/bacinger/f1-circuits",
+  "revision": "8094e957b8d6aa8b9f4510c93968556cccd30e02",
+  "source_sha256": "7dcd3b9a5fe25b46c7ea276ea513475854a4187cebcf4384f9cd9a3465deee55",
+  "license": "MIT",
+  "tracks": [
+    {
+      "id": "melbourne",
+      "name": "Albert Park Circuit",
+      "length_m": 5269.280680263647,
+      "source_id": "au-1953",
+      "location": "Melbourne",
+      "available": true,
+      "cache": "cache/melbourne.json",
+      "provenance": {
+        "source": "https://github.com/bacinger/f1-circuits",
+        "revision": "8094e957b8d6aa8b9f4510c93968556cccd30e02",
+        "license": "MIT",
+        "source_sha256": "7dcd3b9a5fe25b46c7ea276ea513475854a4187cebcf4384f9cd9a3465deee55",
+        "feature_sha256": "66bcbbe7f88005b728d303a4b9addd3a14355c87ce4c98de1e6301ec3d090b3b",
+        "quality": "estimated",
+        "geometry_quality": "unofficial_digitized",
+        "assumptions": [
+          "Source vertex order and first point retained; direction/start not independently surveyed.",
+          "Local flat metre projection; no elevation or banking.",
+          "Width, pit path and racing lines are estimates."
+        ],
+        "geometry_sha256": "7fff4ea08274a757c1e7764e780fc3d6825e8fb0162d434c4f70929080fe1dcb"
+      }
+    },
+    {
+      "id": "imola",
+      "name": "Autodromo Enzo e Dino Ferrari",
+      "length_m": 4892.975727029448,
+      "source_id": "it-1953",
+      "location": "Imola",
+      "available": true,
+      "cache": "cache/imola.json",
+      "provenance": {
+        "source": "https://github.com/bacinger/f1-circuits",
+        "revision": "8094e957b8d6aa8b9f4510c93968556cccd30e02",
+        "license": "MIT",
+        "source_sha256": "7dcd3b9a5fe25b46c7ea276ea513475854a4187cebcf4384f9cd9a3465deee55",
+        "feature_sha256": "07a2fccba8efe5e3feb7e86b257314c17686cedac2bf4e5f12c71db94860f504",
+        "quality": "estimated",
+        "geometry_quality": "unofficial_digitized",
+        "assumptions": [
+          "Source vertex order and first point retained; direction/start not independently surveyed.",
+          "Local flat metre projection; no elevation or banking.",
+          "Width, pit path and racing lines are estimates."
+        ],
+        "geometry_sha256": "604f29bf21aaeeff51d955d656dde63f5872926db43a7ac5ea85d0f6fd01d2ad"
+      }
+    },
+    {
+      "id": "mugello",
+      "name": "Autodromo Internazionale del Mugello",
+      "length_m": 5239.219024368461,
+      "source_id": "it-1914",
+      "location": "Scarperia e San Piero",
+      "available": true,
+      "cache": "cache/mugello.json",
+      "provenance": {
+        "source": "https://github.com/bacinger/f1-circuits",
+        "revision": "8094e957b8d6aa8b9f4510c93968556cccd30e02",
+        "license": "MIT",
+        "source_sha256": "7dcd3b9a5fe25b46c7ea276ea513475854a4187cebcf4384f9cd9a3465deee55",
+        "feature_sha256": "cc23ac670c659b998d850d75a02dd57b0674643cec175dd7bd5a77c18bb1585f",
+        "quality": "estimated",
+        "geometry_quality": "unofficial_digitized",
+        "assumptions": [
+          "Source vertex order and first point retained; direction/start not independently surveyed.",
+          "Local flat metre projection; no elevation or banking.",
+          "Width, pit path and racing lines are estimates."
+        ],
+        "geometry_sha256": "52fdf041e3e73c8094ab9fff1a1efd9d48c26b01776ad78469c8467ddda2474f"
+      }
+    },
+    {
+      "id": "monza",
+      "name": "Autodromo Nazionale Monza",
+      "length_m": 5783.730526931351,
+      "source_id": "it-1922",
+      "location": "Monza",
+      "available": true,
+      "cache": "cache/monza.json",
+      "provenance": {
+        "source": "https://github.com/bacinger/f1-circuits",
+        "revision": "8094e957b8d6aa8b9f4510c93968556cccd30e02",
+        "license": "MIT",
+        "source_sha256": "7dcd3b9a5fe25b46c7ea276ea513475854a4187cebcf4384f9cd9a3465deee55",
+        "feature_sha256": "06b55e28fb2b580e7d718c6c8b72a7a5611185a13b6b4d00ed2e2b210d8b8764",
+        "quality": "estimated",
+        "geometry_quality": "unofficial_digitized",
+        "assumptions": [
+          "Source vertex order and first point retained; direction/start not independently surveyed.",
+          "Local flat metre projection; no elevation or banking.",
+          "Width, pit path and racing lines are estimates."
+        ],
+        "geometry_sha256": "fc161b1b9ea31700f3da35aab43f6bc838608b3cf5cc667a20d5e70dee5b91de"
+      }
+    },
+    {
+      "id": "mexico",
+      "name": "Autódromo Hermanos Rodríguez",
+      "length_m": 4297.080420997931,
+      "source_id": "mx-1962",
+      "location": "Mexico City",
+      "available": true,
+      "cache": "cache/mexico.json",
+      "provenance": {
+        "source": "https://github.com/bacinger/f1-circuits",
+        "revision": "8094e957b8d6aa8b9f4510c93968556cccd30e02",
+        "license": "MIT",
+        "source_sha256": "7dcd3b9a5fe25b46c7ea276ea513475854a4187cebcf4384f9cd9a3465deee55",
+        "feature_sha256": "5c78276aed27766a2b1ec8c8d48b34258c4b613c365e252819ed7e0be135cb0f",
+        "quality": "estimated",
+        "geometry_quality": "unofficial_digitized",
+        "assumptions": [
+          "Source vertex order and first point retained; direction/start not independently surveyed.",
+          "Local flat metre projection; no elevation or banking.",
+          "Width, pit path and racing lines are estimates."
+        ],
+        "geometry_sha256": "69bd7ac5b35a20086c85aabdd97a6ac562ee451e488b6823c0f34af37b154406"
+      }
+    },
+    {
+      "id": "jacarepagua",
+      "name": "Autódromo Internacional Nelson Piquet",
+      "length_m": 4955.500702225805,
+      "source_id": "br-1977",
+      "location": "Jacarepaguá",
+      "available": true,
+      "cache": "cache/jacarepagua.json",
+      "provenance": {
+        "source": "https://github.com/bacinger/f1-circuits",
+        "revision": "8094e957b8d6aa8b9f4510c93968556cccd30e02",
+        "license": "MIT",
+        "source_sha256": "7dcd3b9a5fe25b46c7ea276ea513475854a4187cebcf4384f9cd9a3465deee55",
+        "feature_sha256": "99a45b9e188708d5387a2826956be1b37da2a7b4c7bc3fcd3e1fa972c8a183a1",
+        "quality": "estimated",
+        "geometry_quality": "unofficial_digitized",
+        "assumptions": [
+          "Source vertex order and first point retained; direction/start not independently surveyed.",
+          "Local flat metre projection; no elevation or banking.",
+          "Width, pit path and racing lines are estimates."
+        ],
+        "geometry_sha256": "e743f6541653088e3c4d813b3ece81fdedd9c18fed433527bbc7a593f46e6324"
+      }
+    },
+    {
+      "id": "portimao",
+      "name": "Autódromo Internacional do Algarve",
+      "length_m": 4646.194127980212,
+      "source_id": "pt-2008",
+      "location": "Portimão",
+      "available": true,
+      "cache": "cache/portimao.json",
+      "provenance": {
+        "source": "https://github.com/bacinger/f1-circuits",
+        "revision": "8094e957b8d6aa8b9f4510c93968556cccd30e02",
+        "license": "MIT",
+        "source_sha256": "7dcd3b9a5fe25b46c7ea276ea513475854a4187cebcf4384f9cd9a3465deee55",
+        "feature_sha256": "048c2b2dd849a95dd983ddfe5c70fa7beef01badd4191911a76176e7676d7057",
+        "quality": "estimated",
+        "geometry_quality": "unofficial_digitized",
+        "assumptions": [
+          "Source vertex order and first point retained; direction/start not independently surveyed.",
+          "Local flat metre projection; no elevation or banking.",
+          "Width, pit path and racing lines are estimates."
+        ],
+        "geometry_sha256": "92df9b883aa68f903fa71895a7185ce9caba0c6ab95a4935a3e12533fe88bfd4"
+      }
+    },
+    {
+      "id": "interlagos",
+      "name": "Autódromo José Carlos Pace - Interlagos",
+      "length_m": 4293.5641927571905,
+      "source_id": "br-1940",
+      "location": "Sao Paulo",
+      "available": true,
+      "cache": "cache/interlagos.json",
+      "provenance": {
+        "source": "https://github.com/bacinger/f1-circuits",
+        "revision": "8094e957b8d6aa8b9f4510c93968556cccd30e02",
+        "license": "MIT",
+        "source_sha256": "7dcd3b9a5fe25b46c7ea276ea513475854a4187cebcf4384f9cd9a3465deee55",
+        "feature_sha256": "2c94f5cfbec1bd6746d232e42f2125488ef29d8c4cb8b2a44e8fe1b658507f5f",
+        "quality": "estimated",
+        "geometry_quality": "unofficial_digitized",
+        "assumptions": [
+          "Source vertex order and first point retained; direction/start not independently surveyed.",
+          "Local flat metre projection; no elevation or banking.",
+          "Width, pit path and racing lines are estimates."
+        ],
+        "geometry_sha256": "b485d1653387fa8b0a9c34327acb07829aa6d7b74187b34603b88d9a3a05b50f"
+      }
+    },
+    {
+      "id": "buenos_aires",
+      "name": "Autódromo Oscar y Juan Gálvez",
+      "length_m": 4285.615963140099,
+      "source_id": "ar-1952",
+      "location": "Buenos Aires",
+      "available": true,
+      "cache": "cache/buenos_aires.json",
+      "provenance": {
+        "source": "https://github.com/bacinger/f1-circuits",
+        "revision": "8094e957b8d6aa8b9f4510c93968556cccd30e02",
+        "license": "MIT",
+        "source_sha256": "7dcd3b9a5fe25b46c7ea276ea513475854a4187cebcf4384f9cd9a3465deee55",
+        "feature_sha256": "169f41e69884a3b968860c8c417fcbf0a7fbdf0af847008c7f35e00a227a0249",
+        "quality": "estimated",
+        "geometry_quality": "unofficial_digitized",
+        "assumptions": [
+          "Source vertex order and first point retained; direction/start not independently surveyed.",
+          "Local flat metre projection; no elevation or banking.",
+          "Width, pit path and racing lines are estimates."
+        ],
+        "geometry_sha256": "860b868fbcf5b1abee1a37d530e7aaf784ad307bff540fd1cec9088a405c59ac"
+      }
+    },
+    {
+      "id": "estoril",
+      "name": "Autódromo do Estoril",
+      "length_m": 4161.272639098627,
+      "source_id": "pt-1972",
+      "location": "Estoril",
+      "available": true,
+      "cache": "cache/estoril.json",
+      "provenance": {
+        "source": "https://github.com/bacinger/f1-circuits",
+        "revision": "8094e957b8d6aa8b9f4510c93968556cccd30e02",
+        "license": "MIT",
+        "source_sha256": "7dcd3b9a5fe25b46c7ea276ea513475854a4187cebcf4384f9cd9a3465deee55",
+        "feature_sha256": "30add252533a0334606dba13a76edfffa656d3bc79c5d738351e784789d20cd3",
+        "quality": "estimated",
+        "geometry_quality": "unofficial_digitized",
+        "assumptions": [
+          "Source vertex order and first point retained; direction/start not independently surveyed.",
+          "Local flat metre projection; no elevation or banking.",
+          "Width, pit path and racing lines are estimates."
+        ],
+        "geometry_sha256": "11e8fe1d5d92e0d70ea4a2f52e09c530ad331a4c25a793d919fb5b4d1b8838a5"
+      }
+    },
+    {
+      "id": "bahrain",
+      "name": "Bahrain International Circuit",
+      "length_m": 5411.36043427154,
+      "source_id": "bh-2002",
+      "location": "Sakhir",
+      "available": true,
+      "cache": "cache/bahrain.json",
+      "provenance": {
+        "source": "https://github.com/bacinger/f1-circuits",
+        "revision": "8094e957b8d6aa8b9f4510c93968556cccd30e02",
+        "license": "MIT",
+        "source_sha256": "7dcd3b9a5fe25b46c7ea276ea513475854a4187cebcf4384f9cd9a3465deee55",
+        "feature_sha256": "f7cb64ad4401163403dac7154e03e6ff17db1b68d40a7b0a371ba0cbf2c1ce69",
+        "quality": "estimated",
+        "geometry_quality": "unofficial_digitized",
+        "assumptions": [
+          "Source vertex order and first point retained; direction/start not independently surveyed.",
+          "Local flat metre projection; no elevation or banking.",
+          "Width, pit path and racing lines are estimates."
+        ],
+        "geometry_sha256": "20fd7e3b8319ea376e786cad11b6ae827c0eb916dabde3634906c9dd10936372"
+      }
+    },
+    {
+      "id": "baku",
+      "name": "Baku City Circuit",
+      "length_m": 5977.660757433649,
+      "source_id": "az-2016",
+      "location": "Baku",
+      "available": true,
+      "cache": "cache/baku.json",
+      "provenance": {
+        "source": "https://github.com/bacinger/f1-circuits",
+        "revision": "8094e957b8d6aa8b9f4510c93968556cccd30e02",
+        "license": "MIT",
+        "source_sha256": "7dcd3b9a5fe25b46c7ea276ea513475854a4187cebcf4384f9cd9a3465deee55",
+        "feature_sha256": "ef7f988edcd3ad2292d4a58fff42bcae54d2dff05107cbaafd39a027045f2ade",
+        "quality": "estimated",
+        "geometry_quality": "unofficial_digitized",
+        "assumptions": [
+          "Source vertex order and first point retained; direction/start not independently surveyed.",
+          "Local flat metre projection; no elevation or banking.",
+          "Width, pit path and racing lines are estimates."
+        ],
+        "geometry_sha256": "b3a114a4c99da9f7ff54c20e6324c07f434206d53eea42edee8cf6ebb05bd8a8"
+      }
+    },
+    {
+      "id": "montreal",
+      "name": "Circuit Gilles-Villeneuve",
+      "length_m": 4360.3665134212315,
+      "source_id": "ca-1978",
+      "location": "Montreal",
+      "available": true,
+      "cache": "cache/montreal.json",
+      "provenance": {
+        "source": "https://github.com/bacinger/f1-circuits",
+        "revision": "8094e957b8d6aa8b9f4510c93968556cccd30e02",
+        "license": "MIT",
+        "source_sha256": "7dcd3b9a5fe25b46c7ea276ea513475854a4187cebcf4384f9cd9a3465deee55",
+        "feature_sha256": "581b53f648a43f9d4f146660c160f2c0cbb56a24f7ab1acd270b876a4250e85e",
+        "quality": "estimated",
+        "geometry_quality": "unofficial_digitized",
+        "assumptions": [
+          "Source vertex order and first point retained; direction/start not independently surveyed.",
+          "Local flat metre projection; no elevation or banking.",
+          "Width, pit path and racing lines are estimates."
+        ],
+        "geometry_sha256": "e0b0f0dec0e32160c9ab317862e19bfd75a04d17b355badef43cf4ac7af85834"
+      }
+    },
+    {
+      "id": "paul_ricard",
+      "name": "Circuit Paul Ricard",
+      "length_m": 5813.2288227753725,
+      "source_id": "fr-1969",
+      "location": "Le Castellet",
+      "available": true,
+      "cache": "cache/paul_ricard.json",
+      "provenance": {
+        "source": "https://github.com/bacinger/f1-circuits",
+        "revision": "8094e957b8d6aa8b9f4510c93968556cccd30e02",
+        "license": "MIT",
+        "source_sha256": "7dcd3b9a5fe25b46c7ea276ea513475854a4187cebcf4384f9cd9a3465deee55",
+        "feature_sha256": "ee6eb090bfc6de68b2f254055f10f76f90f587ea6ded7caf2443427045ccbe0d",
+        "quality": "estimated",
+        "geometry_quality": "unofficial_digitized",
+        "assumptions": [
+          "Source vertex order and first point retained; direction/start not independently surveyed.",
+          "Local flat metre projection; no elevation or banking.",
+          "Width, pit path and racing lines are estimates."
+        ],
+        "geometry_sha256": "2bd5ee5c1203a76cb0cc0f2af758c66c9081afef66d4501a59e4c54c0e42ec1c"
+      }
+    },
+    {
+      "id": "zandvoort",
+      "name": "Circuit Zandvoort",
+      "length_m": 4248.6800448672975,
+      "source_id": "nl-1948",
+      "location": "Zandvoort",
+      "available": true,
+      "cache": "cache/zandvoort.json",
+      "provenance": {
+        "source": "https://github.com/bacinger/f1-circuits",
+        "revision": "8094e957b8d6aa8b9f4510c93968556cccd30e02",
+        "license": "MIT",
+        "source_sha256": "7dcd3b9a5fe25b46c7ea276ea513475854a4187cebcf4384f9cd9a3465deee55",
+        "feature_sha256": "e905e48b265dcbb28187d704a48f4e6c1383e0f3b19a82589a091461d747f6f3",
+        "quality": "estimated",
+        "geometry_quality": "unofficial_digitized",
+        "assumptions": [
+          "Source vertex order and first point retained; direction/start not independently surveyed.",
+          "Local flat metre projection; no elevation or banking.",
+          "Width, pit path and racing lines are estimates."
+        ],
+        "geometry_sha256": "586e321fb2480693347902a9be84bafe5d31474b8a4430110d3d843b2e33e6a9"
+      }
+    },
+    {
+      "id": "barcelona",
+      "name": "Circuit de Barcelona-Catalunya",
+      "length_m": 4660.427787582389,
+      "source_id": "es-1991",
+      "location": "Barcelona",
+      "available": true,
+      "cache": "cache/barcelona.json",
+      "provenance": {
+        "source": "https://github.com/bacinger/f1-circuits",
+        "revision": "8094e957b8d6aa8b9f4510c93968556cccd30e02",
+        "license": "MIT",
+        "source_sha256": "7dcd3b9a5fe25b46c7ea276ea513475854a4187cebcf4384f9cd9a3465deee55",
+        "feature_sha256": "ddfe37376100036141f98843f7bfdffd9c5d1a850e92f21d474ab79ef4611582",
+        "quality": "estimated",
+        "geometry_quality": "unofficial_digitized",
+        "assumptions": [
+          "Source vertex order and first point retained; direction/start not independently surveyed.",
+          "Local flat metre projection; no elevation or banking.",
+          "Width, pit path and racing lines are estimates."
+        ],
+        "geometry_sha256": "8f36e4f9206d0c2d62e0cca080f922652f9a1e617d988b9f5946fa8e34f1c5d6"
+      }
+    },
+    {
+      "id": "monaco",
+      "name": "Circuit de Monaco",
+      "length_m": 3314.4237980101716,
+      "source_id": "mc-1929",
+      "location": "Monaco",
+      "available": true,
+      "cache": "cache/monaco.json",
+      "provenance": {
+        "source": "https://github.com/bacinger/f1-circuits",
+        "revision": "8094e957b8d6aa8b9f4510c93968556cccd30e02",
+        "license": "MIT",
+        "source_sha256": "7dcd3b9a5fe25b46c7ea276ea513475854a4187cebcf4384f9cd9a3465deee55",
+        "feature_sha256": "7b2f03874e6c5b77da6961c21e781922722e3a11f2aceb6de5b49d45886457e6",
+        "quality": "estimated",
+        "geometry_quality": "unofficial_digitized",
+        "assumptions": [
+          "Source vertex order and first point retained; direction/start not independently surveyed.",
+          "Local flat metre projection; no elevation or banking.",
+          "Width, pit path and racing lines are estimates."
+        ],
+        "geometry_sha256": "c3efdc3e74a738dce72b804088bc552a562b986f78ced85485d93d1139d8237b"
+      }
+    },
+    {
+      "id": "magny_cours",
+      "name": "Circuit de Nevers Magny-Cours",
+      "length_m": 4450.674467823914,
+      "source_id": "fr-1960",
+      "location": "Magny-Cours",
+      "available": true,
+      "cache": "cache/magny_cours.json",
+      "provenance": {
+        "source": "https://github.com/bacinger/f1-circuits",
+        "revision": "8094e957b8d6aa8b9f4510c93968556cccd30e02",
+        "license": "MIT",
+        "source_sha256": "7dcd3b9a5fe25b46c7ea276ea513475854a4187cebcf4384f9cd9a3465deee55",
+        "feature_sha256": "aa2dce07f9a4d92c1163c7589fd2d097d065e204cd6ed86327e77f2db8d65d10",
+        "quality": "estimated",
+        "geometry_quality": "unofficial_digitized",
+        "assumptions": [
+          "Source vertex order and first point retained; direction/start not independently surveyed.",
+          "Local flat metre projection; no elevation or banking.",
+          "Width, pit path and racing lines are estimates."
+        ],
+        "geometry_sha256": "5e420c2ed35f0f2bcc5432e82c120e415c48d747cd12fce03cc789f5f80a64c1"
+      }
+    },
+    {
+      "id": "spa",
+      "name": "Circuit de Spa-Francorchamps",
+      "length_m": 6971.978236975504,
+      "source_id": "be-1925",
+      "location": "Spa Francorchamps",
+      "available": true,
+      "cache": "cache/spa.json",
+      "provenance": {
+        "source": "https://github.com/bacinger/f1-circuits",
+        "revision": "8094e957b8d6aa8b9f4510c93968556cccd30e02",
+        "license": "MIT",
+        "source_sha256": "7dcd3b9a5fe25b46c7ea276ea513475854a4187cebcf4384f9cd9a3465deee55",
+        "feature_sha256": "ac0a11973576bb4b82438d4fe554d427d0c422ad69085365d1ae63fdd181204f",
+        "quality": "estimated",
+        "geometry_quality": "unofficial_digitized",
+        "assumptions": [
+          "Source vertex order and first point retained; direction/start not independently surveyed.",
+          "Local flat metre projection; no elevation or banking.",
+          "Width, pit path and racing lines are estimates."
+        ],
+        "geometry_sha256": "3a08bebed0e27e306a02f923014612258d92021edd5d53b7bec0db9274a11e0e"
+      }
+    },
+    {
+      "id": "austin",
+      "name": "Circuit of the Americas",
+      "length_m": 5513.564422826829,
+      "source_id": "us-2012",
+      "location": "Austin",
+      "available": true,
+      "cache": "cache/austin.json",
+      "provenance": {
+        "source": "https://github.com/bacinger/f1-circuits",
+        "revision": "8094e957b8d6aa8b9f4510c93968556cccd30e02",
+        "license": "MIT",
+        "source_sha256": "7dcd3b9a5fe25b46c7ea276ea513475854a4187cebcf4384f9cd9a3465deee55",
+        "feature_sha256": "6432a1ea99b20c0eb6ce8de720a2fab121d1f0fbf411517196499ef453414be6",
+        "quality": "estimated",
+        "geometry_quality": "unofficial_digitized",
+        "assumptions": [
+          "Source vertex order and first point retained; direction/start not independently surveyed.",
+          "Local flat metre projection; no elevation or banking.",
+          "Width, pit path and racing lines are estimates."
+        ],
+        "geometry_sha256": "c5a4ca0d11735ae433d3c1cb9bea624652caf7e8ff457c20756a3588f8c829de"
+      }
+    },
+    {
+      "id": "madrid",
+      "name": "Circuito de Madring",
+      "length_m": 5418.1996627446,
+      "source_id": "es-2026",
+      "location": "Madrid",
+      "available": true,
+      "cache": "cache/madrid.json",
+      "provenance": {
+        "source": "https://github.com/bacinger/f1-circuits",
+        "revision": "8094e957b8d6aa8b9f4510c93968556cccd30e02",
+        "license": "MIT",
+        "source_sha256": "7dcd3b9a5fe25b46c7ea276ea513475854a4187cebcf4384f9cd9a3465deee55",
+        "feature_sha256": "a52f3651cb9145452b45a05dcec99857abe63b9119793f183b48885beb32bf3a",
+        "quality": "estimated",
+        "geometry_quality": "unofficial_digitized",
+        "assumptions": [
+          "Source vertex order and first point retained; direction/start not independently surveyed.",
+          "Local flat metre projection; no elevation or banking.",
+          "Width, pit path and racing lines are estimates."
+        ],
+        "geometry_sha256": "f705df9127b0c0a9ff556e605a6bd39ef76ab70cbb2465e0571426978993c360"
+      }
+    },
+    {
+      "id": "hockenheim",
+      "name": "Hockenheimring",
+      "length_m": 4549.482942020817,
+      "source_id": "de-1932",
+      "location": "Hockenheim",
+      "available": true,
+      "cache": "cache/hockenheim.json",
+      "provenance": {
+        "source": "https://github.com/bacinger/f1-circuits",
+        "revision": "8094e957b8d6aa8b9f4510c93968556cccd30e02",
+        "license": "MIT",
+        "source_sha256": "7dcd3b9a5fe25b46c7ea276ea513475854a4187cebcf4384f9cd9a3465deee55",
+        "feature_sha256": "70cd17632447696929a41de3f0a8761f4701ca5146661cdb91c85a33a949e69a",
+        "quality": "estimated",
+        "geometry_quality": "unofficial_digitized",
+        "assumptions": [
+          "Source vertex order and first point retained; direction/start not independently surveyed.",
+          "Local flat metre projection; no elevation or banking.",
+          "Width, pit path and racing lines are estimates."
+        ],
+        "geometry_sha256": "debc3ecfeacda8fb04a23bfc9089b71b1c9865d7bc8a20540a9fa111cee583ad"
+      }
+    },
+    {
+      "id": "hungaroring",
+      "name": "Hungaroring",
+      "length_m": 4372.16183435933,
+      "source_id": "hu-1986",
+      "location": "Budapest",
+      "available": true,
+      "cache": "cache/hungaroring.json",
+      "provenance": {
+        "source": "https://github.com/bacinger/f1-circuits",
+        "revision": "8094e957b8d6aa8b9f4510c93968556cccd30e02",
+        "license": "MIT",
+        "source_sha256": "7dcd3b9a5fe25b46c7ea276ea513475854a4187cebcf4384f9cd9a3465deee55",
+        "feature_sha256": "a531ee72c0fd74479a8b8c1f672b61f0e2c2baf62479b3a0b9f036b6242e16c2",
+        "quality": "estimated",
+        "geometry_quality": "unofficial_digitized",
+        "assumptions": [
+          "Source vertex order and first point retained; direction/start not independently surveyed.",
+          "Local flat metre projection; no elevation or banking.",
+          "Width, pit path and racing lines are estimates."
+        ],
+        "geometry_sha256": "af400b29c4117dcf53ee9b71121f115596812be1675a14cd91e335adcf426819"
+      }
+    },
+    {
+      "id": "indianapolis",
+      "name": "Indianapolis Motor Speedway",
+      "length_m": 4080.4928822980746,
+      "source_id": "us-1909",
+      "location": "Indianapolis",
+      "available": true,
+      "cache": "cache/indianapolis.json",
+      "provenance": {
+        "source": "https://github.com/bacinger/f1-circuits",
+        "revision": "8094e957b8d6aa8b9f4510c93968556cccd30e02",
+        "license": "MIT",
+        "source_sha256": "7dcd3b9a5fe25b46c7ea276ea513475854a4187cebcf4384f9cd9a3465deee55",
+        "feature_sha256": "942e497bf0e872ab60f8a8a81c6b1705bbdc173eae15eca0bd406e351e98bb97",
+        "quality": "estimated",
+        "geometry_quality": "unofficial_digitized",
+        "assumptions": [
+          "Source vertex order and first point retained; direction/start not independently surveyed.",
+          "Local flat metre projection; no elevation or banking.",
+          "Width, pit path and racing lines are estimates."
+        ],
+        "geometry_sha256": "d2a8c5bfbb429c7b11aabd83ee3e72019252853de6059acbb15bd1812be518a0"
+      }
+    },
+    {
+      "id": "istanbul",
+      "name": "Intercity Istanbul Park",
+      "length_m": 5299.5711695828895,
+      "source_id": "tr-2005",
+      "location": "Istanbul",
+      "available": true,
+      "cache": "cache/istanbul.json",
+      "provenance": {
+        "source": "https://github.com/bacinger/f1-circuits",
+        "revision": "8094e957b8d6aa8b9f4510c93968556cccd30e02",
+        "license": "MIT",
+        "source_sha256": "7dcd3b9a5fe25b46c7ea276ea513475854a4187cebcf4384f9cd9a3465deee55",
+        "feature_sha256": "3742cfb758507b1944fd51b08080e24b3a8f536960506863eee25babd478ded2",
+        "quality": "estimated",
+        "geometry_quality": "unofficial_digitized",
+        "assumptions": [
+          "Source vertex order and first point retained; direction/start not independently surveyed.",
+          "Local flat metre projection; no elevation or banking.",
+          "Width, pit path and racing lines are estimates."
+        ],
+        "geometry_sha256": "5be7b555754e737318158af15446bf01d2c2b08949f8feef40b07b07e0d0fe88"
+      }
+    },
+    {
+      "id": "jeddah",
+      "name": "Jeddah Corniche Circuit",
+      "length_m": 6190.264984871254,
+      "source_id": "sa-2021",
+      "location": "Jeddah",
+      "available": true,
+      "cache": "cache/jeddah.json",
+      "provenance": {
+        "source": "https://github.com/bacinger/f1-circuits",
+        "revision": "8094e957b8d6aa8b9f4510c93968556cccd30e02",
+        "license": "MIT",
+        "source_sha256": "7dcd3b9a5fe25b46c7ea276ea513475854a4187cebcf4384f9cd9a3465deee55",
+        "feature_sha256": "a8f44091412f62bfe0126d255b37b6cb37a7268f7714908edde281e1b1ca0340",
+        "quality": "estimated",
+        "geometry_quality": "unofficial_digitized",
+        "assumptions": [
+          "Source vertex order and first point retained; direction/start not independently surveyed.",
+          "Local flat metre projection; no elevation or banking.",
+          "Width, pit path and racing lines are estimates."
+        ],
+        "geometry_sha256": "70988e035c655efab56d1b4617c91051fce696de0cd87b4b3195832bcaaf51f1"
+      }
+    },
+    {
+      "id": "kyalami",
+      "name": "Kyalami Grand Prix Circuit",
+      "length_m": 4514.211716498374,
+      "source_id": "za-1961",
+      "location": "Johannesburg",
+      "available": true,
+      "cache": "cache/kyalami.json",
+      "provenance": {
+        "source": "https://github.com/bacinger/f1-circuits",
+        "revision": "8094e957b8d6aa8b9f4510c93968556cccd30e02",
+        "license": "MIT",
+        "source_sha256": "7dcd3b9a5fe25b46c7ea276ea513475854a4187cebcf4384f9cd9a3465deee55",
+        "feature_sha256": "ab7cd74f412d6953c0483a40c017d730792be57d5ad5d8895ff80b44fe164977",
+        "quality": "estimated",
+        "geometry_quality": "unofficial_digitized",
+        "assumptions": [
+          "Source vertex order and first point retained; direction/start not independently surveyed.",
+          "Local flat metre projection; no elevation or banking.",
+          "Width, pit path and racing lines are estimates."
+        ],
+        "geometry_sha256": "d79bdb7ccb844106679c5d098a9fd6de33769934e9e5e0e5cd2659a515452c97"
+      }
+    },
+    {
+      "id": "las_vegas",
+      "name": "Las Vegas Street Circuit",
+      "length_m": 6215.267106016606,
+      "source_id": "us-2023",
+      "location": "Las Vegas",
+      "available": true,
+      "cache": "cache/las_vegas.json",
+      "provenance": {
+        "source": "https://github.com/bacinger/f1-circuits",
+        "revision": "8094e957b8d6aa8b9f4510c93968556cccd30e02",
+        "license": "MIT",
+        "source_sha256": "7dcd3b9a5fe25b46c7ea276ea513475854a4187cebcf4384f9cd9a3465deee55",
+        "feature_sha256": "632baeca626cbfbcb7adfda14e2a4caab2142b13e5625815b1337be47a84fb10",
+        "quality": "estimated",
+        "geometry_quality": "unofficial_digitized",
+        "assumptions": [
+          "Source vertex order and first point retained; direction/start not independently surveyed.",
+          "Local flat metre projection; no elevation or banking.",
+          "Width, pit path and racing lines are estimates."
+        ],
+        "geometry_sha256": "0315b93ba5ac2ead6bd22e4153d9de6b936bfed217832ca91ba1d17991643920"
+      }
+    },
+    {
+      "id": "lusail",
+      "name": "Losail International Circuit",
+      "length_m": 5415.791413183092,
+      "source_id": "qa-2004",
+      "location": "Lusail",
+      "available": true,
+      "cache": "cache/lusail.json",
+      "provenance": {
+        "source": "https://github.com/bacinger/f1-circuits",
+        "revision": "8094e957b8d6aa8b9f4510c93968556cccd30e02",
+        "license": "MIT",
+        "source_sha256": "7dcd3b9a5fe25b46c7ea276ea513475854a4187cebcf4384f9cd9a3465deee55",
+        "feature_sha256": "1f8fe1e590f06f85844053f91949a942ce4f873a2ec235ca79759c0c1aa08029",
+        "quality": "estimated",
+        "geometry_quality": "unofficial_digitized",
+        "assumptions": [
+          "Source vertex order and first point retained; direction/start not independently surveyed.",
+          "Local flat metre projection; no elevation or banking.",
+          "Width, pit path and racing lines are estimates."
+        ],
+        "geometry_sha256": "cfa67ed24c5d868cd0c11fc1617a5e37ff7f657079d962b3dfd009abd2fde4e7"
+      }
+    },
+    {
+      "id": "singapore",
+      "name": "Marina Bay Street Circuit",
+      "length_m": 4933.646390108468,
+      "source_id": "sg-2008",
+      "location": "Singapore",
+      "available": true,
+      "cache": "cache/singapore.json",
+      "provenance": {
+        "source": "https://github.com/bacinger/f1-circuits",
+        "revision": "8094e957b8d6aa8b9f4510c93968556cccd30e02",
+        "license": "MIT",
+        "source_sha256": "7dcd3b9a5fe25b46c7ea276ea513475854a4187cebcf4384f9cd9a3465deee55",
+        "feature_sha256": "d6be3f6962735b96e24fa6567d1f788847f38244061afa78308b954882475a42",
+        "quality": "estimated",
+        "geometry_quality": "unofficial_digitized",
+        "assumptions": [
+          "Source vertex order and first point retained; direction/start not independently surveyed.",
+          "Local flat metre projection; no elevation or banking.",
+          "Width, pit path and racing lines are estimates."
+        ],
+        "geometry_sha256": "3cc583cc1770aff3471455ef1a3fb6575d8107042b9b5fedc0a75a19c380d08d"
+      }
+    },
+    {
+      "id": "miami",
+      "name": "Miami International Autodrome",
+      "length_m": 5405.735832914686,
+      "source_id": "us-2022",
+      "location": "Miami",
+      "available": true,
+      "cache": "cache/miami.json",
+      "provenance": {
+        "source": "https://github.com/bacinger/f1-circuits",
+        "revision": "8094e957b8d6aa8b9f4510c93968556cccd30e02",
+        "license": "MIT",
+        "source_sha256": "7dcd3b9a5fe25b46c7ea276ea513475854a4187cebcf4384f9cd9a3465deee55",
+        "feature_sha256": "1e622f40f81bc230ab766cf1c1c4c25f2f414d3a7b53bfb55a18b0787949af8c",
+        "quality": "estimated",
+        "geometry_quality": "unofficial_digitized",
+        "assumptions": [
+          "Source vertex order and first point retained; direction/start not independently surveyed.",
+          "Local flat metre projection; no elevation or banking.",
+          "Width, pit path and racing lines are estimates."
+        ],
+        "geometry_sha256": "23b683d0273665c26b832891e2aa6d442a8e651b095f8fd454da8db26205b1f3"
+      }
+    },
+    {
+      "id": "nurburgring",
+      "name": "Nürburgring",
+      "length_m": 5127.977863633136,
+      "source_id": "de-1927",
+      "location": "Nürburg",
+      "available": true,
+      "cache": "cache/nurburgring.json",
+      "provenance": {
+        "source": "https://github.com/bacinger/f1-circuits",
+        "revision": "8094e957b8d6aa8b9f4510c93968556cccd30e02",
+        "license": "MIT",
+        "source_sha256": "7dcd3b9a5fe25b46c7ea276ea513475854a4187cebcf4384f9cd9a3465deee55",
+        "feature_sha256": "bb53fdb4012d27bdd7d25df31c7163de750789afeb9169c2d6eec07e4039f34e",
+        "quality": "estimated",
+        "geometry_quality": "unofficial_digitized",
+        "assumptions": [
+          "Source vertex order and first point retained; direction/start not independently surveyed.",
+          "Local flat metre projection; no elevation or banking.",
+          "Width, pit path and racing lines are estimates."
+        ],
+        "geometry_sha256": "1264c4c147f0e9d5ff6fdafd556d433771ac78e541ba476d9774f77f4e541beb"
+      }
+    },
+    {
+      "id": "red_bull_ring",
+      "name": "Red Bull Ring",
+      "length_m": 4298.208228208152,
+      "source_id": "at-1969",
+      "location": "Spielberg",
+      "available": true,
+      "cache": "cache/red_bull_ring.json",
+      "provenance": {
+        "source": "https://github.com/bacinger/f1-circuits",
+        "revision": "8094e957b8d6aa8b9f4510c93968556cccd30e02",
+        "license": "MIT",
+        "source_sha256": "7dcd3b9a5fe25b46c7ea276ea513475854a4187cebcf4384f9cd9a3465deee55",
+        "feature_sha256": "a87941be19256ef5269e4bfdb6d582b7655f2134b4bff64542ce6145c61940d7",
+        "quality": "estimated",
+        "geometry_quality": "unofficial_digitized",
+        "assumptions": [
+          "Source vertex order and first point retained; direction/start not independently surveyed.",
+          "Local flat metre projection; no elevation or banking.",
+          "Width, pit path and racing lines are estimates."
+        ],
+        "geometry_sha256": "d93893780e010ab7f03ed96716d6daf0b2475e8c571232ad42fed9f5409ad643"
+      }
+    },
+    {
+      "id": "sepang",
+      "name": "Sepang International Circuit",
+      "length_m": 5541.8050775740385,
+      "source_id": "my-1999",
+      "location": "Sepang",
+      "available": true,
+      "cache": "cache/sepang.json",
+      "provenance": {
+        "source": "https://github.com/bacinger/f1-circuits",
+        "revision": "8094e957b8d6aa8b9f4510c93968556cccd30e02",
+        "license": "MIT",
+        "source_sha256": "7dcd3b9a5fe25b46c7ea276ea513475854a4187cebcf4384f9cd9a3465deee55",
+        "feature_sha256": "fa5d54b3437c85e5e5d07ee5998a692ad3e1f7a031b03a1db3f1072c157eab2d",
+        "quality": "estimated",
+        "geometry_quality": "unofficial_digitized",
+        "assumptions": [
+          "Source vertex order and first point retained; direction/start not independently surveyed.",
+          "Local flat metre projection; no elevation or banking.",
+          "Width, pit path and racing lines are estimates."
+        ],
+        "geometry_sha256": "e23f7ad0d8f13af2e05d71d869b267f5cb0889831be4df762a80ed5ec9334ecd"
+      }
+    },
+    {
+      "id": "shanghai",
+      "name": "Shanghai International Circuit",
+      "length_m": 5439.96767875843,
+      "source_id": "cn-2004",
+      "location": "Shanghai",
+      "available": true,
+      "cache": "cache/shanghai.json",
+      "provenance": {
+        "source": "https://github.com/bacinger/f1-circuits",
+        "revision": "8094e957b8d6aa8b9f4510c93968556cccd30e02",
+        "license": "MIT",
+        "source_sha256": "7dcd3b9a5fe25b46c7ea276ea513475854a4187cebcf4384f9cd9a3465deee55",
+        "feature_sha256": "4ef320bae6b301e68fc0305632cbd3bfa09b548108f5d0d5137cb40a34f45b2d",
+        "quality": "estimated",
+        "geometry_quality": "unofficial_digitized",
+        "assumptions": [
+          "Source vertex order and first point retained; direction/start not independently surveyed.",
+          "Local flat metre projection; no elevation or banking.",
+          "Width, pit path and racing lines are estimates."
+        ],
+        "geometry_sha256": "0fe0d0fcf96f1b563e71c5d57baa96740827a527be41528d4b0e513243de412b"
+      }
+    },
+    {
+      "id": "silverstone",
+      "name": "Silverstone Circuit",
+      "length_m": 5872.075136033123,
+      "source_id": "gb-1948",
+      "location": "Silverstone",
+      "available": true,
+      "cache": "cache/silverstone.json",
+      "provenance": {
+        "source": "https://github.com/bacinger/f1-circuits",
+        "revision": "8094e957b8d6aa8b9f4510c93968556cccd30e02",
+        "license": "MIT",
+        "source_sha256": "7dcd3b9a5fe25b46c7ea276ea513475854a4187cebcf4384f9cd9a3465deee55",
+        "feature_sha256": "234ec5bdd24af5732dceca41041687645ca20e171e2a2c515250ce2521684bb0",
+        "quality": "estimated",
+        "geometry_quality": "unofficial_digitized",
+        "assumptions": [
+          "Source vertex order and first point retained; direction/start not independently surveyed.",
+          "Local flat metre projection; no elevation or banking.",
+          "Width, pit path and racing lines are estimates."
+        ],
+        "geometry_sha256": "4599ef342dd656208093516877ef874726340c7079d5237376f4e657c0eaf2b5"
+      }
+    },
+    {
+      "id": "sochi",
+      "name": "Sochi Autodrom",
+      "length_m": 5825.479242695552,
+      "source_id": "ru-2014",
+      "location": "Sochi",
+      "available": true,
+      "cache": "cache/sochi.json",
+      "provenance": {
+        "source": "https://github.com/bacinger/f1-circuits",
+        "revision": "8094e957b8d6aa8b9f4510c93968556cccd30e02",
+        "license": "MIT",
+        "source_sha256": "7dcd3b9a5fe25b46c7ea276ea513475854a4187cebcf4384f9cd9a3465deee55",
+        "feature_sha256": "39e8e35f7e1659906a5336e33f7f55a9af72d7782bd4f5a36c90e41da9a0604f",
+        "quality": "estimated",
+        "geometry_quality": "unofficial_digitized",
+        "assumptions": [
+          "Source vertex order and first point retained; direction/start not independently surveyed.",
+          "Local flat metre projection; no elevation or banking.",
+          "Width, pit path and racing lines are estimates."
+        ],
+        "geometry_sha256": "49d5f95fed2524c289b607cac89f5746c7a1da9624a2510c754ca7814ee5f28d"
+      }
+    },
+    {
+      "id": "suzuka",
+      "name": "Suzuka International Racing Course",
+      "length_m": 5806.190071814455,
+      "source_id": "jp-1962",
+      "location": "Suzuka",
+      "available": true,
+      "cache": "cache/suzuka.json",
+      "provenance": {
+        "source": "https://github.com/bacinger/f1-circuits",
+        "revision": "8094e957b8d6aa8b9f4510c93968556cccd30e02",
+        "license": "MIT",
+        "source_sha256": "7dcd3b9a5fe25b46c7ea276ea513475854a4187cebcf4384f9cd9a3465deee55",
+        "feature_sha256": "7bdc98d93470981712b843c7073d9f73bfcc323b26e61a5a8568f264c566ee23",
+        "quality": "estimated",
+        "geometry_quality": "unofficial_digitized",
+        "assumptions": [
+          "Source vertex order and first point retained; direction/start not independently surveyed.",
+          "Local flat metre projection; no elevation or banking.",
+          "Width, pit path and racing lines are estimates."
+        ],
+        "geometry_sha256": "bdc7fa4e5c73bcfd5e5aa9adb32c396ef580b7fb248e42fe415e6909a9f4ba52"
+      }
+    },
+    {
+      "id": "watkins_glen",
+      "name": "Watkins Glen International",
+      "length_m": 5443.880448181898,
+      "source_id": "us-1956",
+      "location": "Dix",
+      "available": true,
+      "cache": "cache/watkins_glen.json",
+      "provenance": {
+        "source": "https://github.com/bacinger/f1-circuits",
+        "revision": "8094e957b8d6aa8b9f4510c93968556cccd30e02",
+        "license": "MIT",
+        "source_sha256": "7dcd3b9a5fe25b46c7ea276ea513475854a4187cebcf4384f9cd9a3465deee55",
+        "feature_sha256": "914943cbf328f3bf9f4cbe53cf77e1b87983bf24867716a2806639222b5f23a7",
+        "quality": "estimated",
+        "geometry_quality": "unofficial_digitized",
+        "assumptions": [
+          "Source vertex order and first point retained; direction/start not independently surveyed.",
+          "Local flat metre projection; no elevation or banking.",
+          "Width, pit path and racing lines are estimates."
+        ],
+        "geometry_sha256": "66d9f6e4187accd8f8abe944f6f5985d4283ab05e3e4382f0c6c1946acf4087b"
+      }
+    },
+    {
+      "id": "yas_marina",
+      "name": "Yas Marina Circuit",
+      "length_m": 5287.0286076948505,
+      "source_id": "ae-2009",
+      "location": "Yas Marina",
+      "available": true,
+      "cache": "cache/yas_marina.json",
+      "provenance": {
+        "source": "https://github.com/bacinger/f1-circuits",
+        "revision": "8094e957b8d6aa8b9f4510c93968556cccd30e02",
+        "license": "MIT",
+        "source_sha256": "7dcd3b9a5fe25b46c7ea276ea513475854a4187cebcf4384f9cd9a3465deee55",
+        "feature_sha256": "f09320f86f1ad1196fa7342366a4f1cabeba632bad917e7bb0faa07926d680d8",
+        "quality": "estimated",
+        "geometry_quality": "unofficial_digitized",
+        "assumptions": [
+          "Source vertex order and first point retained; direction/start not independently surveyed.",
+          "Local flat metre projection; no elevation or banking.",
+          "Width, pit path and racing lines are estimates."
+        ],
+        "geometry_sha256": "121d873f4384ce0e5bd73f412e349cc8c5cfdd8555a4f5d1957b5eea58d0ff4b"
+      }
+    }
+  ],
+  "failures": [],
+  "imported_count": 40,
+  "source_count": 40
+}
