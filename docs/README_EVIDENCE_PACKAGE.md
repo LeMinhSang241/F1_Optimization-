@@ -109,8 +109,11 @@ không nên nằm trong gói phục hồi tối thiểu.
    đường dẫn được cite. Nếu thiếu, ghi thiếu và cung cấp verifier riêng có test;
    không nói mọi bảng đã sinh tự động khi chưa có script tương ứng.
 7. **Dữ liệu cuộc đua:** sum per-lap durations, elapsed race duration và official
-   finish time là ba đại lượng khác nhau. Chỉ gọi theo đúng nguồn/cách tính. GT
-   stints JSON không tự chứa race times. Vấn đề51lapdata/53lapmodel phải nêu rõ.
+   finish time là ba đại lượng khác nhau. Bảng F1 chính thức xác nhận Italy2023
+   thực sự **51 vòng**, VER1:13:41.143, PER+6.064, SAI+11.193; không phải FastF1
+   thiếu2vòng so với cuộc đua53vòng. Tổng lap parquet khớp các elapsed time này.
+   Mô hình53vòng là legacy/counterfactual, không so trực tiếp với race thực51vòng.
+   Nguồn: https://www.formula1.com/en/results/2023/races/1218/italy/race-result .
 8. **SGA hiệu dụng:** P1 restricted(no crossover/one-stop) không phải P2 fixed
    Pc=.8/Pm=.15, shared repair/operators. Request metadata có flag bị bỏ qua
    không được dùng để mô tả behavior thực tế.
