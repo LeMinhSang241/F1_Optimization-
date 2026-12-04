@@ -177,7 +177,22 @@ real fit với train/test split thực, tyre-set inventory, event distribution �
 Đây là nghiên cứu mới, không được bù bằng việc tăng số seed synthetic. Chỉ làm
 khi bài muốn claim predictive race strategy hay novelty đủ mạnh hơn môn học.
 
-## 8. Cách tái kiểm tra
+## 8. Kiểm tra timestep đã thực hiện
+
+Audit lưu trong `output/report_review/2026-12-04/timestep-audit.json`:12case cùng
+plan DAGA đã hoàn thành,30vòng,3map Monza/Bahrain/Silverstone ×balanced/push
+×30/50°C, service2.5s, không event. Rerun dt=.025 so với run gốc dt=.05, không
+optimize lại. Cả12đều finish, giữ nguyên plan, không có tick excursion. Max
+absolute time delta **4.374266s** (Bahrain balanced30°C); dấu chênh có thể dương
+hoặc âm, nên không extrapolate tuyến tính để “sửa” bảng. Đây là quan sát ở12cell,
+không là upper bound toàn bộ controller/Arena/SC hay calibrated error thật.
+
+Với hai contender cùng điều kiện, lợi thế có độ lớn tương đương hai lần observed
+error tương ứng nên ghi **numerically unresolved**, hoặc refine cả hai plan cùng
+dt=.025 trước khi kết luận. Không dùng4.37s như một universal cutoff cho mọi map.
+Các run audit không được cộng vào9148optimizer trials như sample độc lập.
+
+## 9. Cách tái kiểm tra
 
 Đọc README repo và lockfile trước. Commands final phải ghi log trong gói:
 
