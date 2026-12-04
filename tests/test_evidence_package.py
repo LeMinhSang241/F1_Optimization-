@@ -15,6 +15,7 @@ import unittest
 from unittest.mock import patch
 import warnings
 import zipfile
+import zlib
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "package_report_evidence.py"
 SPEC = importlib.util.spec_from_file_location("evidence_package_script", SCRIPT)
@@ -265,6 +266,41 @@ class EvidencePackageTests(unittest.TestCase):
             with self.assertRaisesRegex(evidence.EvidenceError, "changed"):
                 self.package()
         self.assertFalse(self.output.exists())
+
+    def test_new_source_file_during_verification_prevents_publication(self):
+        original = evidence.verify_package
+        def verify(path):
+            value = original(path)
+            self.file("output/late-result.json", b'{}')
+            return value
+        with patch.object(evidence, "verify_package", verify):
+            with self.assertRaisesRegex(evidence.EvidenceError, "changed"):
+                self.package()
+        self.assertFalse(self.output.exists())
+
+    def test_crc_corruption_rejected(self):
+        self.package()
+        data = bytearray(self.output.read_bytes())
+        with zipfile.ZipFile(self.output) as archive:
+            info = archive.getinfo("repository/main.py")
+        offset = info.header_offset
+        name_length = int.from_bytes(data[offset + 26:offset + 28], "little")
+        extra_length = int.from_bytes(data[offset + 28:offset + 30], "little")
+        payload_start = offset + 30 + name_length + extra_length
+        data[payload_start + info.compress_size // 2] ^= 0x55
+        damaged = self.base / "corrupt.zip"
+        damaged.write_bytes(data)
+        with self.assertRaises((evidence.EvidenceError, zipfile.BadZipFile, zlib.error)):
+            evidence.verify_package(damaged)
+
+    def test_scanner_detects_secret_across_chunk_boundary(self):
+        token = ("gh" + "p_" + "C" * 36).encode()
+        scanner = evidence.Scanner(2048)
+        with patch.object(evidence, "CHUNK", 17):
+            scanner.raw(io.BytesIO(b"prefix" * 3 + token + b"suffix"))
+        self.assertGreater(scanner.counts["github_token"], 0)
+        with self.assertRaisesRegex(evidence.EvidenceError, "Secret scan rejected"):
+            scanner.ensure_clean()
 
     def git(self, *args):
         result = subprocess.run(["git", "-C", str(self.root), *args], stdout=subprocess.PIPE,
