@@ -154,6 +154,14 @@ class TestMassAnalysis(unittest.TestCase):
         self.assertEqual(other["reference_status"], "no_matching_exact_reference")
         self.assertIsNone(other["reference_objective_value"])
 
+    def test_cli_envelope_source_fingerprint_falls_back_to_plan(self):
+        source = fixture()
+        source["report"].pop("source_fingerprint", None)
+        source["plan"]["source_fingerprint"] = "plan-level-verified-source"
+        tables = analysis.analyze([source])
+        self.assertEqual(tables["campaigns"][0]["source_fingerprint"], "plan-level-verified-source")
+        self.assertTrue(all(row["source_fingerprint"] == "plan-level-verified-source" for row in tables["runs"]))
+
     def test_raw_csv_safe_formulas_and_plot_artifacts(self):
         source = fixture()
         source["report"]["runs"][0]["error"] = "=HYPERLINK(unsafe)"

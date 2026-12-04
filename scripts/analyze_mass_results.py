@@ -173,6 +173,7 @@ def analyze(reports):
     for source in reports:
         report, plan = source["report"], source["plan"]
         campaign = source["id"]
+        source_fingerprint = report.get("source_fingerprint") or (plan or {}).get("source_fingerprint")
         records, cases = _records(report, plan)
         summary = report["summary"]
         if cases is not None:
@@ -252,7 +253,7 @@ def analyze(reports):
                 "raw_reference_gap_s": row.get("raw_reference_gap_s"), "reference_type": row.get("reference_type"),
                 "violations": row.get("violations", []), "route_invalid": "physical_route_excursion" in row.get("violations", []),
                 "error": row.get("error"), "duplicate_other_campaign": duplicate, "strategy": row.get("strategy"),
-                "config_hash": row.get("config_hash"), "source_fingerprint": report.get("source_fingerprint")}
+                "config_hash": row.get("config_hash"), "source_fingerprint": source_fingerprint}
             tables["runs"].append(flat)
             if flat["model_mode"] == "analytical":
                 configuration = row.get("manifest", {}).get("configuration")
@@ -262,13 +263,13 @@ def analyze(reports):
                     tables["warnings"].append({"campaign_id": campaign, "warning": f"Run {key}: evaluator configuration hash không khớp snapshot; không join DP."})
                     actual_hash = None
                 exact_candidates.append({"flat": flat, "configuration_hash": actual_hash,
-                    "configuration": configuration, "source_fingerprint": report.get("source_fingerprint"),
+                    "configuration": configuration, "source_fingerprint": source_fingerprint,
                     "implementation_fingerprint": row.get("manifest", {}).get("implementation_fingerprint"),
                     "reference_type": row.get("reference_type")})
         tables["campaigns"].append({"campaign_id": campaign, "name": report.get("name"), "status": source["status"],
             **{k: summary.get(k) for k in ("requested_count", "executed_count", "successful_count", "failed_count", "invalid_count", "dnf_count", "missing_count", "complete")},
             "unique_observed_runs": len(report["runs"]), "requested_stage_runs": (plan or {}).get("requested_stage_runs"),
-            "cohort_count": summary.get("cohort_count"), "source_fingerprint": report.get("source_fingerprint"),
+            "cohort_count": summary.get("cohort_count"), "source_fingerprint": source_fingerprint,
             "input_path": source["path"], "input_sha256": source["checksum"]})
         for stage in report.get("stages", []):
             tables["stages"].append({"campaign_id": campaign, "stage_id": stage["id"], "name": stage.get("name"),
