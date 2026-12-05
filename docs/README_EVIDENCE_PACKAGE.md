@@ -145,7 +145,36 @@ Không kéo dài bằng cách chèn toàn bộ CSV hay hàng trăm plot. Nếu30
 bao gồm phụ lục, phân bổ lại cùng giảng viên. Không thể xác nhận độ dài đầu ra
 cho đến khi compile đúng template.
 
-## 6. Bộ bảng/hình nên chọn
+## 6. Các kết quả stage đã hoàn thành — chưa phải kết luận toàn campaign dài
+
+Nguồn stage terminal được trích riêng để kiểm tra, không gán nhãn entire campaign
+đã hoàn tất. Bốn stage đầu long-distance có4656/4656case hợp lệ:reference36,
+budget2160,ablation300,track2160; source giữ nguyên.18configuration analytical
+có DP tham chiếu chính xác, join đúng toàn bộ2160GA và300ablation, không unmatched
+hay signed-negative reference violation trong kiểm tra độc lập.
+
+| Ngân sách evaluations | Exact hit DAGA /360 | Exact hit SGA /360 | SGA thắng/tie/DAGA thắng (360 cặp) |
+|---|---:|---:|---|
+|100|69|87|225 /57 /78|
+|400|204|243|108 /198 /54|
+|1200|280|276|43 /273 /44|
+
+Đây là các tần suất mô tả trên tập18scenario ×20seed đã khai báo, không phải một
+p-value pooled cho mọi circuit/temperature/pit. SGA tốt hơn ở nhiều cặp ngân sách
+thấp; ngân sách cao hai bên sát nhau. Không khẳng định280vs276hit tự chứng minh
+DAGA vượt trội. Per-cohort CI/effect/Holm và exact gap nằm trong CSV thẩm định.
+
+**Budget của DAGA không là trajectory lồng nhau:** đổi generations làm đổi toàn
+bộ cooling schedule và RNG path, nên một seed ở400eval không phải prefix giữ
+nguyên của1200eval. Best-so-far trong mỗi run vẫn không tăng, nhưng kết quả cuối
+của hai run với ngân sách khác có thể xấu đi. Phải giải thích điều này khi vẽ
+budget response, không gọi là bug monotonic incumbent hay giấu các cặp xấu hơn.
+
+Kết quả5vòng budget200→600saturation là thật với domain nhỏ; nó **không** suy ra
+budget100→400→1200ở52/53vòng vô ích. Đây là đóng góp phân tích relevance nên giữ
+trong bài báo cáo, thay vì cố duy trì kết luận thuận lợi cho một solver.
+
+## 7. Bộ bảng/hình nên chọn
 
 - Một bảng protocol P1/P2/extended/full-distance, rõ mode/rules/seed/budget.
 - Một bảng exact-reference gap theo đúng configuration, không gộpDPphysics.
@@ -163,7 +192,7 @@ cho đến khi compile đúng template.
 Các bảng lớn/row-level CSV, every-run history, artifact metadata nên ở ZIP/phụ lục.
 Mỗi bảng cuối nên có source path, script command, input SHA và filtering rule.
 
-## 7. Thứ còn thiếu hoặc chỉ nên bổ sung nếu đổi mục tiêu
+## 8. Thứ còn thiếu hoặc chỉ nên bổ sung nếu đổi mục tiêu
 
 **Bắt buộc trước khi chốt bản nộp:** terminal full-distance evidence; raw-data
 claim reconciliation; timestep audit long/hot cases; raw timing provenance;
@@ -177,7 +206,7 @@ real fit với train/test split thực, tyre-set inventory, event distribution �
 Đây là nghiên cứu mới, không được bù bằng việc tăng số seed synthetic. Chỉ làm
 khi bài muốn claim predictive race strategy hay novelty đủ mạnh hơn môn học.
 
-## 8. Kiểm tra timestep đã thực hiện
+## 9. Kiểm tra timestep đã thực hiện
 
 Audit lưu trong `output/report_review/2026-12-04/timestep-audit.json`:12case cùng
 plan DAGA đã hoàn thành,30vòng,3map Monza/Bahrain/Silverstone ×balanced/push
@@ -192,7 +221,7 @@ error tương ứng nên ghi **numerically unresolved**, hoặc refine cả hai 
 dt=.025 trước khi kết luận. Không dùng4.37s như một universal cutoff cho mọi map.
 Các run audit không được cộng vào9148optimizer trials như sample độc lập.
 
-## 9. Cách tái kiểm tra
+## 10. Cách tái kiểm tra
 
 Đọc README repo và lockfile trước. Commands final phải ghi log trong gói:
 
