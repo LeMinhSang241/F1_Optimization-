@@ -1,5 +1,10 @@
 # Thirty-lap designed SC/VSC policy assessment
 
+> **Historical snapshot (2026-12-05).** Hai stage này nay đã nằm trong campaign
+> terminal 5.976/5.976. Số liệu cuối ở
+> [`report_final_results_2026-12-05.md`](report_final_results_2026-12-05.md).
+> Không dùng câu “parent campaign was still running” như trạng thái hiện tại.
+
 Scope: terminal `long_observed_sc_policy` and `late_sc_vsc_stress` stages of campaign `campaign-940778c81bae4f7dc552df0f`. The parent campaign was still running when inspected. This document excludes live Arena/holdout rows and does not declare the full5,976-case campaign complete. No new solver, physical simulation, statistical test or source/preset change was performed.
 
 Machine-readable pairs, actual schedules, decisions, updates and retained states: [long_event_assessment.json](../output/report_review/2026-12-04/long_event_assessment.json).

@@ -98,3 +98,18 @@ plots must be generated from completed persisted evidence. A planning preview,
 allocated wall cap, process exit0 or UI success is not a substitute for checking
 `summary.complete`, raw statuses, stage membership, source identity and validity.
 No remote authentication, Kaggle job, quota usage or supplied secret was used.
+
+## Post-completion addendum — 2026-12-05
+
+Both studies are terminal. Extended: 3.172/3.172. Full-distance: 5.976/5.976.
+Failed/invalid/DNF/missing are 0 in both. Full-distance active wall time is
+14,133.3 s (about 3 h 56 min); extended active wall time is 1,993.9 s (about
+33 min). Calendar elapsed for full-distance is about 22.3 h because the
+machine/process was interrupted and resumed at checkpoints 5,303, 5,466 and
+5,612 completed cases. Resume used
+the existing SQLite store and campaign ID; completed cases were preserved. The
+campaign manifest therefore lists several documentation/tooling revisions, while
+source fingerprint `47fc9360...` and numerical implementation fingerprint
+`a48604d5...` remained unchanged. See
+[run completion log](run_completion_2026-12-05.md) and
+[final results](report_final_results_2026-12-05.md).

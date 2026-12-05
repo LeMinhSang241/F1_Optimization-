@@ -1,5 +1,10 @@
 # Completed long-distance analytical and surrogate stages: interim assessment
 
+> **Historical snapshot (2026-12-04/05).** Bốn stage này nay đã nằm trong
+> campaign terminal 5.976/5.976. Số liệu cuối và diễn giải hợp nhất ở
+> [`report_final_results_2026-12-05.md`](report_final_results_2026-12-05.md).
+> Tài liệu này giữ lại để đối chiếu quá trình, không dùng làm kết luận cuối.
+
 Scope: four fully terminal declared stages from parent campaign `campaign-940778c81bae4f7dc552df0f`. This is a **completed-stage snapshot**, not the final fullcampaign report. No live physical/SC/Arena/holdout rows were used. No solver/simulation/source/preset changes occurred during analysis.
 
 Evidence: [scoped snapshot](../output/report_review/2026-12-04/full_distance_completed_stages/completed_stage_snapshot.json), [analyzed CSV/tables](../output/report_review/2026-12-04/full_distance_completed_stages/analysis.md), [exact-reference joins](../output/report_review/2026-12-04/full_distance_completed_stages/exact_reference_join.csv) and [primary descriptive figures](../output/report_review/2026-12-04/full_distance_completed_stages/primary_figures/figure_manifest.json).
