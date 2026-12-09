@@ -1,0 +1,93 @@
+{
+  "name": "Full pinned offline catalog surrogate sweep",
+  "description": "Explicit 40-track cost-preview-first synthetic speed-envelope experiment, not real lap-time calibration. Within-map comparison and cross-map ranks only. No full2d replay or exact DP reference.",
+  "scenarios": [
+    {
+      "model_profile": "synthetic_generic",
+      "model_mode": "track_based",
+      "race_mode": "ghost",
+      "track_id": "monza",
+      "total_laps": 5,
+      "temperature_c": 30,
+      "rules": {
+        "min_stint_length": 1,
+        "min_stops": 1,
+        "max_stops": 2,
+        "min_compounds": 2
+      }
+    }
+  ],
+  "sweep": {
+    "track_id": [
+      "melbourne",
+      "imola",
+      "mugello",
+      "monza",
+      "mexico",
+      "jacarepagua",
+      "portimao",
+      "interlagos",
+      "buenos_aires",
+      "estoril",
+      "bahrain",
+      "baku",
+      "montreal",
+      "paul_ricard",
+      "zandvoort",
+      "barcelona",
+      "monaco",
+      "magny_cours",
+      "spa",
+      "austin",
+      "madrid",
+      "hockenheim",
+      "hungaroring",
+      "indianapolis",
+      "istanbul",
+      "jeddah",
+      "kyalami",
+      "las_vegas",
+      "lusail",
+      "singapore",
+      "miami",
+      "nurburgring",
+      "red_bull_ring",
+      "sepang",
+      "shanghai",
+      "silverstone",
+      "sochi",
+      "suzuka",
+      "watkins_glen",
+      "yas_marina"
+    ]
+  },
+  "solvers": [
+    "daga",
+    "sga",
+    "greedy"
+  ],
+  "paces": [
+    "balanced"
+  ],
+  "racing_lines": [
+    "center"
+  ],
+  "optimizer_seeds": [
+    11,
+    22,
+    33
+  ],
+  "environment_seeds": [
+    42
+  ],
+  "optimizer": {
+    "population": 12,
+    "generations": 4,
+    "evaluation_budget": 48
+  },
+  "replay_policy": "none",
+  "limits": {
+    "max_runs": 500,
+    "max_evaluations": 2000000
+  }
+}

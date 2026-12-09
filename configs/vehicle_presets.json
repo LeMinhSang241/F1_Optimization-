@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "default": "generic_f1_estimated",
+  "presets": {
+    "generic_f1_estimated": {
+      "id": "generic_f1_estimated",
+      "dry_mass_kg": 798.0,
+      "wheelbase_m": 3.6,
+      "power_w": 720000.0,
+      "max_drive_force_n": 16000.0,
+      "max_brake_force_n": 42000.0,
+      "drag_area_m2": 1.15,
+      "downforce_area_m2": 3.8,
+      "rolling_resistance": 0.015,
+      "air_density_kg_m3": 1.225,
+      "max_speed_mps": 100.0,
+      "fuel_burn_kg_m": 0.00028,
+      "length_m": 5.6,
+      "width_m": 2.0,
+      "pit_speed_mps": 22.2222222222,
+      "pit_service_s": 2.5,
+      "provenance": {
+        "quality": "estimated",
+        "source": "Explicit generic single-seater reduced-order assumptions; not calibrated telemetry",
+        "notes": "Constant power/force, drag/downforce area and friction-circle model; no hybrid energy, gears, banking or suspension."
+      }
+    }
+  },
+  "tyres": {
+    "Soft": {"fresh_mu": 1.76, "life_laps": 22.0, "wear_grip_loss": 0.28},
+    "Medium": {"fresh_mu": 1.66, "life_laps": 35.0, "wear_grip_loss": 0.25},
+    "Hard": {"fresh_mu": 1.56, "life_laps": 48.0, "wear_grip_loss": 0.22}
+  },
+  "tyre_mapping": "Estimated physical parameters independent of analytical seconds coefficients. Effective l_max is used only as explicit wear-distance life scale; t_base,d1,d2,alpha_fuel,gamma_track are not force/grip parameters."
+}

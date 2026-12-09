@@ -1,6 +1,19 @@
 .venv/
 __pycache__/
 *.pyc
+*.egg-info/
+build/
+dist/
+output/
+.pytest_cache/
+node_modules/
+data/cache*/
+.env
+.env.local
+*.sqlite3-wal
+*.sqlite3-shm
+frontend/test-results/
+frontend/playwright-report/
 
 context_init_tv1.md
 *context_init*

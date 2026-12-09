@@ -1,0 +1,18 @@
+{
+  "name": "DAGA paired component ablation",
+  "description": "Ablate one component at fixed evaluation budget. physics_repair=false also neutralizes guided initialization and inner crossover/mutation repair; feasibility repair remains.",
+  "scenarios": [{"model_profile": "legacy_monza", "model_mode": "analytical", "track_id": "monza", "total_laps": 20, "rules": {"min_stint_length": 2, "min_stops": 1, "max_stops": 3, "min_compounds": 2}}],
+  "solvers": ["daga"],
+  "optimizer_seeds": [11, 22, 33, 44, 55],
+  "environment_seeds": [42],
+  "ablations": [
+    {"name": "baseline"},
+    {"name": "no_adaptive", "optimizer": {"adaptive": false}},
+    {"name": "no_chaos", "optimizer": {"chaos": false}},
+    {"name": "no_split_merge", "optimizer": {"split_merge": false}},
+    {"name": "no_physics_repair", "optimizer": {"physics_repair": false}}
+  ],
+  "optimizer": {"population": 20, "generations": 15, "evaluation_budget": 300},
+  "replay_policy": "none",
+  "limits": {"max_runs": 40, "max_evaluations": 1000000}
+}

@@ -1,0 +1,12 @@
+{
+  "name": "Paired SC snapshot replanning versus committed strategy",
+  "description": "Explicit SC schedule shared across both policies; candidate tyre age and past history retained. Separate policy treatment, not a different environment cohort. Static schedule is not random physical evidence.",
+  "scenarios": [{"model_profile": "synthetic_generic", "model_mode": "full_2d", "race_mode": "ghost", "track_id": "monza", "total_laps": 5,
+    "temperature_c": 30, "timestep_s": 0.05, "sample_interval_s": 1, "max_time_s": 1300, "pit_service_s": 2.5,
+    "rules": {"min_stint_length": 1, "min_stops": 1, "max_stops": 2, "min_compounds": 2},
+    "events": [{"kind": "sc", "start_s": 120, "duration_s": 35}]}],
+  "solvers": ["daga"], "replanning": [false, true], "optimizer_seeds": [11, 22, 33], "environment_seeds": [42],
+  "optimizer": {"population": 12, "generations": 4, "evaluation_budget": 48},
+  "replay_policy": {"mode": "top", "count": 1},
+  "limits": {"max_runs": 20, "max_evaluations": 1000000}
+}

@@ -1,0 +1,13 @@
+{
+  "name": "Quick paired analytical solver comparison",
+  "description": "Regression-sized analytical reference; uncertainty is optimizer-seed uncertainty, not physical validation.",
+  "scenarios": [{"model_profile": "legacy_monza", "model_mode": "analytical", "track_id": "monza", "total_laps": 16, "temperature_c": 30, "rules": {"min_stint_length": 2, "min_stops": 1, "max_stops": 3, "min_compounds": 2}}],
+  "solvers": ["daga", "sga", "greedy", "dp"],
+  "paces": ["balanced"],
+  "racing_lines": ["center"],
+  "optimizer_seeds": [11, 22, 33, 44, 55],
+  "environment_seeds": [42],
+  "optimizer": {"population": 20, "generations": 10, "evaluation_budget": 200},
+  "replay_policy": "none",
+  "limits": {"max_runs": 40, "max_evaluations": 1000000}
+}

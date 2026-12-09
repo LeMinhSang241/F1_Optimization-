@@ -1,0 +1,16 @@
+{
+  "scenario": {
+    "model_profile": "synthetic_generic", "model_mode": "full_2d", "race_mode": "ghost",
+    "track_id": "monza", "total_laps": 3, "temperature_c": 30, "environment_seed": 42,
+    "pit_service_s": 2.5, "timestep_s": 0.05, "sample_interval_s": 0.5,
+    "dirty_air": true, "collisions": false, "off_track": false,
+    "events": [{"kind": "sc", "start_s": 120, "duration_s": 30}],
+    "rules": {"min_stops": 1, "max_stops": 2, "min_stint_length": 1, "min_compounds": 2}
+  },
+  "cars": [
+    {"id": "daga-balanced", "name": "DAGA / balanced", "color": "#b6f36b", "solver": "daga", "pace": "balanced", "racing_line": "balanced", "optimizer_seed": 42, "replan": true},
+    {"id": "sga-push", "name": "SGA / push", "color": "#72c6f5", "solver": "sga", "pace": "push", "racing_line": "late_apex", "optimizer_seed": 42, "replan": false},
+    {"id": "manual-save", "name": "Manual / save", "color": "#eaac77", "strategy": [["Soft", 1], ["Medium", 2]], "pace": "save", "racing_line": "center", "replan": false}
+  ],
+  "optimizer": {"population": 12, "generations": 6, "evaluation_budget": 72}
+}

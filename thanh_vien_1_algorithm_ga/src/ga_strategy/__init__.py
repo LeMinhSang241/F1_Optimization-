@@ -1,5 +1,5 @@
 """Module ga_strategy của Thành viên 1."""
-from src.ga_strategy.operators import (
+from .operators import (
     COMPOUNDS,
     DEG_COEFFS,
     CLIFF_LIMITS,
@@ -14,7 +14,7 @@ from src.ga_strategy.operators import (
     repair_operator,
     adaptive_mutation
 )
-from src.ga_strategy.optimizer import AdaptiveGAOptimizer, DAGAOptimizer
+from .optimizer import AdaptiveGAOptimizer, DAGAOptimizer
 
 __all__ = [
     'COMPOUNDS',
