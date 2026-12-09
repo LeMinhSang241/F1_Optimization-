@@ -72,7 +72,7 @@ Trong đó:
 * $\Phi_{\text{FIA}}(\mathbf{X})$: Hàm phạt đối với trường hợp vi phạm quy định hợp chất lốp của FIA:
   $$\Phi_{\text{FIA}}(\mathbf{X}) = \begin{cases} 0 & \text{nếu } |\{c_k\}| \ge 2 \\ 100,000\text{ giây} & \text{nếu chỉ dùng duy nhất 1 loại lốp} \end{cases}$$
 * $\Phi_{\text{cliff}}(\mathbf{X})$: Hàm phạt đối với các stint vượt quá tuổi thọ an toàn của lốp:
-  $$\Phi_{\text{cliff}}(\mathbf{X}) = 50.0 \times \sum_{k=1}^{K+1} \max\big(0, l_k - L_{\max}(c_k)\big)$$
+  $$\Phi_{\text{cliff}}(\mathbf{X}) = \sum_{k=1}^{K+1} \Big[ 50.0 \times \max\big(0, l_k - L_{\max}(c_k)\big) + 5.0 \times \big(\max\big(0, l_k - L_{\max}(c_k)\big)\big)^2 \Big]$$
 
 ---
 
