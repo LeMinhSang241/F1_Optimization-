@@ -1,0 +1,39 @@
+# TASK.md - làm hết task cho t trong tuần này, hoặc là trước thứ 3
+
+- **Mục tiêu:** Nhắm tạp chí Giao thông / ITS Q1/Q2 (*TR Part C*, *IEEE TITS*, *Transportmetrica*, *JITS*).
+- **Quy tắc dữ liệu:** Giữ nguyên `v1` (9.148 trial) làm mốc audit; toàn bộ chạy mới `v2` lưu thư mục riêng. **Chưa push.**
+
+## 1. Võ Hoàng Thông (Tác giả chính - Full Paper, NNLS & Thực nghiệm v2)
+- [ ] Cập nhật thứ tự tác giả (**Võ Hoàng Thông** là First/Corresponding Author) và biên tập hoàn chỉnh `main.tex` (5 section chính + Appendix) theo khung `v1 → v2`.
+- [ ] Nâng cấp `tyre/fitter.py` sang **Exact NNLS** (`scipy.optimize.nnls`) + chuẩn hóa tách hiệu ứng tay đua; vá edge-case ở `tyre/metrics.py`.
+- [ ] Chạy đánh giá out-of-sample (Leave-One-Driver-Out & Held-Out Stint RMSE/`R^2`) trên 4–6 chặng từ Nhật Sang.
+- [ ] Chạy lại toàn bộ thực nghiệm `v2` vào output riêng: Analytical (`DP`, `DAGA-v1/v2`, `SGA`, `Beam Search`, `Greedy` + Ablation sạch), 30-lap Surrogate/Full-2D, **Monte Carlo SC/VSC** (50–100 seeds), Arena, Holdout.
+- [ ] Chạy **Matched Fine-Timestep Audit** cho cả 2 đối thủ ở `dt = 0.05 / 0.025 / 0.0125 s`; chạy `verify_campaign_evidence.py` + `finalize_report_analysis.py` chốt CSV/SHA256.
+
+## 2. Lê Minh Sang (Lõi thuật toán v2 & Baseline mới)
+- [ ] Sửa `operators.py` & `optimizer.py`: bỏ hardcode `MIN_STINT_LENGTH = 4`, bỏ double-repair, bỏ ngưỡng `25/18` khi `physics_repair=False`, thay prior cứng 65/30/5 bằng Capacity-Aware / Uniform Prior (`DAGA-v2`).
+- [ ] Sửa `f1lab/simulation/replanning.py`: scale `flag_forecast_s` theo thời gian vòng SC + thêm ngưỡng hysteresis `min_gain_s`.
+- [ ] Thêm baseline xác định mạnh `f1lab/strategy/beam_search.py` (**Surrogate Beam Search**) và nối vào `adapters.py`.
+- [ ] Viết test `tests/test_beam_and_v2_ga.py` và soạn nháp phần Thuật toán + chứng minh Appendix A cho Thông ghép vào `main.tex`.
+
+## 3. Nguyễn Nhật Sang (Dữ liệu đa chặng & Phân phối SC/VSC)
+- [ ] Dùng `fastf1_loader.py` lấy & làm sạch **4–6 chặng khô 2023–2024** (Monza, Silverstone, Bahrain, Barcelona, Red Bull Ring, Suzuka).
+- [ ] Xuất bảng Cleaning Funnel chuẩn (tách riêng in-lap/out-lap/outlier), chuỗi `TrackTemp`, và Official Ground Truth (top 3–5 FIA) từng chặng.
+- [ ] Tính **Net Pit-Loss thực nghiệm** từng chặng và trích xuất **phân phối xác suất, thời điểm, thời lượng SC/VSC thực** làm đầu vào Monte Carlo.
+- [ ] Đóng gói parquet/JSON + manifest SHA256 + unit test data pipeline và viết nháp phần Data Characterization cho Thông.
+
+## 4. Bùi Minh Khang (Đại tu UI hết "mùi AI" & Monte Carlo Charts)
+- [ ] Đại tu toàn bộ giao diện `frontend/src/` (`styles.css`, `viewer.css`, 3 trang `Race Viewer` / `Analysis` / `Full Experiments`): bỏ badge/gradient/câu chữ kiểu AI, tinh gọn chuẩn telemetry kỹ thuật, format lại code đang bị nén dòng (`App.tsx`, `Charts.tsx`, `ResultsPage.tsx`).
+- [ ] Xây dựng biểu đồ **Monte Carlo cho toàn bộ lượt chạy** trên UI (`results.ts`, `Charts.tsx`, `ResultsPage.tsx`): vẽ `MonteCarloFanChart` (tất cả đường spaghetti + Median + dải IQR `p25–p75` & `p5–p95`, toggle đường cá thể, Export SVG) và `EcdfChart` (phân phối tích lũy `p5/p50/p95`) cho cả GA Convergence & Lap Progression.
+- [ ] Thêm `monte_carlo_fan` và `ecdf` vào backend `f1lab/experiments/plots.py` (xuất SVG/PNG).
+- [ ] Viết test (`results.test.ts`, `tests/test_plots_monte_carlo.py`), check `npm test` + `npm run build`, chụp ảnh UI 300 DPI + xuất hình vector cho Thông.
+
+## 5. Nguyễn Minh Quốc (Related Work, Chuẩn Tạp chí & QA Bản thảo)
+- [ ] Viết trọn vẹn mục **Related Work** theo hướng Giao thông/Vận trù học kèm **Bảng ma trận so sánh** công trình của nhóm với các nghiên cứu nền tảng & gần đây.
+- [ ] Mở rộng `refs.bib` lên **35–45 bài Q1/Q2 kiểm chứng 100% DOI** (ưu tiên 2020–2026: *TR Part C/E*, *IEEE TITS*, *Transportmetrica*, *JORS*, *ASOC*, *ESWA*).
+- [ ] Rà Author Guidelines tạp chí mục tiêu để chuẩn hóa template `main.tex`, soạn **Highlights**, **Graphical Abstract**, **Cover Letter** & gợi ý Reviewers.
+- [ ] QA độc lập toàn bài: đối chiếu 100% số liệu `main.tex` với CSV `v2`, check đồng nhất ký hiệu, chạy `scripts/check_report_structure.py` và kiểm biên dịch sạch trên Overleaf.
+
+## Done trước khi nộp
+- [ ] Toàn bộ `pytest` + `npm test` + `npm run build` xanh; `v1` nguyên vẹn, `v2` đủ ledger/SHA256.
+- [ ] UI sạch hết mùi AI, chạy mượt biểu đồ Monte Carlo tất cả lượt chạy; `main.tex` compile 0 lỗi trên Overleaf.
