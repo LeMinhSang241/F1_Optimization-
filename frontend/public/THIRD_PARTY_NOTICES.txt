@@ -28,3 +28,6 @@ React and React DOM: MIT, Meta Platforms, Inc. and affiliates.
 Lucide icons / lucide-react: ISC, Lucide Contributors, with portions MIT Feather icons.
 Vite and TypeScript tooling: MIT / Apache-2.0 respectively; see installed package notices.
 Circuit source and generated geometry provenance are returned by the local backend and visible under Models & tracks. Geometry use does not imply calibrated centerlines, direction, start locations, pit lanes, racing lines or widths.
+
+F1 logo: Simple Icons 13.21.0 (CC0-1.0), https://github.com/simple-icons/simple-icons/tree/13.21.0. Formula 1 trademarks remain the property of their respective owners. This local research application is not an official F1 product.
+Session photograph: AI-generated illustration created for this UI. Its Monza-inspired backdrop is illustrative and is not used as track geometry or measurement data.

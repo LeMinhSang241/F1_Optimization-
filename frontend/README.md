@@ -14,6 +14,20 @@ npm run build
 
 The Python launcher serves `dist/` from its reported loopback URL. Do not run a replacement server to update an already running GUI. A Vite development proxy is available with `npm run dev` when explicitly needed; it targets backend port 8000.
 
+## UI styling
+
+The interface uses a white workspace with black text, a dark navigation bar and
+race canvas, and red accents. `src/styles.css` owns shared tokens, controls,
+forms, tables and charts. `src/viewer.css` owns the application shell, replay,
+session drawers and campaign layouts. Keep page styles in these sections rather
+than adding another override stylesheet.
+
+UI motion is limited to short opacity fades and color transitions. The
+`prefers-reduced-motion` setting disables these effects. The F1 logo and session
+illustration are bundled under `public/images/`, so no remote image or font
+request is needed to render the interface. See the bundled third-party notices
+for attribution.
+
 ## Three primary pages
 
 - **Race Viewer:** one large, viewport-height Canvas by default, selected-car follow camera, timing order and recorded setup on the right. Whole-track, pan/zoom/minimap and optional 2–4 synchronized cameras are available in display options. Completed simulations play automatically; saved replay headers and bounded nearby frame chunks load on demand. Session setup, candidates, presets, model/map configuration, custom geometry imports and raw recorded tables live in a modal drawer. Recorded car settings are read-only; the explicit **Next run** tab edits future inputs only.
