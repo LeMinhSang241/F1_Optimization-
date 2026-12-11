@@ -55,7 +55,7 @@ def main(argv=None):
         command.add_argument("--population", type=int, default=60)
         command.add_argument("--generations", type=int, default=50)
     solve = commands.choices["solve"]
-    solve.add_argument("--solver", choices=("dp", "daga", "sga", "greedy"), default="dp")
+    solve.add_argument("--solver", choices=("dp", "daga", "daga_v2", "sga", "beam", "greedy"), default="dp")
     solve.add_argument("--seed", type=int, default=42)
     solve.add_argument("--artifact", type=Path, help="custom fitted artifact, overrides --profile")
     solve.add_argument("--reference-temperature", type=float)
@@ -130,8 +130,15 @@ def main(argv=None):
                     if args.solver == "greedy":
                         strategy = greedy_strategy(evaluator)
                     else:
-                        cls = AdaptiveGAOptimizer if args.solver == "daga" else StandardGAOptimizer
-                        optimizer = cls(evaluator, pop_size=args.population, generations=args.generations)
+                        if args.solver == "beam":
+                            from .strategy.beam_search import SurrogateBeamSearch
+                            optimizer = SurrogateBeamSearch(evaluator)
+                        elif args.solver == "daga_v2":
+                            optimizer = AdaptiveGAOptimizer(evaluator, pop_size=args.population,
+                                                            generations=args.generations, variant="v2")
+                        else:
+                            cls = AdaptiveGAOptimizer if args.solver == "daga" else StandardGAOptimizer
+                            optimizer = cls(evaluator, pop_size=args.population, generations=args.generations)
                         strategy = optimizer.optimize(seed=args.seed)[0]
                         optimizer_details = optimizer.best_details
                 score, details = evaluator.evaluate_strategy(strategy, detailed=args.detailed)

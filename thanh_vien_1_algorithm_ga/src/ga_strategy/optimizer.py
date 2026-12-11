@@ -15,8 +15,12 @@ import numpy as np
 from f1lab.schemas import RuleConfig, finite_number, integer
 from .operators import (
     CLIFF_LIMITS, COMPOUNDS, DEG_COEFFS, adaptive_crossover,
-    heuristic_weighted_initialization, repair_to_rules, tri_level_mutation,
+    capacity_aware_initialization, heuristic_weighted_initialization, repair_to_rules,
+    tri_level_mutation, uniform_initialization,
 )
+
+_VARIANTS = ("v1", "v2")
+_PRIORS = ("legacy", "uniform", "capacity_aware")
 
 
 class AdaptiveGAOptimizer:
@@ -24,7 +28,24 @@ class AdaptiveGAOptimizer:
                  initial_pc=.88, initial_pm=.25, min_pc=.65, min_pm=.08,
                  elitism_rate=.05, diversity_threshold=.15, *,
                  adaptive=True, chaos=True, split_merge=True, physics_repair=True,
-                 evaluation_budget=None):
+                 evaluation_budget=None, variant="v1", init_prior=None):
+        """``variant="v1"`` giữ nguyên hành vi đã kiểm toán (mốc 9.148 trial).
+
+        ``variant="v2"`` (DAGA-v2): stint tối thiểu và giới hạn stop lấy từ RuleConfig trong mọi toán tử,
+        mỗi toán tử được sửa chữa đúng một lần bằng ``repair_to_rules`` (không double-repair), không có
+        ngưỡng merge 25/18, ``split_merge=False`` không làm giảm P_m, và prior khởi tạo mặc định là ``uniform``.
+        ``init_prior``: ``legacy`` (65/30/5), ``uniform`` hoặc ``capacity_aware``; mặc định ``legacy`` cho v1,
+        ``uniform`` cho v2.
+        """
+        if variant not in _VARIANTS:
+            raise ValueError(f"variant must be one of {_VARIANTS}")
+        if init_prior is None:
+            init_prior = "legacy" if variant == "v1" else "uniform"
+        if init_prior not in _PRIORS:
+            raise ValueError(f"init_prior must be one of {_PRIORS}")
+        if variant == "v1" and init_prior != "legacy":
+            raise ValueError("DAGA-v1 is frozen for audit and only supports the legacy prior")
+        self.variant, self.init_prior = variant, init_prior
         self.simulator = simulator
         self.pop_size = max(2, integer("pop_size", pop_size, 1))
         self.generations = integer("generations", generations, 1)
@@ -75,7 +96,13 @@ class AdaptiveGAOptimizer:
         return float(np.mean(distances))
 
     def _initial_population(self):
-        if not self.physics_repair:
+        if self.init_prior == "uniform":
+            return [self._repair(i) for i in uniform_initialization(
+                self.pop_size, self.simulator.total_laps, self.rules, rng=self.rng)]
+        if self.init_prior == "capacity_aware":
+            return [self._repair(i) for i in capacity_aware_initialization(
+                self.pop_size, self.simulator.total_laps, self.rules, self.cliff_limits, rng=self.rng)]
+        if self.variant == "v1" and not self.physics_repair:
             lower = max(self.rules.min_stops + 1, self.rules.min_compounds)
             upper = min(self.rules.max_stops + 1, self.simulator.total_laps // self.rules.min_stint_length)
             if lower > upper:
@@ -92,7 +119,21 @@ class AdaptiveGAOptimizer:
             self.pop_size, self.simulator.total_laps, self.cliff_limits, self.deg_coeffs, rng=self.rng)
         return [self._repair(individual) for individual in population]
 
+    def _children_v2(self, parent1, parent2, pc, pm):
+        """DAGA-v2: toán tử không tự sửa chữa; mỗi đầu ra được sửa đúng một lần bằng ``repair_to_rules``."""
+        n = self.simulator.total_laps
+        a, b = adaptive_crossover(parent1, parent2, n, pc, self.cliff_limits, self.deg_coeffs,
+                                  rng=self.rng, physics_repair=False)
+        result = []
+        for child in (self._repair(a), self._repair(b)):
+            proposal = tri_level_mutation(child, n, pm, self.cliff_limits, self.deg_coeffs, rng=self.rng,
+                                          physics_repair=False, rules=self.rules, allow_macro=self.split_merge)
+            result.append(self._repair(proposal))
+        return result
+
     def _children(self, parent1, parent2, pc, pm):
+        if self.variant == "v2":
+            return self._children_v2(parent1, parent2, pc, pm)
         a, b = adaptive_crossover(parent1, parent2, self.simulator.total_laps, pc,
                                   self.cliff_limits, self.deg_coeffs, rng=self.rng,
                                   physics_repair=self.physics_repair)
@@ -163,7 +204,8 @@ class AdaptiveGAOptimizer:
             population = next_population
         best_details.update(runtime_seconds=time.perf_counter() - started, evaluation_count=evaluations,
                             optimizer_seed=seed, rules=asdict(self.rules),
-                            physics_repair=self.physics_repair,
+                            physics_repair=self.physics_repair, variant=self.variant,
+                            init_prior=self.init_prior,
                             repair_scope="gradient_guided" if self.physics_repair else "neutral_feasibility")
         self.best_individual, self.best_fitness, self.best_details = best_strategy, best_score, best_details
         return best_strategy, best_score, best_details

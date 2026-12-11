@@ -42,12 +42,14 @@ def optimize_strategy(scenario, *, solver="daga", pace="balanced", racing_line="
                       optimizer_seed=42, optimizer=None, progress_callback=None, cancel_check=None):
     from thanh_vien_1_algorithm_ga.src.benchmark.run_comparison import StandardGAOptimizer, greedy_strategy
     from thanh_vien_1_algorithm_ga.src.ga_strategy.optimizer import AdaptiveGAOptimizer
+    from .beam_search import SurrogateBeamSearch
     from .dp import AnalyticalDPSolver
 
     integer("optimizer_seed", optimizer_seed)
     settings = dict(optimizer or {})
     allowed = {"population", "generations", "evaluation_budget", "adaptive", "chaos", "split_merge", "physics_repair",
-               "initial_pc", "initial_pm", "min_pc", "min_pm", "elitism_rate", "diversity_threshold"}
+               "initial_pc", "initial_pm", "min_pc", "min_pm", "elitism_rate", "diversity_threshold",
+               "variant", "init_prior", "beam_width", "length_candidates"}
     if set(settings) - allowed:
         raise ValueError(f"unknown optimizer settings: {sorted(set(settings) - allowed)}")
     population = integer("population", settings.pop("population", 20), 2)
@@ -77,17 +79,28 @@ def optimize_strategy(scenario, *, solver="daga", pace="balanced", racing_line="
     elif solver == "greedy":
         strategy = greedy_strategy(evaluator)
         evaluations = 1
-    elif solver in ("daga", "sga"):
+    elif solver == "beam":
+        beam_settings = {key: value for key, value in settings.items()
+                         if key in ("beam_width", "length_candidates", "evaluation_budget")}
+        opt = SurrogateBeamSearch(evaluator, **beam_settings)
+        strategy = opt.optimize()[0]
+        history = opt.history
+        evaluations = opt.evaluations
+    elif solver in ("daga", "daga_v2", "sga"):
         if solver == "sga":
             sga_settings = {key: value for key, value in settings.items() if key == "evaluation_budget"}
             opt = StandardGAOptimizer(evaluator, pop_size=population, generations=generations, **sga_settings)
         else:
-            opt = AdaptiveGAOptimizer(evaluator, pop_size=population, generations=generations, **settings)
+            ga_settings = {key: value for key, value in settings.items() if key not in ("beam_width", "length_candidates")}
+            if solver == "daga_v2":
+                if ga_settings.setdefault("variant", "v2") != "v2":
+                    raise ValueError("solver daga_v2 requires variant v2")
+            opt = AdaptiveGAOptimizer(evaluator, pop_size=population, generations=generations, **ga_settings)
         strategy = opt.optimize(seed=optimizer_seed, progress_callback=progress)[0]
         history = opt.history
         evaluations = opt.best_details["evaluation_count"]
     else:
-        raise ValueError("solver must be daga, sga, greedy or dp")
+        raise ValueError("solver must be daga, daga_v2, sga, beam, greedy or dp")
     runtime = perf_counter() - started
     score, details = evaluator.evaluate_strategy(strategy, detailed=True)
     if not details["is_valid"]:

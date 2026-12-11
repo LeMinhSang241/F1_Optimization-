@@ -426,11 +426,24 @@ def tri_level_mutation(
     min_stints: int = 2,
     rng=None,
     physics_repair: bool = True,
+    *,
+    rules: Optional[RuleConfig] = None,
+    allow_macro: bool = True,
 ) -> List[Tuple[str, int]]:
-    """Toán tử Đột biến Đa hình thái 3 Cấp độ (Tri-Level Polymorphic Mutation: Micro, Meso, Macro)."""
+    """Toán tử Đột biến Đa hình thái 3 Cấp độ (Tri-Level Polymorphic Mutation: Micro, Meso, Macro).
+
+    ``rules=None`` giữ nguyên hành vi DAGA-v1 (dùng hằng ``MIN_STINT_LENGTH`` và ngưỡng merge 25/18).
+    Khi truyền ``rules`` (DAGA-v2): ngưỡng stint tối thiểu và giới hạn số stop lấy từ RuleConfig,
+    merge không dùng ngưỡng cứng, ``allow_macro=False`` tắt split/merge mà *không* làm giảm P_m hiệu dụng,
+    và toán tử không tự sửa chữa (người gọi sửa đúng một lần bằng ``repair_to_rules``).
+    """
     random = rng if rng is not None else _random
     if random.random() > pm:
         return [tuple(s) for s in individual]
+
+    if rules is not None:
+        return _rules_aware_mutation(individual, total_laps, rules, cliff_limits or CLIFF_LIMITS,
+                                     allow_macro, random)
 
     if not individual:
         return physics_guided_repair([], total_laps, cliff_limits, deg_coeffs, min_compounds, min_stints, rng=random)
@@ -522,6 +535,155 @@ def tri_level_mutation(
     if not physics_repair:
         return [tuple(s) for s in mutated]
     return physics_guided_repair(mutated, total_laps, cliff_limits, deg_coeffs, min_compounds, min_stints, rng=random)
+
+
+# ---------------------------------------------------------------------------
+# DAGA-v2: toán tử nhận biết luật (rule-aware), không hằng số cứng
+# ---------------------------------------------------------------------------
+
+def stint_count_bounds(total_laps: int, rules: RuleConfig) -> Tuple[int, int]:
+    """Khoảng số stint khả thi [lower, upper] theo RuleConfig (cùng công thức với ``repair_to_rules``)."""
+    lower = max(rules.min_stops + 1, rules.min_compounds)
+    upper = min(rules.max_stops + 1, total_laps // rules.min_stint_length)
+    if lower > upper:
+        raise ValueError("no feasible strategy for the requested stint/stop constraints")
+    return lower, upper
+
+
+def _stint_caps(total_laps: int, rules: RuleConfig, cliff_limits: Dict[str, int]) -> Dict[str, int]:
+    """Số vòng tối đa của một stint theo từng hợp chất (chỉ hạn chế khi vách lốp ở chế độ hard)."""
+    if rules.cliff_mode == "hard":
+        return {c: int(_extract_cliff(cliff_limits.get(c, 35))) for c in COMPOUNDS}
+    return {c: total_laps for c in COMPOUNDS}
+
+
+def _balanced_lengths(total: int, count: int, minimum: int, rng, room=None) -> List[int]:
+    """Độ dài stint: mỗi stint bắt đầu ở ``minimum``, phần dư rải từng vòng một cách ngẫu nhiên (multinomial).
+
+    ``room=None``: mỗi stint có xác suất như nhau (stint gần cân bằng). ``room=[cap_1..cap_k]``: xác suất tỉ lệ
+    với sức chứa còn lại ``cap_i - len_i`` và không bao giờ vượt cap. Cả hai đều thiên về stint cân bằng, tức là
+    một prior về hình dạng stint (được nêu rõ trong bài báo), không phải prior về số stop.
+    """
+    lengths = [minimum] * count
+    extra = total - count * minimum
+    if extra < 0:
+        raise ValueError("total laps too small for requested stints")
+    for _ in range(extra):
+        if room is None:
+            lengths[rng.randrange(count)] += 1
+            continue
+        left = [max(0, room[i] - lengths[i]) for i in range(count)]
+        if not any(left):
+            lengths[rng.randrange(count)] += 1  # không còn sức chứa: để repair xử lý
+            continue
+        lengths[rng.choices(range(count), weights=left)[0]] += 1
+    return lengths
+
+
+def uniform_initialization(pop_size: int, total_laps: int, rules: RuleConfig, rng=None) -> List[List[Tuple[str, int]]]:
+    """Prior đồng đều (DAGA-v2): số stop đồng đều trên mọi giá trị khả thi, hợp chất đồng đều, độ dài stint cân bằng ngẫu nhiên.
+
+    Không mã hóa kỳ vọng nào về số stop tối ưu. Cùng phân phối với khởi tạo của SGA. Cá thể chưa sửa chữa.
+    """
+    random = rng if rng is not None else _random
+    lower, upper = stint_count_bounds(total_laps, rules)
+    population = []
+    for _ in range(max(0, pop_size)):
+        k = random.randint(lower, upper)
+        lengths = _balanced_lengths(total_laps, k, rules.min_stint_length, random)
+        population.append([(random.choice(COMPOUNDS), n) for n in lengths])
+    return population
+
+
+def capacity_aware_initialization(pop_size: int, total_laps: int, rules: RuleConfig,
+                                  cliff_limits: Dict[str, int], rng=None) -> List[List[Tuple[str, int]]]:
+    """Prior nhận biết sức chứa (DAGA-v2): chỉ lấy mẫu cấu trúc mà vách lốp cho phép phủ đủ ``total_laps``.
+
+    * Số stint nhỏ nhất ``k_min = ceil(N / max_c cap_c)`` (cap = L_max khi vách hard, = N khi soft).
+    * Số stint đồng đều trên [max(lower, k_min), upper]; hợp chất được rút lại cho tới khi tổng sức chứa >= N.
+    * Phần vòng dư được rải với xác suất tỉ lệ sức chứa còn lại của từng stint, nên không stint nào vượt vách.
+    Prior này không dùng chi phí pit hay hệ số mòn, chỉ dùng bất đẳng thức khả thi.
+    """
+    random = rng if rng is not None else _random
+    lower, upper = stint_count_bounds(total_laps, rules)
+    caps = _stint_caps(total_laps, rules, cliff_limits)
+    minimum = rules.min_stint_length
+    lower = max(lower, -(-total_laps // max(caps.values())))
+    if lower > upper:
+        raise ValueError("no feasible strategy within hard tyre limits and stop bounds")
+    population = []
+    for _ in range(max(0, pop_size)):
+        k = random.randint(lower, upper)
+        compounds = None
+        for _try in range(64):
+            trial = [random.choice(COMPOUNDS) for _ in range(k)]
+            if sum(caps[c] for c in trial) >= total_laps and min(caps[c] for c in trial) >= minimum:
+                compounds = trial
+                break
+        if compounds is None:  # hiếm: dùng hợp chất sức chứa lớn nhất
+            compounds = [max(COMPOUNDS, key=lambda c: caps[c])] * k
+        lengths = _balanced_lengths(total_laps, k, minimum, random, room=[caps[c] for c in compounds])
+        population.append(list(zip(compounds, lengths)))
+    return population
+
+
+def _merge_compound(c1: str, l1: int, c2: str, l2: int, cap: Dict[str, int]) -> str:
+    """Hợp chất của stint gộp: giữ hợp chất của stint dài hơn; đổi sang hợp chất kia chỉ khi stint gộp
+    vượt vách lốp của hợp chất đầu mà không vượt vách của hợp chất kia. Không có ngưỡng 25/18 cứng."""
+    first, second = (c1, c2) if l1 >= l2 else (c2, c1)
+    merged = l1 + l2
+    if merged > cap[first] and merged <= cap[second]:
+        return second
+    return first
+
+
+def _rules_aware_mutation(individual, total_laps, rules, cliff_limits, allow_macro, random):
+    minimum = rules.min_stint_length
+    lower, upper = stint_count_bounds(total_laps, rules)
+    caps = _stint_caps(total_laps, rules, cliff_limits)
+    mutated = [list(s) for s in individual] if individual else [[random.choice(COMPOUNDS), total_laps]]
+    n = len(mutated)
+
+    def swap_compound(i):
+        mutated[i][0] = random.choice([c for c in COMPOUNDS if c != mutated[i][0]])
+
+    r = random.random()
+    if not allow_macro:
+        r *= 0.85  # phân bổ lại xác suất macro cho micro/meso: P_m hiệu dụng không đổi
+
+    if r < 0.60:  # micro
+        if n > 1:
+            idx = random.randint(0, n - 2)
+            delta = random.choice([-2, -1, 1, 2])
+            if mutated[idx][1] + delta >= minimum and mutated[idx + 1][1] - delta >= minimum:
+                mutated[idx][1] += delta
+                mutated[idx + 1][1] -= delta
+        else:
+            swap_compound(0)
+    elif r < 0.85:  # meso
+        swap_compound(random.randrange(n))
+    else:  # macro: split / merge trong biên [lower, upper]
+        splittable = [i for i in range(n) if mutated[i][1] >= 2 * minimum]
+        can_split = n < upper and bool(splittable)
+        can_merge = n > lower and n > 1
+        if can_split and can_merge:
+            do_split = random.random() < 0.5
+        elif can_split or can_merge:
+            do_split = can_split
+        else:  # không thể đổi cấu trúc: dùng meso để không lãng phí lượt đột biến
+            swap_compound(random.randrange(n))
+            return [tuple(s) for s in mutated]
+        if do_split:
+            i = max(splittable, key=lambda j: mutated[j][1])
+            c, length = mutated[i]
+            cut = random.randint(minimum, length - minimum)
+            other = random.choice([x for x in COMPOUNDS if x != c])
+            mutated[i:i + 1] = [[c, cut], [other, length - cut]]
+        else:
+            i = min(range(n - 1), key=lambda j: mutated[j][1] + mutated[j + 1][1])
+            (c1, l1), (c2, l2) = mutated[i], mutated[i + 1]
+            mutated[i:i + 2] = [[_merge_compound(c1, l1, c2, l2, caps), l1 + l2]]
+    return [tuple(s) for s in mutated]
 
 
 # Aliases for backward compatibility

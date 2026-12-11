@@ -101,6 +101,8 @@ class RaceEngine:
                 raise ValueError(f"scenario.{key} must be boolean")
         if self.race_mode=="ghost" and (scenario.get("collisions",False) or scenario.get("off_track",False)):
             raise ValueError("collisions/off_track are Arena-only options")
+        from .replanning import validate_replanning_policy
+        self._replanning_policy=validate_replanning_policy(scenario.get("replanning_policy"))
         self.schedule=generate_event_schedule(scenario)
         self.pits=PitLaneManager(self.track,self.vehicle,scenario.get("pit_service_s",scenario.get("pit_loss_s")))
         self.time_s=0.; self.tick=0
@@ -193,7 +195,7 @@ class RaceEngine:
     def _replan_for_flag(self,car):
         from .replanning import SnapshotSuffixPlanner
         environment=active_environment(self.schedule,self.time_s,self.temperature)
-        planner=SnapshotSuffixPlanner(self,car,environment)
+        planner=SnapshotSuffixPlanner(self,car,environment,**self._replanning_policy)
         decision=planner.solve()
         self.events.append({"time_s":self.time_s,"kind":"replan_decision","car_id":car.id,
             "lap":car.completed_laps+1,**deepcopy(decision),"completed_history_preserved":True})

@@ -11,6 +11,36 @@ from ..strategy.evaluators import validate_strategy
 from .pit import estimate_pit_loss
 
 
+_POLICY_KEYS = {"forecast_mode", "forecast_sc_laps", "flag_forecast_s", "min_gain_s"}
+
+
+def validate_replanning_policy(policy):
+    """Validate and normalise a scenario ``replanning_policy`` (empty/None = historical v1 behaviour).
+
+    * ``forecast_mode="fixed"`` (default): assume a flag lasts ``flag_forecast_s`` (default 20 s) — the v1 rule.
+    * ``forecast_mode="sc_lap"``: assume the flag lasts ``forecast_sc_laps`` x (lap length / speed cap), i.e. a
+      horizon scaled to the caution lap time so the next pit boundary is reachable inside it.
+    * ``min_gain_s``: hysteresis; keep the committed plan unless predicted gain strictly exceeds it.
+    The forecast is always an assumption; the hidden schedule end is never read.
+    """
+    if policy is None:
+        policy = {}
+    if not isinstance(policy, dict) or set(policy) - _POLICY_KEYS:
+        raise ValueError(f"replanning_policy must be an object with keys {sorted(_POLICY_KEYS)}")
+    mode = policy.get("forecast_mode", "fixed")
+    if mode not in ("fixed", "sc_lap"):
+        raise ValueError("replanning_policy.forecast_mode must be fixed or sc_lap")
+    out = {"forecast_mode": mode}
+    for key, default, minimum in (("forecast_sc_laps", 1.0, 0.0), ("flag_forecast_s", 20.0, 0.0), ("min_gain_s", 0.0, 0.0)):
+        value = policy.get(key, default)
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < minimum:
+            raise ValueError(f"replanning_policy.{key} must be a finite number >= {minimum}")
+        out[key] = float(value)
+    if out["forecast_sc_laps"] <= 0:
+        raise ValueError("replanning_policy.forecast_sc_laps must be > 0")
+    return out
+
+
 class SnapshotSuffixPlanner:
     """Compare stay/next-boundary/future-compound plans from actual tyre/fuel.
 
@@ -19,10 +49,22 @@ class SnapshotSuffixPlanner:
     Current flag is forecast for a declared *assumed* 20 s, independent of the
     hidden event end time. Only a pit reached within that horizon gets a discount.
     """
-    def __init__(self,engine,car,environment,budget=240,flag_forecast_s=20.):
+    def __init__(self,engine,car,environment,budget=240,flag_forecast_s=20.,*,
+                 forecast_mode="fixed",forecast_sc_laps=1.,min_gain_s=0.):
+        policy=validate_replanning_policy({"forecast_mode":forecast_mode,"forecast_sc_laps":forecast_sc_laps,
+                                           "flag_forecast_s":flag_forecast_s,"min_gain_s":min_gain_s})
         self.engine,self.car,self.environment=engine,car,environment
         self.budget=budget
-        self.flag_forecast_s=flag_forecast_s if environment["flag"]!="green" else 0.
+        self.forecast_mode=policy["forecast_mode"]
+        self.min_gain_s=policy["min_gain_s"]
+        cap=environment["speed_cap_mps"]
+        if environment["flag"]=="green" or cap is None:
+            self.flag_forecast_s=0.
+        elif self.forecast_mode=="sc_lap":
+            # One caution lap = lap length / cap; horizon is a fixed fraction of it, never the hidden flag end.
+            self.flag_forecast_s=policy["forecast_sc_laps"]*car.route.length_m/cap
+        else:
+            self.flag_forecast_s=policy["flag_forecast_s"]
         self.cache={}
         self.pit_loss=estimate_pit_loss(car.route,engine.vehicle,engine.pits.service_s,car.pace)
         self.evaluations=0
@@ -134,7 +176,7 @@ class SnapshotSuffixPlanner:
 
     def solve(self):
         e,c=self.engine,self.car
-        best_plan=list(c.strategy); best=float("inf"); baseline=None; best_discount=[]
+        best_plan=list(c.strategy); best=float("inf"); baseline=None; best_discount=[]; baseline_discount=[]
         seen=set()
         for plan in self.candidates():
             key=tuple(plan)
@@ -147,13 +189,20 @@ class SnapshotSuffixPlanner:
             score,discounted=self.score(plan,report)
             self.evaluations+=1
             if baseline is None:
-                baseline=score
+                baseline=score; baseline_discount=discounted
             if score<best-1e-9:
                 best=score; best_plan=list(plan); best_discount=discounted
             if self.evaluations>=self.budget:
                 break
+        raw_gain=(baseline-best) if baseline is not None else 0.
+        # Hysteresis: surrogate gains below min_gain_s are inside surrogate-to-engine noise; keep the committed plan.
+        hysteresis=self.min_gain_s>0 and raw_gain<=self.min_gain_s
+        if hysteresis:
+            best_plan=list(c.strategy); best=baseline; best_discount=baseline_discount
         return {"strategy":best_plan,"baseline_remaining_objective_s":baseline,"remaining_objective_s":best,
-            "estimated_gain_s":(baseline-best) if baseline is not None else 0.,"evaluations":self.evaluations,
+            "estimated_gain_s":0. if hysteresis else raw_gain,"raw_estimated_gain_s":raw_gain,
+            "hysteresis_blocked":bool(hysteresis and raw_gain>1e-9),"min_gain_s":self.min_gain_s,
+            "forecast_mode":self.forecast_mode,"evaluations":self.evaluations,
             "method":"snapshot_suffix_search","exact":False,"current_tyre_age_laps":c.state.tyre.age_laps,
             "current_wear":c.state.tyre.wear,"current_fuel_kg":c.state.fuel_kg,
             "current_progress_m":c.state.progress_m,"forecast_flag_s":self.flag_forecast_s,
