@@ -2,6 +2,7 @@
 
 - **Mục tiêu:** Nhắm tạp chí Giao thông / ITS Q1/Q2 (*TR Part C*, *IEEE TITS*, *Transportmetrica*, *JITS*).
 - **Quy tắc dữ liệu:** Giữ nguyên `v1` (9.148 trial) làm mốc audit; toàn bộ chạy mới `v2` lưu thư mục riêng. **Chưa push.**
+- **Trạng thái đồng bộ (`main`, 12/12/2026):** Đã gộp `feat/hoan-thien-simu` (tài liệu evidence chốt `580ffa7` + `TASK.md`) và kéo `origin/main` (`3989514` – *Add new UI*).
 
 ## 1. Võ Hoàng Thông (Tác giả chính - Full Paper, NNLS & Thực nghiệm v2)
 - [ ] Cập nhật thứ tự tác giả (**Võ Hoàng Thông** là First/Corresponding Author) và biên tập hoàn chỉnh `main.tex` (5 section chính + Appendix) theo khung `v1 → v2`.
@@ -23,7 +24,7 @@
 - [ ] Đóng gói parquet/JSON + manifest SHA256 + unit test data pipeline và viết nháp phần Data Characterization cho Thông.
 
 ## 4. Bùi Minh Khang (Đại tu UI hết "mùi AI" & Monte Carlo Charts)
-- [ ] Đại tu toàn bộ giao diện `frontend/src/` (`styles.css`, `viewer.css`, 3 trang `Race Viewer` / `Analysis` / `Full Experiments`): bỏ badge/gradient/câu chữ kiểu AI, tinh gọn chuẩn telemetry kỹ thuật, format lại code đang bị nén dòng (`App.tsx`, `Charts.tsx`, `ResultsPage.tsx`).
+- [x] Đại tu toàn bộ giao diện `frontend/src/` (`styles.css`, `viewer.css`, 3 trang `Race Viewer` / `Analysis` / `Full Experiments`): bỏ badge/gradient/câu chữ kiểu AI, tinh gọn chuẩn telemetry kỹ thuật, format lại code đang bị nén dòng (`App.tsx`, `Charts.tsx`, `ResultsPage.tsx`). *(Đã hoàn thành ở commit `3989514` "Add new UI": bỏ gradient/mùi AI, đồng bộ giao diện 3 trang và format lại `App.tsx`, `Charts.tsx`, `ResultsPage.tsx`, `styles.css`, `viewer.css`; còn một số file tiện ích như `frontend/src/lib/results.ts` vẫn nén dòng, sẽ format kèm khi làm biểu đồ Monte Carlo.)*
 - [ ] Xây dựng biểu đồ **Monte Carlo cho toàn bộ lượt chạy** trên UI (`results.ts`, `Charts.tsx`, `ResultsPage.tsx`): vẽ `MonteCarloFanChart` (tất cả đường spaghetti + Median + dải IQR `p25–p75` & `p5–p95`, toggle đường cá thể, Export SVG) và `EcdfChart` (phân phối tích lũy `p5/p50/p95`) cho cả GA Convergence & Lap Progression.
 - [ ] Thêm `monte_carlo_fan` và `ecdf` vào backend `f1lab/experiments/plots.py` (xuất SVG/PNG).
 - [ ] Viết test (`results.test.ts`, `tests/test_plots_monte_carlo.py`), check `npm test` + `npm run build`, chụp ảnh UI 300 DPI + xuất hình vector cho Thông.
@@ -36,4 +37,4 @@
 
 ## Done trước khi nộp
 - [ ] Toàn bộ `pytest` + `npm test` + `npm run build` xanh; `v1` nguyên vẹn, `v2` đủ ledger/SHA256.
-- [ ] UI sạch hết mùi AI, chạy mượt biểu đồ Monte Carlo tất cả lượt chạy; `main.tex` compile 0 lỗi trên Overleaf.
+- [ ] UI sạch hết mùi AI, chạy mượt biểu đồ Monte Carlo tất cả lượt chạy; `main.tex` compile 0 lỗi trên Overleaf. *(Đã xong phần đại tu UI ở `3989514`; còn biểu đồ Monte Carlo và `main.tex`.)*
