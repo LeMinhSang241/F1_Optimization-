@@ -1,5 +1,9 @@
 # Thirty-lap physical validation: completed-stage assessment
 
+> **Historical snapshot (2026-12-05).** Stage này nay đã nằm trong campaign
+> terminal 5.976/5.976. Số liệu cuối ở
+> [`report_final_results_2026-12-05.md`](report_final_results_2026-12-05.md).
+
 Assessment date:2026-12-05. This document inspects the terminal `long_physics_validation` stage only. The parent campaign was still running at the snapshot. No solver, simulation, model/preset edit or historical output replacement was performed. The earlier4,656-case completed analytical/surrogate snapshot remains unchanged.
 
 Machine-readable evidence: [physical_assessment.json](../output/report_review/2026-12-04/physical_assessment.json). Parent study: `campaign-940778c81bae4f7dc552df0f`; terminal stage experiment: `exp-a3f852acf68b498f9074f98c3fca6173`.

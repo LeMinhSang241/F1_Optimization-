@@ -1,6 +1,10 @@
 # Assessment: report sufficiency and completed experimental evidence
 
-Date: 2026-12-04. Scope: the supplied original LaTeX report and **completed extended campaign only**. The larger long-distance supplemental campaign is still running; no interim supplemental observations are counted as final evidence. No optimizer, physics simulation, source or preset was changed or rerun for this assessment. The frozen analysis helper was executed once on the final extended result.
+> **Historical snapshot (2026-12-04).** Tài liệu này chỉ đánh giá extended
+> campaign. Full-distance nay đã terminal 5.976/5.976; kết quả hợp nhất ở
+> [`report_final_results_2026-12-05.md`](report_final_results_2026-12-05.md).
+
+Date: 2026-12-04. Scope: the supplied original LaTeX report and **completed extended campaign only**. The larger long-distance supplemental campaign was still running when this snapshot was written; it is now terminal. No interim supplemental observations are counted as final evidence. No optimizer, physics simulation, source or preset was changed or rerun for this assessment. The frozen analysis helper was executed once on the final extended result.
 
 ## Executive decision
 

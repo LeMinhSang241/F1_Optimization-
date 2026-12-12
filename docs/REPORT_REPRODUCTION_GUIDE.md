@@ -2,17 +2,24 @@
 
 ## Thứ tự đọc khuyến nghị
 
-1. `README_EVIDENCE.md` tại gốc ZIP: kết luận đủ/chưa đủ, corrections, kế hoạch30trang.
+Cả hai campaign đã terminal: extended 3.172/3.172 và full-distance 5.976/5.976,
+tổng 9.148/9.148; failed/invalid/DNF/missing đều 0. Gói cuối được phát hành sau
+khi hai campaign terminal.
+
+1. `README_EVIDENCE.md` tại gốc ZIP: kết luận đủ/chưa đủ, corrections, kế hoạch
+   30 trang.
 2. `PACKAGE_MANIFEST.json`: inventory/file SHA256, phiên bản Git, exclusions và
    kết quả quét mẫu secret. Manifest không tự hash chính nó để tránh circularity.
-3. `repository/docs/report_review_claims.md`: đối chiếu14bảng báo cáo gốc.
+3. `repository/docs/report_review_claims.md`: đối chiếu 14 bảng báo cáo gốc.
 4. `repository/docs/report_method_sufficiency.md`: công thức, DP/rules và SC đúng mã.
-5. `repository/output/report_review/2026-12-04/FINAL_EVIDENCE_LEDGER.json` nếu gói
-   được phát hành sau khi hai campaign terminal: kiểm tra requested/observed/
-   successful, status/fingerprint và nguồn report.
+5. `repository/output/report_review/2026-12-04/FINAL_EVIDENCE_LEDGER.json`: kiểm
+   tra requested/observed/successful, status/fingerprint và nguồn report.
 6. `repository/output/report_review/2026-12-04/final_analysis/`: CSV đầy đủ và
-   analysis.md; `final_primary_figures/`: PNG/SVG + dữ liệu companion +manifest.
-7. `report/original/DS106_F1.zip` là bản gốc không sửa; `report/review/` cung cấp
+   analysis.md; `final_primary_figures/`: PNG/SVG + dữ liệu companion + manifest.
+7. `repository/docs/report_final_results_2026-12-05.md`: bảng kết quả cuối và
+   cách viết an toàn cho báo cáo 30 trang.
+8. `repository/docs/run_completion_2026-12-05.md`: nhật ký ngắt/resume và mẫu số.
+9. `report/original/DS106_F1.zip` là bản gốc không sửa; `report/review/` cung cấp
    giải nén, data/history bổ sung và verification. Bản repo có thể chứa thêm một
    bản sao các file review vì yêu cầu snapshot đầy đủ; checksum trùng không tạo
    experiment mới.
@@ -27,7 +34,7 @@ uv pip install --python .venv/bin/python -r requirements-lab.lock
 uv pip install --python .venv/bin/python --no-deps -e .
 ```
 
-Không có `uv` có thể dùng venv/pip chuẩn. Locklocal đã chọn Python3.14; chọn
+Không có `uv` có thể dùng venv/pip chuẩn. Lock local đã chọn Python 3.14; chọn
 Python khác cần resolve/test wheel riêng. Không dùng pickle cache ngoài nguồn
 đã tin cậy. Không cần Kaggle, token hay tài khoản cho bất kỳ kiểm chứng nào.
 
@@ -36,7 +43,7 @@ SQLite và các file chưa tracked mà Git clone không khôi phục. Đừng ch
 `git clean -fdx` lên snapshot bằng chứng. Đừng đổi model/hệ số rồi resume vào
 campaign cũ; dữ liệu mới phải có ID và provenance mới.
 
-## Kiểm chứng kết quả không chạy lại9.148trial
+## Kiểm chứng kết quả không chạy lại 9.148 trial
 
 Tại `repository/`, cài dependencies rồi:
 
@@ -68,8 +75,8 @@ OPENBLAS_NUM_THREADS=1 .venv/bin/python scripts/verify_report_evidence.py \
 Đây là capsule kiểm chứng offline **không phải** file `reproduce/make_tables.py`
 được bài cũ nhắc nhưng không cung cấp. Capsule không gọi GA.optimize, không tải
 FastF1, không sửa TeX. Các số timing được đo lại là sanity check mới, không raw
-7repeat lịch sử. Officialclassification trong JSON có URL/ngày truy cập và số
-51vòng; verifier không ngụ ý đã fetch lại URL khi chạy offline.
+7 repeat lịch sử. Official classification trong JSON có URL/ngày truy cập và số
+51 vòng; verifier không ngụ ý đã fetch lại URL khi chạy offline.
 
 ## Tái tạo CSV và primary plots từ terminal report
 
@@ -81,7 +88,7 @@ Orchestrator kiểm cả hai campaign terminal/source consistency trước khi d
 CSV/plots và ledger cuối. Nó không chạy solvers và không sửa paper. Các plot
 budget/ablation/sensitivity giữ riêng cohort, không chọn theo p-value. Biểu đồ
 auto vẫn cần người viết chọn subset/caption/phông chữ phù hợp template; không
-chèn tất cả32hình vào phần thân30trang.
+chèn tất cả 32 hình vào phần thân 30 trang.
 
 ## Numerical audit cùng kế hoạch
 
@@ -91,9 +98,9 @@ OPENBLAS_NUM_THREADS=1 .venv/bin/python scripts/check_mass_numerics.py \
  --output output/timestep-audit-rerun.json --workers 2
 ```
 
-Lệnh này chạy lại12plan trong các cell đã khai báo ở bước tích phân nhỏ hơn;
-không tìm chiến thuật mới. Kết quả hiện lưu có max observed delta4.374266s,
-không universal bound. Đây là compute bổ sung thực sự, không chỉ đọcCSV; nên
+Lệnh này chạy lại 12 plan trong các cell đã khai báo ở bước tích phân nhỏ hơn;
+không tìm chiến thuật mới. Kết quả hiện lưu có max observed delta 4,374266 s,
+không universal bound. Đây là compute bổ sung thực sự, không chỉ đọc CSV; nên
 không tự chạy nếu chỉ muốn xem bằng chứng đã có. Không cộng audit vào sample
 optimizer hoặc infer một quan hệ tuyến tính giữa timestep và sai số.
 
@@ -109,7 +116,7 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .venv/bin/python -m f1lab campaign \
 
 Xem preview trước, dùng root output mới khi thay điều kiện. Muốn tái lập run gốc
 phải dùng đúng source/config/seed; không tái sử dụng một ID với mã khác. Case có
-nhiều membershipstage không phải replicate độc lập. Nếu máy bị tắt, resume dùng
+nhiều membership stage không phải replicate độc lập. Nếu máy bị tắt, resume dùng
 committed rows và giữ active wall budget đã tiêu thụ; process trạng thái nhãn
 `running` cũ không chứng minh còn sống. Kiểm `/proc`/job manager trước.
 
@@ -118,6 +125,6 @@ committed rows và giữ active wall budget đã tiêu thụ; process trạng th
 Không viết thay báo cáo, không chỉnh dữ liệu để cải thiện kết quả, không giả
 trạng thái completed, không biến raw p-value thành Holm significance bằng cách
 chọn lại family, không gộp raw race seconds giữa map, không suy calibration từ
-syntheticfit R², không coi nominal53lap là actualItalianGP2023 race length.
+synthetic fit R², không coi nominal 53 lap là actual Italian GP 2023 race length.
 TeX/PDF cần compile riêng nếu môi trường chưa có compiler; không suy số trang
-chính xác từ615dòng nguồn hoặc5.000từ. Tác giả cần duyệt sửa claim trước khi nộp.
+chính xác từ 615 dòng nguồn hoặc 5.000 từ. Tác giả cần duyệt sửa claim trước khi nộp.
