@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 
 from ..config import configuration_hash
-from ..storage import atomic_write, checked_path, json_bytes
+from ..storage import atomic_write, checked_path, file_lock, json_bytes
 from .planning import plan_campaign, shard_plan
 from .runner import build_report, _write_reports
 from .sources import source_manifest
@@ -54,9 +54,7 @@ def collect_campaign_outputs(spec, outputs, path, *, strict_source=True):
     destination = Path(path).expanduser().resolve()
     destination.mkdir(parents=True, exist_ok=True)
     state_path = checked_path(destination, "collection.json")
-    import fcntl
-    with checked_path(destination, ".collect.lock").open("a+b") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+    with file_lock(checked_path(destination, ".collect.lock"), blocking=True):
         previous = json.loads(state_path.read_text()) if state_path.exists() else None
         if previous and previous["plan_hash"] != plan["plan_hash"]:
             raise ValueError("Collection output already belongs to a different campaign")

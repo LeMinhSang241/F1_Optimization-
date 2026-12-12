@@ -637,7 +637,7 @@ function ResultChart({
         series={[
           {
             name: selected.solver,
-            color: '#c9232c',
+            color: '#1D4ED8',
             points: (selected.lap_records ?? []).flatMap((row, index) => {
               const time = lapTime(row);
               return finite(time) ? [{ x: finite(row.lap) ? row.lap : index + 1, y: time }] : [];
@@ -656,7 +656,7 @@ function ResultChart({
           replay?.frames?.length
             ? replay.frames[0].cars.map((car, index) => ({
                 name: car.name ?? car.id,
-                color: car.color ?? ['#b6f36b', '#72c6f5'][index % 2],
+                color: car.color ?? ['#1D4ED8', '#D63A24'][index % 2],
                 points: buildTelemetrySeries(
                   replay.frames,
                   car.id,

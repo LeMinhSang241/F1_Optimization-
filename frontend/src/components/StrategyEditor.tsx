@@ -1,7 +1,7 @@
 import { Copy, Plus, Trash2 } from 'lucide-react';
 import { Field, Toggle } from './ui';
 import type { CarConfig, Compound, Strategy } from '../types';
-const colors = ['#b6f36b', '#72c6f5', '#eaac77', '#dba3e8', '#f07885', '#6edcca'];
+const colors = ['#1D4ED8', '#D97706', '#0F766E', '#6D28D9', '#D63A24', '#334155'];
 export function StrategyEditor({
   cars,
   totalLaps,

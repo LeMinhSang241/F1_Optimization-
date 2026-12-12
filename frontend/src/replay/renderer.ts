@@ -50,10 +50,10 @@ export function renderTrack(
     height = ctx.canvas.height / dpr;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, width, height);
-  ctx.fillStyle = '#171719';
+  ctx.fillStyle = '#16181C';
   ctx.fillRect(0, 0, width, height);
-  ctx.strokeStyle = '#27272d';
-  ctx.lineWidth = 0.5;
+  ctx.strokeStyle = '#23262C';
+  ctx.lineWidth = 0.6;
   ctx.beginPath();
   for (let x = 0; x < width; x += 32) {
     ctx.moveTo(x, 0);
@@ -65,7 +65,7 @@ export function renderTrack(
   }
   ctx.stroke();
   if (!track?.points?.length) {
-    ctx.fillStyle = '#829394';
+    ctx.fillStyle = '#9CA3AF';
     ctx.textAlign = 'center';
     ctx.font = '12px monospace';
     ctx.fillText('Connect to the local API to load a circuit', width / 2, height / 2);
@@ -93,18 +93,18 @@ export function renderTrack(
   ctx.lineCap = 'round';
   const roadWidth = Math.max(9, (track.width_m ?? 12) * scale);
   path(track.points, true);
-  ctx.strokeStyle = '#0b0b0d';
+  ctx.strokeStyle = '#0E1013';
   ctx.lineWidth = roadWidth + 12;
   ctx.stroke();
-  ctx.strokeStyle = '#767680';
+  ctx.strokeStyle = '#4B5563';
   ctx.lineWidth = roadWidth + 3;
   ctx.stroke();
-  ctx.strokeStyle = '#38383f';
+  ctx.strokeStyle = '#262A32';
   ctx.lineWidth = roadWidth;
   ctx.stroke();
   path(track.points, true);
   ctx.setLineDash([4, 9]);
-  ctx.strokeStyle = '#94949e';
+  ctx.strokeStyle = '#6B7280';
   ctx.lineWidth = 0.7;
   ctx.stroke();
   ctx.setLineDash([]);
@@ -115,11 +115,11 @@ export function renderTrack(
       : null;
   if (pit?.length) {
     path(pit);
-    ctx.strokeStyle = '#58585f';
+    ctx.strokeStyle = '#374151';
     ctx.lineWidth = Math.max(3, roadWidth * 0.38);
     ctx.stroke();
     ctx.setLineDash([3, 4]);
-    ctx.strokeStyle = '#babac2';
+    ctx.strokeStyle = '#9CA3AF';
     ctx.lineWidth = 1;
     ctx.stroke();
     ctx.setLineDash([]);
@@ -131,7 +131,7 @@ export function renderTrack(
   ctx.translate(sx(start[0]), sy(start[1]));
   ctx.rotate(-heading);
   for (let i = 0; i < 6; i++) {
-    ctx.fillStyle = i % 2 === 0 ? '#e4ece5' : '#364044';
+    ctx.fillStyle = i % 2 === 0 ? '#F6F6F3' : '#262A32';
     ctx.fillRect(-2, -roadWidth / 2 + (i * roadWidth) / 6, 4, roadWidth / 6);
   }
   ctx.restore();
@@ -149,7 +149,7 @@ export function renderTrack(
           started = true;
         } else ctx.lineTo(sx(state.x_m), sy(state.y_m));
       }
-      ctx.strokeStyle = `${car.color ?? '#b6f36b'}77`;
+      ctx.strokeStyle = `${car.color ?? '#1D4ED8'}88`;
       ctx.lineWidth = 2;
       ctx.stroke();
     }
@@ -170,26 +170,26 @@ export function renderTrack(
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(vehicleRotation(car.heading_rad));
-    ctx.globalAlpha = car.status === 'dnf' ? 0.4 : car.id === options.selectedId ? 1 : 0.86;
+    ctx.globalAlpha = car.status === 'dnf' ? 0.4 : car.id === options.selectedId ? 1 : 0.88;
     if (selected) {
       ctx.beginPath();
       ctx.arc(0, 0, size + 5, 0, Math.PI * 2);
-      ctx.strokeStyle = '#e9f8e588';
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = '#F6F6F3AA';
+      ctx.lineWidth = 1.5;
       ctx.stroke();
     }
-    drawVehicleBody(ctx, car.color ?? '#b6f36b', bodyLength, bodyWidth);
+    drawVehicleBody(ctx, car.color ?? '#1D4ED8', bodyLength, bodyWidth);
     ctx.restore();
     if (options.labels) {
-      ctx.font = '12px ui-monospace, monospace';
+      ctx.font = '11px "JetBrains Mono", ui-monospace, monospace';
       ctx.textAlign = 'center';
-      ctx.fillStyle = car.color ?? '#b6f36b';
-      ctx.fillText(`${car.rank ?? '•'} / ${car.name ?? car.id}`, x, y - size - 12);
+      ctx.fillStyle = '#F6F6F3';
+      ctx.fillText(`P${car.rank ?? '•'} ${car.name ?? car.id}`, x, y - size - 12);
       if (options.telemetry) {
-        ctx.fillStyle = '#a7baba';
-        ctx.font = '11px ui-monospace, monospace';
+        ctx.fillStyle = '#9CA3AF';
+        ctx.font = '10px "JetBrains Mono", ui-monospace, monospace';
         ctx.fillText(
-          `${Math.round(car.speed_mps * 3.6)} km/h - ${car.compound?.[0] ?? '—'} - L${car.lap}`,
+          `${Math.round(car.speed_mps * 3.6)} km/h · ${car.compound?.[0] ?? '—'} · L${car.lap}`,
           x,
           y + size + 16,
         );
@@ -197,22 +197,25 @@ export function renderTrack(
     }
   }
   ctx.textAlign = 'left';
-  ctx.font = '11px ui-monospace, monospace';
-  ctx.fillStyle = '#babac2';
+  ctx.font = '10px "JetBrains Mono", ui-monospace, monospace';
+  ctx.fillStyle = '#9CA3AF';
   ctx.fillText(
-    `${track.name.toUpperCase()} / ${(track.length_m / 1000).toFixed(3)} KM`,
+    `${track.name.toUpperCase()} · ${(track.length_m / 1000).toFixed(3)} KM`,
     18,
     height - 58,
   );
   if (!frame) {
-    ctx.fillStyle = '#232327';
-    ctx.fillRect(16, 54, Math.min(245, width - 32), 50);
-    ctx.fillStyle = '#eeeeef';
-    ctx.font = '12px ui-monospace, monospace';
-    ctx.fillText('CIRCUIT PREVIEW', 29, 74);
-    ctx.fillStyle = '#ccccd2';
-    ctx.font = '12px ui-sans-serif, sans-serif';
-    ctx.fillText('Run to generate recorded telemetry.', 29, 91);
+    ctx.fillStyle = '#1E2127';
+    ctx.fillRect(16, 48, Math.min(265, width - 32), 50);
+    ctx.strokeStyle = '#2E333D';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(16, 48, Math.min(265, width - 32), 50);
+    ctx.fillStyle = '#F6F6F3';
+    ctx.font = '11px "JetBrains Mono", ui-monospace, monospace';
+    ctx.fillText('CIRCUIT PREVIEW', 28, 67);
+    ctx.fillStyle = '#9CA3AF';
+    ctx.font = '12px Inter, ui-sans-serif, sans-serif';
+    ctx.fillText('Configure Setup → press Run simulation.', 28, 86);
   }
   if (options.minimap)
     drawMinimap(
@@ -245,11 +248,11 @@ function drawMinimap(
     sy = (y: number) => y0 + boxH / 2 - (y - bounds.cy) * scale;
   ctx.save();
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.fillStyle = '#202023';
-  ctx.strokeStyle = '#54545c';
+  ctx.fillStyle = '#16181C';
+  ctx.strokeStyle = '#23262C';
   ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.roundRect(x0, y0, boxW, boxH, 5);
+  ctx.roundRect(x0, y0, boxW, boxH, 4);
   ctx.fill();
   ctx.stroke();
   ctx.beginPath();
@@ -257,11 +260,11 @@ function drawMinimap(
     i === 0 ? ctx.moveTo(sx(x), sy(y)) : ctx.lineTo(sx(x), sy(y)),
   );
   ctx.closePath();
-  ctx.strokeStyle = '#c5c5ce';
-  ctx.lineWidth = 2;
+  ctx.strokeStyle = '#6B7280';
+  ctx.lineWidth = 1.8;
   ctx.stroke();
   for (const car of cars) {
-    ctx.fillStyle = car.color ?? '#b6f36b';
+    ctx.fillStyle = car.color ?? '#1D4ED8';
     ctx.beginPath();
     ctx.arc(sx(car.x_m), sy(car.y_m), 2.5, 0, Math.PI * 2);
     ctx.fill();
@@ -270,7 +273,7 @@ function drawMinimap(
   ctx.beginPath();
   ctx.rect(x0 + 1, y0 + 1, boxW - 2, boxH - 2);
   ctx.clip();
-  ctx.strokeStyle = '#f34b5488';
+  ctx.strokeStyle = '#D63A24';
   ctx.lineWidth = 1;
   const left = camera.centerX + (-width / 2 - camera.panX) / camera.scale,
     top = camera.centerY + (height / 2 + camera.panY) / camera.scale;

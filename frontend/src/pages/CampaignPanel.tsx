@@ -5,7 +5,6 @@ import {
   CheckCircle2,
   Download,
   Eye,
-  FlaskConical,
   Play,
   RefreshCw,
   Square,
@@ -33,7 +32,7 @@ export function CampaignPanel({ onOpenResults }: { onOpenResults: (id: string) =
   const [plan, setPlan] = useState<JsonRecord | null>(null);
   const [planSignature, setPlanSignature] = useState('');
   const [jobId, setJobId] = usePersisted<string | null>('apex:campaign-job', null);
-  const { job, error: jobError } = useJob(jobId);
+  const { job, error: jobError } = useJob(jobId, () => setJobId(null));
   const [campaignId, setCampaignId] = usePersisted<string | null>('apex:selected-campaign', null);
   const [report, setReport] = useState<JsonRecord | null>(null);
   const [archive, setArchive] = useState<JsonRecord[]>([]);
@@ -44,10 +43,18 @@ export function CampaignPanel({ onOpenResults }: { onOpenResults: (id: string) =
     note: string;
     submitted: false;
   } | null>(null);
-  const spec = useMemo(
-    () => customSpec ?? { preset, ...(Object.keys(budget).length ? { budget } : {}) },
-    [customSpec, preset, budget],
-  );
+  const selectedPresetBudget = useMemo(() => {
+    const found = presets.find((item) => item.id === preset);
+    return isRecord(found?.spec?.budget) ? found.spec.budget : null;
+  }, [presets, preset]);
+  const spec = useMemo(() => {
+    if (customSpec) return customSpec;
+    const cleanBudget: JsonRecord = {};
+    for (const [k, v] of Object.entries(budget)) {
+      if (finite(v) && v > 0) cleanBudget[k] = v;
+    }
+    return { preset, ...(Object.keys(cleanBudget).length ? { budget: cleanBudget } : {}) };
+  }, [customSpec, preset, budget]);
   const signature = pretty(spec);
   const previewReady = Boolean(plan && planSignature === signature);
   const running = activeJob(job);
@@ -178,46 +185,60 @@ export function CampaignPanel({ onOpenResults }: { onOpenResults: (id: string) =
               Reference → tuning → ablation → sensitivity → physical validation → holdout. Each
               stage is a real, persisted experiment with fixed denominators and paired seeds.
             </p>
-            <div className="campaign-presets">
+            <div className="campaign-presets" role="radiogroup" aria-label="Campaign presets">
               {(presets.length
                 ? presets.map((item) => ({
                     id: item.id,
                     name: String(item.spec.name ?? item.id),
                     description: String(item.spec.description ?? ''),
+                    budget: isRecord(item.spec.budget) ? item.spec.budget : null,
                   }))
                 : [
                     {
                       id: 'smoke',
                       name: 'Smoke',
                       description: 'Check the complete pipeline before spending a larger budget.',
+                      budget: null,
                     },
                     {
                       id: 'research',
                       name: 'Research',
                       description: 'Paired replicates, ablations, and held-out validation.',
+                      budget: null,
                     },
                     {
                       id: 'extended',
                       name: 'Extended',
                       description: 'A larger, still bounded campaign for offline execution.',
+                      budget: null,
                     },
                   ]
-              ).map((item) => (
-                <button
-                  key={item.id}
-                  className={preset === item.id && !customSpec ? 'active' : ''}
-                  onClick={() => choose(item.id)}
-                >
-                  <FlaskConical size={16} />
-                  <div>
-                    <strong>{item.name}</strong>
-                    <small>
-                      {item.description || `Inspect the ${item.id} stage plan before execution.`}
-                    </small>
-                  </div>
-                  {preset === item.id && !customSpec && <CheckCircle2 size={15} />}
-                </button>
-              ))}
+              ).map((item) => {
+                const active = preset === item.id && !customSpec;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    className={active ? 'active' : ''}
+                    onClick={() => choose(item.id)}
+                  >
+                    <span className={`radio-dot ${active ? 'checked' : ''}`} aria-hidden="true" />
+                    <div>
+                      <strong>{item.name}</strong>
+                      <small>
+                        {item.description || `Inspect the ${item.id} stage plan before execution.`}
+                      </small>
+                    </div>
+                    {item.budget && finite(item.budget.max_cases) && (
+                      <span className="preset-limit-tag">
+                        ≤{Number(item.budget.max_cases).toLocaleString()} cases
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
             <details className="setup-details">
               <summary>Budget overrides & complete stage specification</summary>
@@ -226,25 +247,44 @@ export function CampaignPanel({ onOpenResults }: { onOpenResults: (id: string) =
                   { key: 'max_cases', label: 'Maximum cases' },
                   { key: 'max_evaluations', label: 'Maximum evaluations' },
                   { key: 'max_wall_time_s', label: 'Wall budget / s' },
-                ].map((item) => (
-                  <Field key={item.key} label={item.label}>
-                    <input
-                      aria-label={`Campaign ${item.label}`}
-                      type="number"
-                      min="1"
-                      placeholder="Preset limit"
-                      value={finite(budget[item.key]) ? Number(budget[item.key]) : ''}
-                      onChange={(event) => {
-                        const next = { ...budget };
-                        if (event.target.value === '') delete next[item.key];
-                        else next[item.key] = Number(event.target.value);
-                        setBudget(next);
-                        setCustomSpec(null);
-                        setPlan(null);
-                      }}
-                    />
-                  </Field>
-                ))}
+                ].map((item) => {
+                  const presetDefault = selectedPresetBudget?.[item.key];
+                  return (
+                    <Field
+                      key={item.key}
+                      label={item.label}
+                      hint={
+                        finite(presetDefault)
+                          ? `Preset default: ${presetDefault.toLocaleString()}`
+                          : undefined
+                      }
+                    >
+                      <input
+                        aria-label={`Campaign ${item.label}`}
+                        type="number"
+                        min="1"
+                        placeholder={
+                          finite(presetDefault)
+                            ? `Default: ${presetDefault.toLocaleString()}`
+                            : 'Preset limit'
+                        }
+                        value={finite(budget[item.key]) ? Number(budget[item.key]) : ''}
+                        onChange={(event) => {
+                          const next = { ...budget };
+                          const parsed = Number(event.target.value);
+                          if (event.target.value === '' || !Number.isFinite(parsed) || parsed <= 0) {
+                            delete next[item.key];
+                          } else {
+                            next[item.key] = parsed;
+                          }
+                          setBudget(next);
+                          setCustomSpec(null);
+                          setPlan(null);
+                        }}
+                      />
+                    </Field>
+                  );
+                })}
                 <Field label="Workers">
                   <select
                     aria-label="Campaign workers"

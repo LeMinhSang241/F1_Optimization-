@@ -5,12 +5,8 @@ import {
   Check,
   ChevronRight,
   History,
-  Map,
   Play,
-  Settings2,
-  SlidersHorizontal,
   Square,
-  Table2,
   Trash2,
 } from 'lucide-react';
 import { api, downloadJson, importJson } from '../api';
@@ -21,6 +17,8 @@ import {
   DEFAULT_OPTIMIZER,
   DEFAULT_SCENARIO,
   errorText,
+  finite,
+  formatTime,
   isRecord,
   type CarConfig,
   type Catalog,
@@ -32,6 +30,7 @@ import {
 import { ErrorNotice, Field, JsonDetails, Status } from '../components/ui';
 import { ScenarioEditor, OptimizerEditor } from '../components/ScenarioEditor';
 import { StrategyEditor } from '../components/StrategyEditor';
+import { QuickSetupPanel } from '../components/QuickSetupPanel';
 import { Drawer } from '../components/Drawer';
 import { ReplayViewer } from '../replay/ReplayViewer';
 import { MetricsTable } from '../components/MetricsTable';
@@ -60,10 +59,11 @@ export function LabPage({
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [jobId, setJobId] = usePersisted<string | null>('apex:lab-job', null);
-  const { job, error: jobError } = useJob(jobId);
+  const { job, error: jobError } = useJob(jobId, () => setJobId(null));
   const [result, setResult] = useState<RaceResult | null>(null);
   const [track, setTrack] = useState<TrackGeometry | null>(null);
   const [history, setHistory] = useState<JsonRecord[]>([]);
+  const [inspectorTab, setInspectorTab] = useState<'setup' | 'telemetry'>('setup');
   const [drawer, setDrawer] = useState<DrawerTab | null>(null);
   const [recordsTab, setRecordsTab] = useState('classification');
   const [notice, setNotice] = useState('');
@@ -99,6 +99,7 @@ export function LabPage({
   useEffect(() => {
     if (job?.status === 'completed' && isRecord(job.result) && Array.isArray(job.result.frames)) {
       setResult(job.result as unknown as RaceResult);
+      setInspectorTab('telemetry');
       setNotice('Simulation ready');
       void refresh();
     }
@@ -135,6 +136,7 @@ export function LabPage({
     setError('');
     try {
       setResult(await api.labRun(id));
+      setInspectorTab('telemetry');
       setNotice('Archived replay - configuration is recorded');
     } catch (issue) {
       setError(errorText(issue));
@@ -165,72 +167,123 @@ export function LabPage({
         `${key.replaceAll('_', ' ')} ${typeof value === 'number' ? Number(value.toFixed(1)) : value}`,
     )
     .join(' - ');
+  const cancelActive = () => {
+    if (job) void api.cancel(job.id).catch((issue) => setError(errorText(issue)));
+  };
+  const leader = result?.leaderboard?.[0];
+  const second = result?.leaderboard?.[1];
+  const gapToSecond =
+    leader && second && finite(leader.race_time_s) && finite(second.race_time_s)
+      ? second.race_time_s - leader.race_time_s
+      : null;
+  const scCount = effectiveScenario.events?.filter((e) => e.kind === 'sc' || e.kind === 'vsc').length ?? 0;
+  const modeLabel =
+    (result?.race_mode ?? setup.scenario.race_mode) === 'arena' ? 'Arena' : 'Ghost';
+
+  const winnerStrip =
+    result && leader ? (
+      <div className="result-summary-strip">
+        <div className="result-summary-winner">
+          <span
+            className="winner-dot"
+            style={{ background: leader.color ?? '#1D4ED8' }}
+          />
+          <span>
+            P1 {leader.name ?? leader.id} · {formatTime(leader.race_time_s)}
+            {gapToSecond !== null ? ` · -${gapToSecond.toFixed(2)}s vs P2` : ''} · {leader.stops}{' '}
+            stop{leader.stops === 1 ? '' : 's'}
+          </span>
+        </div>
+        <button type="button" className="text-action" onClick={() => setDrawer('records')}>
+          Inspect tables →
+        </button>
+      </div>
+    ) : undefined;
+
   return (
     <div className="race-workspace">
-      <div className="race-session-bar">
-        <div className="race-session-copy">
-          <div className="session-identity">
-            <h1>{result?.track.name ?? track?.name ?? setup.scenario.track_id}</h1>
-            <span className="session-meta">
-              {effectiveScenario.total_laps} laps - {effectiveScenario.temperature_c}°C
-              {' - '}
-              {result?.race_mode ?? setup.scenario.race_mode}
-            </span>
-          </div>
-          <div className="race-session-actions">
-            <select
-              aria-label="Saved race replays"
-              value={result?.id ?? ''}
-              onChange={(event) => {
-                if (event.target.value) void openRun(event.target.value);
-              }}
-            >
-              <option value="">Saved replays{history.length ? ` (${history.length})` : ''}</option>
-              {history.map((item) => (
-                <option key={String(item.id)} value={String(item.id)}>
-                  {String(item.track_id ?? 'Circuit')} - {String(item.race_mode ?? 'ghost')} -{' '}
-                  {String(item.created_at ?? item.id)}
-                </option>
-              ))}
-            </select>
-            <button
-              className="secondary-button"
-              aria-label="Session settings"
-              onClick={() => setDrawer('session')}
-            >
-              <Settings2 size={14} />
-              <span>Session</span>
-            </button>
-            {running ? (
-              <button
-                className="stop-run-button"
-                onClick={() =>
-                  job && void api.cancel(job.id).catch((issue) => setError(errorText(issue)))
-                }
-                disabled={!activeJob(job)}
-              >
-                <Square size={12} />
-                Cancel
-              </button>
-            ) : (
-              <button className="primary-button" onClick={() => void run()} disabled={!catalog}>
-                <Play size={13} fill="currentColor" />
-                Run <span>{setup.cars.length} cars</span>
-              </button>
-            )}
-          </div>
+      <div className="race-toolbar">
+        <div className="race-toolbar-left">
+          <h1>{result?.track.name ?? track?.name ?? setup.scenario.track_id}</h1>
+          <span className="toolbar-meta">
+            {effectiveScenario.total_laps} Laps · {effectiveScenario.temperature_c}°C ·{' '}
+            {modeLabel} · {setup.cars.length} Cars
+            {scCount > 0 ? ` · SC ×${scCount}` : ''}
+          </span>
         </div>
-        <img
-          className="race-session-image"
-          src="/images/f1-monza-studio.jpg"
-          alt="Red Formula 1 car with a Monza-inspired circuit backdrop"
-          width="1536"
-          height="1024"
-          fetchPriority="high"
-        />
+        <div className="race-toolbar-right">
+          <select
+            aria-label="Saved race replays"
+            value={result?.id ?? ''}
+            onChange={(event) => {
+              if (event.target.value) void openRun(event.target.value);
+            }}
+          >
+            <option value="">Saved replays{history.length ? ` (${history.length})` : ''}</option>
+            {history.map((item) => (
+              <option key={String(item.id)} value={String(item.id)}>
+                {String(item.track_id ?? 'Circuit')} · {String(item.race_mode ?? 'ghost')} ·{' '}
+                {String(item.created_at ?? item.id).slice(0, 16)}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            className="ghost-button"
+            aria-label="Models and maps"
+            onClick={() => setDrawer('models')}
+          >
+            Models
+          </button>
+          <button
+            type="button"
+            className="ghost-button"
+            aria-label="Setup presets"
+            onClick={() => setDrawer('presets')}
+          >
+            Presets
+          </button>
+          <button
+            type="button"
+            className="ghost-button"
+            aria-label="Recorded data"
+            onClick={() => setDrawer('records')}
+          >
+            Records
+          </button>
+          <button
+            type="button"
+            className="ghost-button"
+            aria-label="Session settings"
+            onClick={() => setDrawer('session')}
+          >
+            Advanced
+          </button>
+          <span className="toolbar-divider" aria-hidden="true" />
+          {running ? (
+            <button
+              type="button"
+              className="stop-run-button"
+              onClick={cancelActive}
+              disabled={!activeJob(job)}
+            >
+              <Square size={12} />
+              Cancel
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="primary-button"
+              onClick={() => void run()}
+              disabled={!catalog}
+            >
+              Run simulation
+            </button>
+          )}
+        </div>
       </div>
       <ErrorNotice message={error || jobError} onClose={() => setError('')} />
-      <div className="race-view-surface">
+      <div className="race-workbench">
         <ReplayViewer
           viewerFirst
           autoPlay
@@ -240,21 +293,20 @@ export function LabPage({
           totalLaps={setup.scenario.total_laps}
           onChangeCar={updateCar}
           onOpenGarage={() => setDrawer('garage')}
+          winnerStrip={winnerStrip}
+          activeInspectorTab={inspectorTab}
+          onInspectorTabChange={setInspectorTab}
+          setupPanel={
+            <QuickSetupPanel
+              setup={setup}
+              catalog={catalog}
+              result={result}
+              onChange={setSetup}
+              onOpenDrawer={(tab) => setDrawer(tab)}
+              onOpenTelemetry={() => setInspectorTab('telemetry')}
+            />
+          }
         />
-      </div>
-      <div className="workspace-tools" aria-label="Workspace tools">
-        <button className="secondary-button" onClick={() => setDrawer('models')}>
-          <Map size={18} />
-          Models & maps
-        </button>
-        <button className="secondary-button" onClick={() => setDrawer('presets')}>
-          <SlidersHorizontal size={18} />
-          Presets
-        </button>
-        <button className="secondary-button" onClick={() => setDrawer('records')}>
-          <Table2 size={18} />
-          Recorded data
-        </button>
       </div>
       <div className="race-status-line" role="status">
         <span className={running ? 'running-label' : ''}>

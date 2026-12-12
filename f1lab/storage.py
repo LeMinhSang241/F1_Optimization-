@@ -30,6 +30,47 @@ def safe_id(value, field="id"):
     return value
 
 
+@contextmanager
+def file_lock(path: Path, *, blocking: bool = False, busy_message: str = "resource already locked"):
+    """Cross-platform advisory file lock (POSIX flock / Windows msvcrt)."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a+b") as stream:
+        try:
+            import fcntl
+        except ImportError:
+            import msvcrt
+
+            stream.seek(0, os.SEEK_END)
+            if stream.tell() == 0:
+                stream.write(b"\0")
+                stream.flush()
+            stream.seek(0)
+            mode = msvcrt.LK_LOCK if blocking else msvcrt.LK_NBLCK
+            try:
+                msvcrt.locking(stream.fileno(), mode, 1)
+            except OSError as error:
+                raise ValueError(busy_message) from error
+            try:
+                yield
+            finally:
+                try:
+                    stream.seek(0)
+                    msvcrt.locking(stream.fileno(), msvcrt.LK_UNLCK, 1)
+                except OSError:
+                    pass
+        else:
+            flags = fcntl.LOCK_EX | (0 if blocking else fcntl.LOCK_NB)
+            try:
+                fcntl.flock(stream, flags)
+            except BlockingIOError as error:
+                raise ValueError(busy_message) from error
+            try:
+                yield
+            finally:
+                fcntl.flock(stream, fcntl.LOCK_UN)
+
+
 def json_bytes(payload):
     return json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
                       allow_nan=False).encode("utf-8")
@@ -245,18 +286,9 @@ class ExperimentStore:
     def execution_lock(self, experiment_id):
         """A crash-released OS lock prevents concurrent resumes of one experiment."""
         self.get_experiment(experiment_id)
-        import fcntl  # The supported local deployment is POSIX; fail explicitly otherwise.
         path = checked_path(self.experiment_path(experiment_id), ".runner.lock")
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open("a+b") as stream:
-            try:
-                fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            except BlockingIOError as error:
-                raise ValueError("this experiment already has an active coordinator") from error
-            try:
-                yield
-            finally:
-                fcntl.flock(stream, fcntl.LOCK_UN)
+        with file_lock(path, blocking=False, busy_message="this experiment already has an active coordinator"):
+            yield
 
     def export_experiment(self, experiment_id, format="json"):
         if format not in {"json", "csv", "parquet"}:

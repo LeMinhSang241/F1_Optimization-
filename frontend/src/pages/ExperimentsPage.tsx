@@ -102,7 +102,7 @@ export function ExperimentsPage({
   const [busy, setBusy] = useState(false);
   const [history, setHistory] = useState<ExperimentEntry[]>([]);
   const [jobId, setJobId] = usePersisted<string | null>('apex:experiment-job', null);
-  const { job, error: jobError } = useJob(jobId);
+  const { job, error: jobError } = useJob(jobId, () => setJobId(null));
   const [previewSignature, setPreviewSignature] = useState('');
   const change = (patch: Partial<MatrixState>) => {
     setMatrix({ ...matrix, ...patch });
@@ -200,34 +200,43 @@ export function ExperimentsPage({
       1,
     );
   const modeNav = (
-    <div className="experiment-mode-bar">
-      <h1>Full Experiments</h1>
-      <div className="segmented">
-        <button className={mode === 'campaign' ? 'active' : ''} onClick={() => setMode('campaign')}>
-          End-to-end campaign
-        </button>
-        <button className={mode === 'matrix' ? 'active' : ''} onClick={() => setMode('matrix')}>
-          Custom matrix
-        </button>
+    <div className="page-subbar">
+      <div className="subbar-left">
+        <div className="subbar-segmented">
+          <button
+            className={mode === 'campaign' ? 'active' : ''}
+            onClick={() => setMode('campaign')}
+          >
+            End-to-end campaign
+          </button>
+          <button className={mode === 'matrix' ? 'active' : ''} onClick={() => setMode('matrix')}>
+            Custom matrix
+          </button>
+        </div>
+        <span className="subbar-meta">Full Experiments · Bounded local execution</span>
       </div>
+      <span className="subbar-meta monospace">Workers 1–4 · CPU deterministic</span>
     </div>
   );
   if (mode === 'campaign')
     return (
-      <>
+      <div className="experiments-shell">
         {modeNav}
-        <CampaignPanel onOpenResults={onOpenResults} />
-      </>
+        <div className="experiments-body">
+          <CampaignPanel onOpenResults={onOpenResults} />
+        </div>
+      </div>
     );
   return (
-    <div className="matrix-page">
+    <div className="experiments-shell">
       {modeNav}
-      <div className="page-intro">
-        <button className="secondary-button" onClick={() => setAdvanced(!advanced)}>
-          <ClipboardList size={15} />
-          {advanced ? 'Matrix builder' : 'Spec editor'}
-        </button>
-      </div>
+      <div className="matrix-page">
+        <div className="page-intro">
+          <button className="secondary-button" onClick={() => setAdvanced(!advanced)}>
+            <ClipboardList size={15} />
+            {advanced ? 'Matrix builder' : 'Spec editor'}
+          </button>
+        </div>
       <ErrorNotice message={error} onClose={() => setError('')} />
       <div className="experiment-workspace">
         <div className="experiment-config">
@@ -647,6 +656,7 @@ export function ExperimentsPage({
             </p>
           </div>
         </div>
+      </div>
       </div>
     </div>
   );

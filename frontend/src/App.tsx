@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { BarChart3, Flag, FlaskConical, RefreshCw } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import { api } from './api';
 import { usePersisted } from './hooks';
 import { errorText, type Catalog, type Setup } from './types';
@@ -10,9 +10,9 @@ import { ResultsPage } from './pages/ResultsPage';
 import { ModelsTracksPage } from './pages/ModelsTracksPage';
 type Page = 'viewer' | 'analysis' | 'experiments';
 const nav = [
-  { id: 'viewer' as const, label: 'Race Viewer', icon: Flag },
-  { id: 'analysis' as const, label: 'Analysis', icon: BarChart3 },
-  { id: 'experiments' as const, label: 'Full Experiments', icon: FlaskConical },
+  { id: 'viewer' as const, label: 'Race Viewer' },
+  { id: 'analysis' as const, label: 'Analysis' },
+  { id: 'experiments' as const, label: 'Full Experiments' },
 ];
 export default function App() {
   const [savedPage, setPage] = usePersisted<Page>('apex:viewer-page:v3', 'viewer');
@@ -56,7 +56,9 @@ export default function App() {
           aria-label="APEX Race Viewer"
           onClick={() => setPage('viewer')}
         >
-          <img src="/images/f1.svg" className="f1-logo" alt="Formula 1" />
+          <svg width="16" height="14" viewBox="0 0 16 14" fill="none" aria-hidden="true">
+            <path d="M8 1L15 13H11.6L8 6.6L4.4 13H1L8 1Z" fill="currentColor" />
+          </svg>
           <strong>APEX</strong>
         </button>
         <nav aria-label="Main navigation">
@@ -71,7 +73,6 @@ export default function App() {
                 window.scrollTo({ top: 0 });
               }}
             >
-              <item.icon size={15} />
               <span>{item.label}</span>
             </button>
           ))}
@@ -81,7 +82,7 @@ export default function App() {
           title={`Trusted local backend ${window.location.host}${version ? ` - v${version}` : ''}`}
         >
           <span className={catalog ? 'live-dot' : 'offline-dot'} />
-          <span>{catalog ? 'Local engine' : 'Offline'}</span>
+          <span>{catalog ? `Local engine${version ? ` · v${version}` : ''}` : 'Offline'}</span>
           {!catalog && (
             <button
               className="icon-button"
@@ -110,28 +111,30 @@ export default function App() {
           />
         ) : page === 'analysis' ? (
           <div className="analysis-page">
-            <div className="analysis-subnav">
-              <div className="segmented">
+            <div className="page-subbar">
+              <div className="subbar-segmented">
                 <button
                   className={analysisTab === 'results' ? 'active' : ''}
                   onClick={() => setAnalysisTab('results')}
                 >
-                  Plots & data
+                  Plots &amp; data
                 </button>
                 <button
                   className={analysisTab === 'models' ? 'active' : ''}
                   onClick={() => setAnalysisTab('models')}
                 >
-                  Models & tracks
+                  Models &amp; tracks
                 </button>
               </div>
-              <span>Recorded evidence - explicit provenance</span>
+              <span className="subbar-meta">Recorded evidence · explicit provenance</span>
             </div>
-            {analysisTab === 'results' ? (
-              <ResultsPage selectedId={resultId} onSelect={setResultId} />
-            ) : (
-              <ModelsTracksPage catalog={catalog} onUseSetup={useSetup} />
-            )}
+            <div className="analysis-body">
+              {analysisTab === 'results' ? (
+                <ResultsPage selectedId={resultId} onSelect={setResultId} />
+              ) : (
+                <ModelsTracksPage catalog={catalog} onUseSetup={useSetup} />
+              )}
+            </div>
           </div>
         ) : (
           <ExperimentsPage catalog={catalog} onOpenResults={openResults} />

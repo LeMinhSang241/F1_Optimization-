@@ -460,6 +460,8 @@ def create_app(output_root=None):
     dist = ROOT / "frontend" / "dist"
     if (dist / "assets").is_dir():
         app.mount("/assets", StaticFiles(directory=dist / "assets"), name="assets")
+    if (dist / "images").is_dir():
+        app.mount("/images", StaticFiles(directory=dist / "images"), name="images")
 
     @app.get("/THIRD_PARTY_NOTICES.txt")
     def third_party_notices():

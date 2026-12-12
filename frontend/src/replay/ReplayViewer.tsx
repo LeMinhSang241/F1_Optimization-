@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { api } from '../api';
 import {
   ChevronLeft,
@@ -10,7 +10,6 @@ import {
   Pause,
   Play,
   RotateCcw,
-  Settings2,
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
@@ -95,10 +94,11 @@ function CameraView({
   return (
     <div className="camera-view">
       <div className="camera-badge">
-        <span className="live-dot" />
         {cam.followId
-          ? `FOLLOW / ${frame?.cars.find((car) => car.id === cam.followId)?.name ?? cam.followId}`
-          : 'CIRCUIT CAMERA'}
+          ? `FOLLOW · ${frame?.cars.find((car) => car.id === cam.followId)?.name ?? cam.followId}`
+          : track
+            ? `CIRCUIT CAMERA · ${track.name.toUpperCase()} ${(track.length_m / 1000).toFixed(3)} KM`
+            : 'CIRCUIT CAMERA'}
       </div>
       <canvas
         ref={canvas}
@@ -175,6 +175,10 @@ interface Props {
   onOpenGarage?: () => void;
   viewerFirst?: boolean;
   autoPlay?: boolean;
+  setupPanel?: ReactNode;
+  winnerStrip?: ReactNode;
+  activeInspectorTab?: 'setup' | 'telemetry';
+  onInspectorTabChange?: (tab: 'setup' | 'telemetry') => void;
 }
 export function ReplayViewer({
   result,
@@ -185,6 +189,10 @@ export function ReplayViewer({
   onOpenGarage,
   viewerFirst = false,
   autoPlay = false,
+  setupPanel,
+  winnerStrip,
+  activeInspectorTab,
+  onInspectorTabChange,
 }: Props) {
   const [chunks, setChunks] = useState<Map<number, ReplayFrame[]>>(() => new Map());
   const [chunkError, setChunkError] = useState('');
@@ -214,6 +222,12 @@ export function ReplayViewer({
   const [eventsOpen, setEventsOpen] = useState(false);
   const [optionsOpen, setOptionsOpen] = useState(false);
   const [configMode, setConfigMode] = useState<'recorded' | 'next'>('recorded');
+  const [localInspectorTab, setLocalInspectorTab] = useState<'setup' | 'telemetry'>('setup');
+  const inspectorTab = activeInspectorTab ?? localInspectorTab;
+  const setInspectorTab = (tab: 'setup' | 'telemetry') => {
+    setLocalInspectorTab(tab);
+    onInspectorTabChange?.(tab);
+  };
   const root = useRef<HTMLDivElement>(null);
   const end = chunked ? (manifest?.last_time_s ?? 0) : (frames.at(-1)?.time_s ?? 0);
   const chunkIndex = chunked
@@ -314,40 +328,38 @@ export function ReplayViewer({
     setPlaying(false);
   };
   const ordered = [...cars].sort((a, b) => (a.rank ?? 999) - (b.rank ?? 999));
-  const hasSidebar = viewerFirst || Boolean(result);
+  const hasSidebar = viewerFirst || Boolean(result) || Boolean(setupPanel);
+  const showSetupTab = Boolean(setupPanel) && inspectorTab === 'setup';
   return (
     <div ref={root} className={`replay-viewer ${viewerFirst ? 'viewer-first-replay' : ''}`}>
-      <div className="replay-heading">
-        <h2>
-          {track?.name ?? 'Race Viewer'}
-          <span className="subtle">{result?.race_mode ?? 'Circuit preview'}</span>
-        </h2>
-        <div className="row">
-          <button
-            className={`small-button ${follow ? 'active' : ''}`}
-            onClick={() => setFollow(!follow)}
-          >
-            <Focus size={13} />
-            {follow ? 'Following car' : 'Whole circuit'}
-          </button>
-          <button
-            className="icon-button"
-            aria-label="Replay display options"
-            title="Replay display options"
-            onClick={() => setOptionsOpen(!optionsOpen)}
-          >
-            <Settings2 size={15} />
-          </button>
-          <button
-            className="icon-button"
-            title="Fullscreen replay"
-            aria-label="Fullscreen replay"
-            onClick={() => void root.current?.requestFullscreen?.()}
-          >
-            <Maximize2 size={15} />
-          </button>
+      {!viewerFirst && (
+        <div className="replay-heading">
+          <h2>
+            {track?.name ?? 'Race Viewer'}
+            <span className="subtle">{result?.race_mode ?? 'Circuit preview'}</span>
+          </h2>
+          <div className="row">
+            <button
+              className={`small-button ${follow ? 'active' : ''}`}
+              onClick={() => setFollow(!follow)}
+            >
+              <Focus size={13} />
+              {follow ? 'Following car' : 'Whole circuit'}
+            </button>
+            <button className="small-button" onClick={() => setOptionsOpen(!optionsOpen)}>
+              Display
+            </button>
+            <button
+              className="icon-button"
+              title="Fullscreen replay"
+              aria-label="Fullscreen replay"
+              onClick={() => void root.current?.requestFullscreen?.()}
+            >
+              <Maximize2 size={14} />
+            </button>
+          </div>
         </div>
-      </div>
+      )}
       <div className={`replay-body ${hasSidebar ? 'has-result' : ''}`}>
         <div className="view-stage">
           <div className={`camera-grid cameras-${views}`}>
@@ -374,6 +386,7 @@ export function ReplayViewer({
               />
             ))}
           </div>
+          {winnerStrip}
           <div className="replay-playback">
             <button
               className="play-button"
@@ -423,6 +436,7 @@ export function ReplayViewer({
             <span className="playback-time">
               {formatTime(time, 1)} <small>/ {formatTime(end, 1)}</small>
             </span>
+            <span className="playback-divider" aria-hidden="true" />
             <select
               aria-label="Playback speed"
               value={speed}
@@ -434,168 +448,258 @@ export function ReplayViewer({
                 </option>
               ))}
             </select>
+            {viewerFirst && (
+              <>
+                <span className="camera-count-label">
+                  {views} cam{views > 1 ? 's' : ''}
+                </span>
+                <button
+                  type="button"
+                  className={`small-button ${follow ? 'active' : ''}`}
+                  onClick={() => setFollow(!follow)}
+                >
+                  {follow ? 'Follow' : 'Circuit'}
+                </button>
+                <button
+                  type="button"
+                  className={`small-button ${optionsOpen ? 'active' : ''}`}
+                  onClick={() => setOptionsOpen(!optionsOpen)}
+                >
+                  Display
+                </button>
+                <button
+                  type="button"
+                  className="icon-button"
+                  title="Fullscreen replay"
+                  aria-label="Fullscreen replay"
+                  onClick={() => void root.current?.requestFullscreen?.()}
+                >
+                  <Maximize2 size={14} />
+                </button>
+              </>
+            )}
           </div>
+          {optionsOpen && (
+            <div className="replay-options">
+              <Toggle label="Labels" checked={labels} onChange={setLabels} />
+              <Toggle label="Trails" checked={trails} onChange={setTrails} />
+              <Toggle label="Ghosts" checked={ghosts} onChange={setGhosts} />
+              <Toggle label="Telemetry" checked={telemetry} onChange={setTelemetry} />
+              <select
+                aria-label="Number of synchronized cameras"
+                value={views}
+                onChange={(event) => setViews(Number(event.target.value))}
+              >
+                {[1, 2, 3, 4].map((value) => (
+                  <option key={value} value={value}>
+                    {value} camera{value > 1 ? 's' : ''}
+                  </option>
+                ))}
+              </select>
+              {result && (
+                <button className="small-button" onClick={() => setEventsOpen(!eventsOpen)}>
+                  Events ({result.events?.length ?? 0})
+                </button>
+              )}
+              <span className="muted">Drag to pan · scroll to zoom</span>
+            </div>
+          )}
         </div>
         {hasSidebar && (
-          <aside className="live-leaderboard">
-            <div className="leaderboard-title">
-              <Flag size={13} />
-              ORDER & TIMING<span>{cars.length || displayedConfigs.length} CARS</span>
-            </div>
-            <div className="timing-order">
-              {ordered.length ? (
-                ordered.map((car, index) => (
-                  <button
-                    key={car.id}
-                    className={`leader-row ${selectedId === car.id ? 'active' : ''}`}
-                    onClick={() => setSelectedId(car.id)}
-                    style={{ '--car-color': car.color ?? '#b6f36b' } as React.CSSProperties}
-                  >
-                    <span className="leader-rank">{car.rank ?? index + 1}</span>
-                    <div>
-                      <strong>{car.name ?? car.id}</strong>
-                      <small>
-                        {car.status === 'finished'
-                          ? 'FINISHED'
-                          : `L${car.lap} - ${Math.round(car.speed_mps * 3.6)} km/h`}
-                        <span className={`compound compound-${car.compound}`}>
-                          {car.compound?.[0]}
+          <aside className="live-leaderboard" aria-label="Setup and telemetry inspector">
+            {setupPanel && (
+              <div className="inspector-switcher" role="tablist" aria-label="Inspector views">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={inspectorTab === 'setup'}
+                  className={inspectorTab === 'setup' ? 'active' : ''}
+                  onClick={() => setInspectorTab('setup')}
+                >
+                  Setup
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={inspectorTab === 'telemetry'}
+                  className={inspectorTab === 'telemetry' ? 'active' : ''}
+                  onClick={() => setInspectorTab('telemetry')}
+                >
+                  Timing &amp; Telemetry
+                </button>
+              </div>
+            )}
+            {showSetupTab ? (
+              <div className="inspector-scroll">{setupPanel}</div>
+            ) : (
+              <div className="inspector-scroll">
+                <div className="leaderboard-title">
+                  <Flag size={13} />
+                  ORDER &amp; TIMING<span>{cars.length || displayedConfigs.length} CARS</span>
+                </div>
+                <div className="timing-order">
+                  {ordered.length ? (
+                    ordered.map((car, index) => (
+                      <button
+                        key={car.id}
+                        className={`leader-row ${selectedId === car.id ? 'active' : ''}`}
+                        onClick={() => setSelectedId(car.id)}
+                        style={{ '--car-color': car.color ?? '#1D4ED8' } as React.CSSProperties}
+                      >
+                        <span className="leader-rank">
+                          {String(car.rank ?? index + 1).padStart(2, '0')}
                         </span>
-                      </small>
+                        <span className={`tyre-dot tyre-${car.compound ?? 'Medium'}`} />
+                        <div>
+                          <strong>{car.name ?? car.id}</strong>
+                          <small>
+                            {car.status === 'finished'
+                              ? 'FINISHED'
+                              : `L${car.lap} · ${Math.round(car.speed_mps * 3.6)} km/h`}
+                            <span className="tyre-code">{car.compound?.[0] ?? '—'}</span>
+                          </small>
+                        </div>
+                        <span
+                          className="leader-gap"
+                          title={
+                            finite(car.checkpoint_gap_s)
+                              ? `Same checkpoint delta vs ${String(car.checkpoint_reference_id ?? 'reference')}`
+                              : 'Distance / speed live estimate'
+                          }
+                        >
+                          {car.status === 'dnf'
+                            ? 'DNF'
+                            : finite(car.checkpoint_gap_s)
+                              ? `CP ${car.checkpoint_gap_s >= 0 ? '+' : ''}${car.checkpoint_gap_s.toFixed(2)}`
+                              : car.gap_s == null
+                                ? '—'
+                                : car.gap_s === 0
+                                  ? 'LEADER'
+                                  : `≈+${car.gap_s.toFixed(2)}s`}
+                        </span>
+                      </button>
+                    ))
+                  ) : displayedConfigs.length ? (
+                    displayedConfigs.map((car, index) => (
+                      <button
+                        key={car.id}
+                        className={`leader-row ${selectedId === car.id ? 'active' : ''}`}
+                        onClick={() => setSelectedId(car.id)}
+                        style={{ '--car-color': car.color } as React.CSSProperties}
+                      >
+                        <span className="leader-rank">{String(index + 1).padStart(2, '0')}</span>
+                        <div>
+                          <strong>{car.name}</strong>
+                          <small>
+                            {car.pace} · {car.solver ?? 'manual'}
+                          </small>
+                        </div>
+                        <span className="pending-timing">—</span>
+                      </button>
+                    ))
+                  ) : (
+                    <Empty title="No candidates">Open Setup to add a car.</Empty>
+                  )}
+                </div>
+                {selected && (
+                  <div className="selected-telemetry">
+                    <div className="telemetry-speed">
+                      {Math.round(selected.speed_mps * 3.6)}
+                      <small>km/h</small>
+                      <span>LAP {selected.lap}</span>
                     </div>
-                    <span
-                      className="leader-gap"
-                      title={
-                        finite(car.checkpoint_gap_s)
-                          ? `Same checkpoint delta vs ${String(car.checkpoint_reference_id ?? 'reference')}`
-                          : 'Distance / speed live estimate'
-                      }
+                    <div className="telemetry-grid">
+                      <Telemetry
+                        label="Tyre age"
+                        value={`${Number(selected.tyre_age_laps ?? 0).toFixed(1)} laps`}
+                      />
+                      <Telemetry
+                        label="Wear"
+                        value={finite(selected.wear) ? `${(selected.wear * 100).toFixed(1)}%` : '—'}
+                      />
+                      <Telemetry
+                        label="Grip"
+                        value={finite(selected.grip) ? selected.grip.toFixed(3) : '—'}
+                      />
+                      <Telemetry label="Pit state" value={selected.pit_state ?? '—'} />
+                    </div>
+                  </div>
+                )}
+                {result && result.leaderboard?.some((e) => Array.isArray(e.strategy)) && (
+                  <div className="stint-breakdown-section">
+                    <span className="stint-breakdown-title">Stint breakdown</span>
+                    {result.leaderboard.map((entry) => {
+                      const strat = Array.isArray(entry.strategy)
+                        ? (entry.strategy as [string, number][])
+                        : null;
+                      if (!strat?.length) return null;
+                      const sum = strat.reduce((acc, [, l]) => acc + l, 0) || 1;
+                      return (
+                        <div className="stint-breakdown-item" key={entry.id}>
+                          <div>
+                            <span>{entry.name ?? entry.id}</span>
+                            <span className="monospace">
+                              {strat.map(([c, l]) => `${c[0]} ${l}L`).join(' | ')}
+                            </span>
+                          </div>
+                          <div className="proportional-stint-bar">
+                            {strat.map(([c, l], i) => (
+                              <span
+                                key={i}
+                                className={`tyre-bar-${c}`}
+                                style={{ width: `${(l / sum) * 100}%` }}
+                              />
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+                {result && configs && (
+                  <div className="inspector-mode segmented">
+                    <button
+                      className={configMode === 'recorded' ? 'active' : ''}
+                      onClick={() => setConfigMode('recorded')}
                     >
-                      {car.status === 'dnf'
-                        ? 'DNF'
-                        : finite(car.checkpoint_gap_s)
-                          ? `CP ${car.checkpoint_gap_s >= 0 ? '+' : ''}${car.checkpoint_gap_s.toFixed(2)}`
-                          : car.gap_s == null
-                            ? '—'
-                            : car.gap_s === 0
-                              ? 'LEADER'
-                              : `≈+${car.gap_s.toFixed(2)}`}
-                    </span>
-                  </button>
-                ))
-              ) : displayedConfigs.length ? (
-                displayedConfigs.map((car, index) => (
-                  <button
-                    key={car.id}
-                    className={`leader-row ${selectedId === car.id ? 'active' : ''}`}
-                    onClick={() => setSelectedId(car.id)}
-                    style={{ '--car-color': car.color } as React.CSSProperties}
-                  >
-                    <span className="leader-rank">{String(index + 1).padStart(2, '0')}</span>
-                    <div>
-                      <strong>{car.name}</strong>
-                      <small>
-                        {car.pace} - {car.solver ?? 'manual'}
-                      </small>
-                    </div>
-                    <span className="pending-timing">—</span>
-                  </button>
-                ))
-              ) : (
-                <Empty title="No candidates">Open session settings to add a car.</Empty>
-              )}
-            </div>
-            {selected && (
-              <div className="selected-telemetry">
-                <div className="telemetry-speed">
-                  {Math.round(selected.speed_mps * 3.6)}
-                  <small>km/h</small>
-                  <span>LAP {selected.lap}</span>
-                </div>
-                <div className="telemetry-grid">
-                  <Telemetry
-                    label="Tyre age"
-                    value={`${Number(selected.tyre_age_laps ?? 0).toFixed(1)} laps`}
-                  />
-                  <Telemetry
-                    label="Wear"
-                    value={finite(selected.wear) ? `${(selected.wear * 100).toFixed(1)}%` : '—'}
-                  />
-                  <Telemetry
-                    label="Grip"
-                    value={finite(selected.grip) ? selected.grip.toFixed(3) : '—'}
-                  />
-                  <Telemetry label="Pit state" value={selected.pit_state ?? '—'} />
+                      Recorded setup
+                    </button>
+                    <button
+                      className={configMode === 'next' ? 'active' : ''}
+                      onClick={() => setConfigMode('next')}
+                    >
+                      Next run
+                    </button>
+                  </div>
+                )}
+                <CarInspector
+                  car={selectedConfig}
+                  generatedSolver={
+                    useRecorded && selectedConfig && isRecord(result?.optimization?.[selectedConfig.id])
+                      ? selectedConfig.solver
+                      : undefined
+                  }
+                  totalLaps={
+                    useRecorded
+                      ? (result?.configuration?.scenario?.total_laps ?? 5)
+                      : (totalLaps ?? result?.configuration?.scenario?.total_laps ?? 5)
+                  }
+                  onChange={
+                    !useRecorded && onChangeCar && selectedConfig
+                      ? (patch) => onChangeCar(selectedConfig.id, patch)
+                      : undefined
+                  }
+                  onOpenGarage={onOpenGarage}
+                />
+                <div className="viewer-science-note">
+                  Estimated dynamics. Circuit start/direction unverified. CP = same-checkpoint
+                  delta; ≈ = live estimate.
                 </div>
               </div>
             )}
-            {result && configs && (
-              <div className="inspector-mode segmented">
-                <button
-                  className={configMode === 'recorded' ? 'active' : ''}
-                  onClick={() => setConfigMode('recorded')}
-                >
-                  Recorded setup
-                </button>
-                <button
-                  className={configMode === 'next' ? 'active' : ''}
-                  onClick={() => setConfigMode('next')}
-                >
-                  Next run
-                </button>
-              </div>
-            )}
-            <CarInspector
-              car={selectedConfig}
-              generatedSolver={
-                useRecorded && selectedConfig && isRecord(result?.optimization?.[selectedConfig.id])
-                  ? selectedConfig.solver
-                  : undefined
-              }
-              totalLaps={
-                useRecorded
-                  ? (result?.configuration?.scenario?.total_laps ?? 5)
-                  : (totalLaps ?? result?.configuration?.scenario?.total_laps ?? 5)
-              }
-              onChange={
-                !useRecorded && onChangeCar && selectedConfig
-                  ? (patch) => onChangeCar(selectedConfig.id, patch)
-                  : undefined
-              }
-              onOpenGarage={onOpenGarage}
-            />
-            <div className="viewer-science-note">
-              Estimated dynamics. Circuit start/direction unverified. CP = same-checkpoint delta; ≈
-              = live estimate.
-            </div>
           </aside>
         )}
       </div>
-      {optionsOpen && (
-        <div className="replay-options">
-          <Toggle label="Labels" checked={labels} onChange={setLabels} />
-          <Toggle label="Trails" checked={trails} onChange={setTrails} />
-          <Toggle label="Ghosts" checked={ghosts} onChange={setGhosts} />
-          <Toggle label="Telemetry labels" checked={telemetry} onChange={setTelemetry} />
-          <select
-            aria-label="Number of synchronized cameras"
-            value={views}
-            onChange={(event) => setViews(Number(event.target.value))}
-          >
-            {[1, 2, 3, 4].map((value) => (
-              <option key={value} value={value}>
-                {value} camera{value > 1 ? 's' : ''}
-              </option>
-            ))}
-          </select>
-          {result && (
-            <button className="small-button" onClick={() => setEventsOpen(!eventsOpen)}>
-              Events {result.events?.length ?? 0}
-            </button>
-          )}
-          <span className="muted">Drag to pan - scroll to zoom</span>
-        </div>
-      )}
       {chunked && chunkLoading && (
         <div className="chunk-status" aria-live="polite">
           Loading recorded replay window…

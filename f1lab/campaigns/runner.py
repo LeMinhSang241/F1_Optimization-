@@ -11,7 +11,7 @@ import time
 from ..config import configuration_hash
 from ..experiments.runner import ExperimentRunner, _case_metadata
 from ..experiments.statistics import summarize_results, compare_runs
-from ..storage import ExperimentStore, atomic_write, checked_path, json_bytes, safe_id
+from ..storage import ExperimentStore, atomic_write, checked_path, file_lock, json_bytes, safe_id
 from .planning import plan_campaign, shard_plan
 from .sources import source_manifest
 
@@ -134,20 +134,16 @@ def _execute_plan(plan, root, progress_callback=None, cancel_check=None, *, work
         state = {"schema_version": 1, "id": plan["campaign_id"], "campaign_id": plan["campaign_id"], "name": plan["name"],
                  "created_at": _now(), "status": "queued", "plan": plan, "budget": plan["budget"],
                  "active_elapsed_s": 0., "stages": {}, "error": None}
-    # Campaign-level flock prevents duplicate concurrent calls even before stage creation.
-    import fcntl
-    with checked_path(directory, ".campaign.lock").open("a+b") as lock:
-        try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError as error:
-            raise ValueError("Campaign already has an active coordinator") from error
-        try:
-            # Re-read after locking: another coordinator might have just exited.
-            if state_path.exists():
-                state = json.loads(state_path.read_text(encoding="utf-8"))
-            return _execute_locked(plan, directory, store, state, state_path, workers, progress_callback, cancel_check)
-        finally:
-            fcntl.flock(lock, fcntl.LOCK_UN)
+    # Campaign-level lock prevents duplicate concurrent calls even before stage creation.
+    with file_lock(
+        checked_path(directory, ".campaign.lock"),
+        blocking=False,
+        busy_message="Campaign already has an active coordinator",
+    ):
+        # Re-read after locking: another coordinator might have just exited.
+        if state_path.exists():
+            state = json.loads(state_path.read_text(encoding="utf-8"))
+        return _execute_locked(plan, directory, store, state, state_path, workers, progress_callback, cancel_check)
 
 
 def _execute_locked(plan, directory, store, state, state_path, workers, progress_callback, cancel_check):

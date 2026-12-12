@@ -8,7 +8,7 @@ export interface Series {
   color: string;
   points: { x: number; y: number }[];
 }
-const palette = ['#c9232c', '#34343b', '#286b83', '#8a601d', '#386b4f', '#755087'];
+const palette = ['#1D4ED8', '#D63A24', '#0F766E', '#D97706', '#6D28D9', '#334155'];
 export function LineChart({
   series,
   xLabel = 'Generation',
@@ -90,7 +90,7 @@ export function LineChart({
           );
         }}
       >
-        <rect width={width} height={height} fill="#ffffff" />
+        <rect width={width} height={height} fill="#FFFFFF" />
         {Array.from({ length: 5 }, (_, i) => {
           const value = minY + ((maxY - minY) * i) / 4;
           return (
@@ -100,16 +100,16 @@ export function LineChart({
                 x2={width - pad.right}
                 y1={sy(value)}
                 y2={sy(value)}
-                stroke="#dedee3"
+                stroke="#E2E2DC"
                 strokeDasharray="3 5"
               />
               <text
                 x={pad.left - 12}
                 y={sy(value) + 3}
                 textAnchor="end"
-                fill="#5c5c65"
-                fontSize="12"
-                fontFamily="monospace"
+                fill="#686862"
+                fontSize="11"
+                fontFamily="JetBrains Mono, ui-monospace, monospace"
               >
                 {value.toFixed(value > 100 ? 0 : 2)}
               </text>
@@ -124,24 +124,30 @@ export function LineChart({
               x={sx(value)}
               y={height - 25}
               textAnchor="middle"
-              fill="#5c5c65"
-              fontSize="12"
-              fontFamily="monospace"
+              fill="#686862"
+              fontSize="11"
+              fontFamily="JetBrains Mono, ui-monospace, monospace"
             >
               {value.toFixed(maxX > 20 ? 0 : 1)}
             </text>
           );
         })}
-        <text x={pad.left} y="15" fill="#5c5c65" fontSize="12" fontFamily="monospace">
+        <text
+          x={pad.left}
+          y="15"
+          fill="#686862"
+          fontSize="11"
+          fontFamily="JetBrains Mono, ui-monospace, monospace"
+        >
           {yLabel}
         </text>
         <text
           x={width - pad.right}
           y={height - 5}
           textAnchor="end"
-          fill="#5c5c65"
-          fontSize="12"
-          fontFamily="monospace"
+          fill="#686862"
+          fontSize="11"
+          fontFamily="JetBrains Mono, ui-monospace, monospace"
         >
           {xLabel}
         </text>
@@ -163,7 +169,7 @@ export function LineChart({
             x2={sx(hover)}
             y1={pad.top}
             y2={height - pad.bottom}
-            stroke="#74747b"
+            stroke="#CECEC6"
           />
         )}
       </svg>
@@ -210,7 +216,7 @@ export function DistributionChart({
         role="img"
         aria-label={`Distribution of completed ${metric.replaceAll('_', ' ')} by complete treatment`}
       >
-        <rect width="760" height={65 + grouped.length * 52} fill="#ffffff" />
+        <rect width="760" height={65 + grouped.length * 52} fill="#FFFFFF" />
         {Array.from({ length: 5 }, (_, index) => {
           const value = min + ((max - min) * index) / 4;
           return (
@@ -220,16 +226,16 @@ export function DistributionChart({
                 x2={scale(value)}
                 y1="15"
                 y2={grouped.length * 52 + 20}
-                stroke="#dedee3"
+                stroke="#E2E2DC"
                 strokeDasharray="3 5"
               />
               <text
                 x={scale(value)}
                 y={grouped.length * 52 + 45}
-                fill="#5c5c65"
+                fill="#686862"
                 textAnchor="middle"
-                fontSize="12"
-                fontFamily="monospace"
+                fontSize="11"
+                fontFamily="JetBrains Mono, ui-monospace, monospace"
               >
                 {value.toFixed(metric === 'evaluation_count' ? 0 : 1)} {unit}
               </text>
@@ -241,7 +247,13 @@ export function DistributionChart({
             sorted = [...values].sort((a, b) => a - b);
           return (
             <g key={name}>
-              <text x="10" y={y + 4} fill="#34343b" fontSize="11" fontFamily="monospace">
+              <text
+                x="10"
+                y={y + 4}
+                fill="#141413"
+                fontSize="11"
+                fontFamily="JetBrains Mono, ui-monospace, monospace"
+              >
                 <title>{name}</title>
                 {name.length > 36 ? `${name.slice(0, 34)}…` : name}
               </text>
@@ -260,14 +272,20 @@ export function DistributionChart({
                   cy={y + ((i % 3) - 1) * 5}
                   r="4"
                   fill={palette[index % palette.length]}
-                  opacity=".8"
+                  opacity=".85"
                 >
                   <title>
                     {name}: {value.toFixed(4)} {unit}
                   </title>
                 </circle>
               ))}
-              <text x="700" y={y + 4} fill="#5c5c65" fontSize="12" fontFamily="monospace">
+              <text
+                x="700"
+                y={y + 4}
+                fill="#686862"
+                fontSize="11"
+                fontFamily="JetBrains Mono, ui-monospace, monospace"
+              >
                 n={values.length}
               </text>
             </g>
