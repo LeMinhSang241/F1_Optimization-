@@ -173,7 +173,7 @@ def historical(checks, assets, report_dir, official):
             age, lap, truth = group.TyreLife.to_numpy(float), group.LapNumber.to_numpy(int), group.LapTimeSeconds.to_numpy(float)
             predicted = np.array([model.predict_lap_time(compound, a, i) for a, i in zip(age, lap)])
             delta = truth - predicted
-            fit = WLSFitter().fit(age, isolate_response_variable(truth, lap, model.total_laps, model.alpha_fuel, model.gamma_track), model.safe_limits[compound])
+            fit = WLSFitter(solver="legacy_clipped").fit(age, isolate_response_variable(truth, lap, model.total_laps, model.alpha_fuel, model.gamma_track), model.safe_limits[compound])
             bias, rmse, r2 = float(delta.mean()), float(np.sqrt(np.mean(delta ** 2))), float(fit["metrics"]["r2"])
             line, cells = select(rows(report_dir / "tables/tab_fidelity.tex"), [circuit.title(), compound])
             for name, actual, column, tol in (("n", len(group), 2, 0), ("bias", bias, 3, .0051), ("rmse", rmse, 4, .0051), ("r2", r2, 5, .0051)):

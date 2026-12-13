@@ -82,7 +82,7 @@ def _validate_cars(cars, scenario):
             report = validate_strategy(car["strategy"], rules, model.total_laps, model.safe_limits)
             if not report["is_valid"]:
                 raise ValueError(f"invalid strategy for {car['id']}: {report['violations']}")
-        elif car.get("solver", "daga") not in ("daga", "sga", "greedy", "dp"):
+        elif car.get("solver", "daga") not in ("daga", "daga_v2", "sga", "beam", "greedy", "dp"):
             raise ValueError("unknown solver")
         if car.get("solver") == "dp" and scenario.get("model_mode", "full_2d") != "analytical":
             raise ValueError("DP is only an exact reference in analytical mode")
@@ -160,7 +160,7 @@ def create_app(output_root=None):
                 "racing_lines": ["center", "balanced", "late_apex"],
                 "defaults": deepcopy(DEFAULT_SCENARIO),
                 "capabilities": {"model_modes": ["analytical", "track_based", "full_2d"],
-                                 "race_modes": ["ghost", "arena"], "solvers": ["daga", "sga", "greedy", "dp"],
+                                 "race_modes": ["ghost", "arena"], "solvers": ["daga", "daga_v2", "sga", "beam", "greedy", "dp"],
                                  "dp_scope": "exact_analytical_only", "dry_weather_only": True,
                                  "physics_quality": "estimated_reduced_order_not_calibrated", "max_cars": 12}}
 

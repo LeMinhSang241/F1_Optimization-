@@ -56,10 +56,13 @@ def _scenario(row):
 def _treatment(row):
     case = row.get("manifest", {}).get("case", {})
     scenario = _scenario(row)
-    return row.get("treatment") or {"solver": row.get("solver"), "pace": row.get("pace", "balanced"),
+    base = row.get("treatment") or {"solver": row.get("solver"), "pace": row.get("pace", "balanced"),
         "racing_line": row.get("racing_line", "center"), "ablation": row.get("ablation_name", "baseline"),
         "optimizer": row.get("optimizer", case.get("optimizer", {})),
         "replan": row.get("replan", case.get("replan", scenario.get("replan", False)))}
+    if base.get("replan") and scenario.get("replanning_policy") is not None and "replanning_policy" not in base:
+        base = {**base, "replanning_policy": scenario.get("replanning_policy")}
+    return base
 
 
 def _treatment_id(row):
@@ -75,9 +78,15 @@ def _cohort(row):
 def _label(treatment):
     optimizer = treatment.get("optimizer") or {}
     budget = optimizer.get("evaluation_budget")
-    return "/".join(str(v) for v in (treatment.get("solver"), treatment.get("pace", "balanced"),
-        treatment.get("ablation", "baseline"), "replan" if treatment.get("replan") else "fixed",
-        f"budget={budget}" if budget is not None else f"pop={optimizer.get('population', '?')},gen={optimizer.get('generations', '?')}"))
+    parts = [treatment.get("solver"), treatment.get("pace", "balanced"),
+             treatment.get("ablation", "baseline"), "replan" if treatment.get("replan") else "fixed",
+             f"budget={budget}" if budget is not None else f"pop={optimizer.get('population', '?')},gen={optimizer.get('generations', '?')}"]
+    if optimizer.get("init_prior") is not None:
+        parts.append(f"prior={optimizer['init_prior']}")
+    policy = treatment.get("replanning_policy")
+    if treatment.get("replan") and isinstance(policy, dict):
+        parts.append(f"policy={policy.get('forecast_mode', 'fixed')}:g={policy.get('min_gain_s', 0.0)}")
+    return "/".join(str(v) for v in parts)
 
 
 def load_inputs(inputs):
@@ -208,6 +217,7 @@ def analyze(reports):
             flags = [e for e in events if e.get("kind") in {"sc_start", "vsc_start"}]
             realized = row.get("manifest", {}).get("realized_event_schedule", [])
             replan_evals = sum(e.get("evaluations", 0) for e in decisions if _finite(e.get("evaluations")))
+            hysteresis_blocked_count = sum(1 for e in decisions if e.get("hysteresis_blocked"))
             race, objective = row.get("race_time_s"), row.get("objective_value")
             penalty = objective - race if _finite(objective) and _finite(race) else None
             model = row.get("manifest", {}).get("configuration", {}).get("model", {})
@@ -231,6 +241,11 @@ def analyze(reports):
                 "model_mode": row.get("model_mode", scenario.get("model_mode")), "race_mode": scenario.get("race_mode", "ghost"),
                 "analytical_source_circuit": source_circuit,
                 "optimizer_configuration": treatment.get("optimizer", {}),
+                "variant": (treatment.get("optimizer") or {}).get("variant"),
+                "init_prior": (treatment.get("optimizer") or {}).get("init_prior"),
+                "replanning_policy": scenario.get("replanning_policy"),
+                "timestep_s": scenario.get("timestep_s"),
+                "hysteresis_blocked_count": hysteresis_blocked_count,
                 "history_generations": len(best_curve), "final_best_objective": final_best,
                 "first_final_best_generation": reached,
                 "first_final_best_evaluations": history_evaluations[reached - 1] if reached is not None and len(history_evaluations) >= reached else None,

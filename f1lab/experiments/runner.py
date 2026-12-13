@@ -26,19 +26,20 @@ from ..config import configuration_hash
 from ..schemas import finite_number, integer
 from ..storage import json_bytes, safe_id
 
-_SOLVERS = {"daga", "sga", "greedy", "dp"}
+_SOLVERS = {"daga", "daga_v2", "sga", "beam", "greedy", "dp"}
 _PACES = {"balanced", "push", "save"}
 _LINES = {"center", "balanced", "late_apex"}
 _SCENARIO_KEYS = {"id", "name", "model_profile", "model_mode", "race_mode", "track_id", "track_geometry",
                   "total_laps", "temperature_c", "environment_seed", "pit_loss_s", "pit_service_s",
                   "timestep_s", "sample_interval_s", "max_time_s", "dirty_air", "collisions", "off_track",
                   "random_sc", "random_sc_count", "events", "vehicle", "rules", "model_overrides",
-                  "traffic_penalty_s", "reference_field", "grid_rotation", "replan", "retain_frames"}
+                  "traffic_penalty_s", "reference_field", "grid_rotation", "replan", "retain_frames",
+                  "replanning_policy"}
 _FINAL = {"completed", "invalid", "dnf", "failed"}
 _DEFAULT_OPTIMIZER = {"population": 20, "generations": 10, "evaluation_budget": None,
                       "adaptive": True, "chaos": True, "split_merge": True, "physics_repair": True}
-_OPT_KEYS = set(_DEFAULT_OPTIMIZER) | {"initial_pc", "initial_pm", "min_pc", "min_pm",
-                                    "elitism_rate", "diversity_threshold"}
+_RATE_KEYS = {"initial_pc", "initial_pm", "min_pc", "min_pm", "elitism_rate", "diversity_threshold"}
+_OPT_KEYS = set(_DEFAULT_OPTIMIZER) | _RATE_KEYS | {"variant", "init_prior", "beam_width", "length_candidates"}
 
 
 def _json_copy(value, context):
@@ -72,10 +73,32 @@ def _validate_optimizer(optimizer):
     for key in ("adaptive", "chaos", "split_merge", "physics_repair"):
         if not isinstance(effective[key], bool):
             raise ValueError(f"optimizer.{key} must be boolean")
-    for key in _OPT_KEYS - set(_DEFAULT_OPTIMIZER):
+    for key in _RATE_KEYS:
         if key in effective and not 0 <= finite_number(f"optimizer.{key}", effective[key]) <= 1:
             raise ValueError(f"optimizer.{key} must be between 0 and 1")
+    if effective.get("variant", "v1") not in ("v1", "v2"):
+        raise ValueError("optimizer.variant must be v1 or v2")
+    if effective.get("init_prior") not in (None, "legacy", "uniform", "capacity_aware"):
+        raise ValueError("optimizer.init_prior must be legacy, uniform or capacity_aware")
+    if "beam_width" in effective:
+        integer("optimizer.beam_width", effective["beam_width"], 1)
+    if "length_candidates" in effective:
+        integer("optimizer.length_candidates", effective["length_candidates"], 2)
     return effective
+
+
+def _beam_cost(optimizer, max_stops=3):
+    """Conservative evaluation upper bound for beam search using max_stops, beam_width, and length_candidates."""
+    w = optimizer.get("beam_width", 16)
+    k = optimizer.get("length_candidates", 24)
+    if max_stops <= 0:
+        estimate = 4
+    elif max_stops == 1:
+        estimate = 3 * k * 3 + 4
+    else:
+        estimate = (3 * k * 12) + max(0, max_stops - 2) * (w * 3 * k * 12) + (w * 3 * k * 3) + 4
+    budget = optimizer.get("evaluation_budget")
+    return min(estimate, budget) if budget is not None else estimate
 
 
 def _set_path(target, path, value):
@@ -318,10 +341,12 @@ def expand_experiment(spec):
             case["replay"] = policy.get("mode") == "all" or (policy.get("mode") == "selected" and case["id"] in policy["run_ids"])
             case["replay_candidate"] = policy.get("mode") == "top"
             cases.append(case)
-            if solver in {"daga", "sga"}:
+            if solver in {"daga", "daga_v2", "sga"}:
                 budget = resolved_optimizer["evaluation_budget"]
                 pop, gens = resolved_optimizer["population"], resolved_optimizer["generations"]
                 estimated += min(gens, budget // pop if budget is not None else gens) * pop + 1
+            elif solver == "beam":
+                estimated += _beam_cost(resolved_optimizer, max_stops=case_scenario.get("rules", {}).get("max_stops", 3))
             elif solver == "dp":
                 # Conservative work estimate for finite stint-level DP; not a claim
                 # that its states equal GA strategy-evaluation counts.

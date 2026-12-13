@@ -16,7 +16,7 @@ _MODULES = {
     "f1lab/models": ["__init__", "tyre"],
     "f1lab/physics": ["__init__", "vehicle", "speed_profile", "controllers"],
     "f1lab/simulation": ["__init__", "events", "pit", "replanning", "interactions", "engine"],
-    "f1lab/strategy": ["__init__", "dp", "evaluators", "track_evaluator", "adapters"],
+    "f1lab/strategy": ["__init__", "dp", "evaluators", "track_evaluator", "adapters", "beam_search"],
     "f1lab/tracks": ["__init__", "geometry", "importer", "catalog"],
     "tyre": ["__init__", "derivatives", "thermal"],
     "thanh_vien_1_algorithm_ga": ["__init__"],
