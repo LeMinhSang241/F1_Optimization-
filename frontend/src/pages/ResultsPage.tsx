@@ -19,7 +19,13 @@ import {
   type JsonRecord,
   type RunResult,
 } from '../types';
-import { DistributionChart, historySeries, LineChart } from '../components/Charts';
+import {
+  DistributionChart,
+  EcdfChart,
+  historySeries,
+  LineChart,
+  MonteCarloFanChart,
+} from '../components/Charts';
 import { MetricsTable, type Column } from '../components/MetricsTable';
 import {
   Empty,
@@ -34,7 +40,7 @@ import {
 } from '../components/ui';
 import { ReplayViewer, buildTelemetrySeries } from '../replay/ReplayViewer';
 import { cohortIds, cohortRuns } from '../lib/setup';
-import { lapTime } from '../lib/results';
+import { monteCarloGroups } from '../lib/results';
 const runColumns: Column[] = [
   { key: 'id', label: 'Run' },
   { key: 'status' },
@@ -120,7 +126,7 @@ export function ResultsPage({
   const allRuns = detail?.runs ?? [];
   const cohorts = cohortIds(allRuns);
   const effectiveCohort = cohorts.includes(cohort) ? cohort : (cohorts[0] ?? '');
-  const runs = cohortRuns(allRuns, effectiveCohort);
+  const runs = useMemo(() => cohortRuns(allRuns, effectiveCohort), [allRuns, effectiveCohort]);
   const allGroups =
     isRecord(detail?.summary) && Array.isArray(detail?.summary.groups)
       ? (detail.summary.groups as JsonRecord[])
@@ -302,9 +308,11 @@ export function ResultsPage({
                   onChange={(event) => setChart(event.target.value)}
                 >
                   <option value="distribution">Run distribution</option>
-                  <option value="convergence">Convergence</option>
+                  <option value="convergence">GA convergence / Monte Carlo fan</option>
+                  <option value="convergence_ecdf">GA final objective / ECDF</option>
                   <option value="adaptation">Adaptive rates / diversity</option>
-                  <option value="lap">Lap progression</option>
+                  <option value="lap">Lap progression / Monte Carlo fan</option>
+                  <option value="lap_ecdf">Mean recorded lap time / ECDF</option>
                   <option value="speed">Replay speed</option>
                   <option value="wear">Replay wear</option>
                   <option value="success">Cohort success rate</option>
@@ -335,13 +343,17 @@ export function ResultsPage({
             <div className="chart-footnote">
               {chart === 'distribution'
                 ? 'Dots show completed measurements only; all unsuccessful records remain in the table below. Do not compare raw seconds across unlike models/maps.'
-                : `Selected run: ${selectedRun?.id ?? 'none'} - select a row below to change it.`}
+                : ['convergence', 'convergence_ecdf', 'lap', 'lap_ecdf'].includes(chart)
+                  ? 'All completed runs without violations in this cohort; configurations remain separate. Bands use available samples at each recorded index. ECDF uses one final recorded objective or mean recorded lap duration per run. Missing records are not filled; n shows recorded / persisted runs.'
+                  : `Selected run: ${selectedRun?.id ?? 'none'} - select a row below to change it.`}
             </div>
             <details className="server-plots">
               <summary>Publication plots / server-side exports</summary>
               <div className="button-row">
                 {[
                   'convergence',
+                  'monte_carlo_fan',
+                  'ecdf',
                   'distribution',
                   'success',
                   'runtime',
@@ -586,7 +598,32 @@ function ResultChart({
   selected: RunResult | null;
   groups: JsonRecord[];
 }) {
+  const source = chart.startsWith('lap') ? 'lap' : 'convergence';
+  const showMonteCarlo = ['convergence', 'convergence_ecdf', 'lap', 'lap_ecdf'].includes(chart);
+  const monteCarlo = useMemo(
+    () => showMonteCarlo ? monteCarloGroups(runs, source) : [],
+    [runs, source, showMonteCarlo],
+  );
   if (chart === 'distribution') return <DistributionChart rows={runs} metric={metric} />;
+  if (chart === 'convergence' || chart === 'lap') {
+    return (
+      <MonteCarloFanChart
+        groups={monteCarlo}
+        source={source}
+        xLabel={source === 'lap' ? 'Lap' : 'Recorded generation index (0-based)'}
+        yLabel={source === 'lap' ? 'Lap time / s' : 'Objective / s'}
+      />
+    );
+  }
+  if (chart === 'convergence_ecdf' || chart === 'lap_ecdf') {
+    return (
+      <EcdfChart
+        groups={monteCarlo}
+        source={source}
+        xLabel={source === 'lap' ? 'Mean recorded lap time / s' : 'Final recorded objective / s'}
+      />
+    );
+  }
   if (chart === 'success')
     return (
       <div className="success-chart">
@@ -618,36 +655,17 @@ function ResultChart({
     return (
       <Empty title="Select a run">Click any run in the table to inspect its recorded series.</Empty>
     );
-  if (chart === 'convergence' || chart === 'adaptation') {
-    const series = historySeries(selected.history ?? {}).filter((line) =>
-      chart === 'convergence'
-        ? line.name.includes('time') || line.name.includes('best')
-        : !line.name.includes('time') && !line.name.includes('best'),
+  if (chart === 'adaptation') {
+    const series = historySeries(selected.history ?? {}).filter(
+      (line) => !line.name.includes('time') && !line.name.includes('best'),
     );
     return (
       <LineChart
         series={series}
-        yLabel={chart === 'convergence' ? 'Objective / s' : 'Recorded optimizer state'}
+        yLabel="Recorded optimizer state"
       />
     );
   }
-  if (chart === 'lap')
-    return (
-      <LineChart
-        series={[
-          {
-            name: selected.solver,
-            color: '#1D4ED8',
-            points: (selected.lap_records ?? []).flatMap((row, index) => {
-              const time = lapTime(row);
-              return finite(time) ? [{ x: finite(row.lap) ? row.lap : index + 1, y: time }] : [];
-            }),
-          },
-        ]}
-        xLabel="Lap"
-        yLabel="Lap time / s"
-      />
-    );
   if (chart === 'speed' || chart === 'wear') {
     const replay = selected.replay;
     return (
