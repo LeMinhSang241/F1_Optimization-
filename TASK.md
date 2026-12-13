@@ -2,20 +2,20 @@
 
 - **Mục tiêu:** Nhắm tạp chí Giao thông / ITS Q1/Q2 (*TR Part C*, *IEEE TITS*, *Transportmetrica*, *JITS*).
 - **Quy tắc dữ liệu:** Giữ nguyên `v1` (9.148 trial) làm mốc audit; toàn bộ chạy mới `v2` lưu thư mục riêng. **Chưa push.**
-- **Trạng thái đồng bộ (`main`, 12/12/2026):** Đã gộp `feat/hoan-thien-simu` (tài liệu evidence chốt `580ffa7` + `TASK.md`) và kéo `origin/main` (`3989514` – *Add new UI*).
+- **Trạng thái đồng bộ (`main`, 13/12/2026):** Đã gộp `feat/hoan-thien-simu`, `feat/daga-v2-beam`, đại tu UI (`1a718ec`), vá & mở rộng DAGA-v2/Beam (`d59f214`), và hoàn thành nâng cấp Exact NNLS + spec `v2` (`31881e4`).
 
 ## 1. Võ Hoàng Thông (Tác giả chính - Full Paper, NNLS & Thực nghiệm v2)
-- [ ] Cập nhật thứ tự tác giả (**Võ Hoàng Thông** là First/Corresponding Author) và biên tập hoàn chỉnh `main.tex` (5 section chính + Appendix) theo khung `v1 → v2`.
-- [ ] Nâng cấp `tyre/fitter.py` sang **Exact NNLS** (`scipy.optimize.nnls`) + chuẩn hóa tách hiệu ứng tay đua; vá edge-case ở `tyre/metrics.py`.
-- [ ] Chạy đánh giá out-of-sample (Leave-One-Driver-Out & Held-Out Stint RMSE/`R^2`) trên 4–6 chặng từ Nhật Sang.
-- [ ] Chạy lại toàn bộ thực nghiệm `v2` vào output riêng: Analytical (`DP`, `DAGA-v1/v2`, `SGA`, `Beam Search`, `Greedy` + Ablation sạch), 30-lap Surrogate/Full-2D, **Monte Carlo SC/VSC** (50–100 seeds), Arena, Holdout.
-- [ ] Chạy **Matched Fine-Timestep Audit** cho cả 2 đối thủ ở `dt = 0.05 / 0.025 / 0.0125 s`; chạy `verify_campaign_evidence.py` + `finalize_report_analysis.py` chốt CSV/SHA256.
+- [ ] Cập nhật thứ tự tác giả (**Võ Hoàng Thông** là First/Corresponding Author) và biên tập hoàn chỉnh `main.tex` (5 section chính + Appendix) theo khung `v1 → v2` *(đã có sẵn bản nháp `docs/v2_algorithm_draft.tex` và `docs/v2_tyre_nnls_draft.tex`)*.
+- [x] Nâng cấp `tyre/fitter.py` sang **Exact NNLS** (`scipy.optimize.nnls`) + chuẩn hóa tách hiệu ứng tay đua (FWL); vá edge-case ở `tyre/metrics.py` (giữ `solver="legacy_clipped"` cho `verify_report_evidence.py`, test ở `tests/test_tyre_nnls_fitter.py`).
+- [ ] Chạy đánh giá out-of-sample (Leave-One-Driver-Out & Held-Out Stint RMSE/`R^2`) trên 4–6 chặng từ Nhật Sang *(đã hoàn thiện pipeline `scripts/evaluate_tyre_oos.py` & chạy xong mốc 2 chặng Monza/Silverstone 2023 vào `output/tyre_oos_v2/`; chờ thêm 2–4 chặng từ Nhật Sang)*.
+- [ ] Chạy lại toàn bộ thực nghiệm `v2` vào output riêng: Analytical (`DP`, `DAGA-v1/v2`, `SGA`, `Beam Search`, `Greedy` + Ablation sạch), 30-lap Surrogate/Full-2D, **Monte Carlo SC/VSC** (50–100 seeds), Arena, Holdout *(đã dựng sẵn spec ở `configs/campaigns/v2/` qua `scripts/prepare_v2_study.py` và nâng cấp `analyze_mass_results.py`, `plot_mass_report.py`, `finalize_report_analysis.py` cho `v2`)*.
+- [ ] Chạy **Matched Fine-Timestep Audit** cho cả 2 đối thủ ở `dt = 0.05 / 0.025 / 0.0125 s`; chạy `verify_campaign_evidence.py` + `finalize_report_analysis.py` chốt CSV/SHA256 *(đã có sẵn `configs/campaigns/v2/v2_matched_timestep_audit.json` và script `scripts/run_matched_timestep_audit.py`)*.
 
 ## 2. Lê Minh Sang (Lõi thuật toán v2 & Baseline mới)
-- [ ] Sửa `operators.py` & `optimizer.py`: bỏ hardcode `MIN_STINT_LENGTH = 4`, bỏ double-repair, bỏ ngưỡng `25/18` khi `physics_repair=False`, thay prior cứng 65/30/5 bằng Capacity-Aware / Uniform Prior (`DAGA-v2`).
-- [ ] Sửa `f1lab/simulation/replanning.py`: scale `flag_forecast_s` theo thời gian vòng SC + thêm ngưỡng hysteresis `min_gain_s`.
-- [ ] Thêm baseline xác định mạnh `f1lab/strategy/beam_search.py` (**Surrogate Beam Search**) và nối vào `adapters.py`.
-- [ ] Viết test `tests/test_beam_and_v2_ga.py` và soạn nháp phần Thuật toán + chứng minh Appendix A cho Thông ghép vào `main.tex`.
+- [x] Sửa `operators.py` & `optimizer.py`: bỏ hardcode `MIN_STINT_LENGTH = 4`, bỏ double-repair, bỏ ngưỡng `25/18` khi `physics_repair=False`, thay prior cứng 65/30/5 bằng Capacity-Aware / Uniform Prior (`DAGA-v2`).
+- [x] Sửa `f1lab/simulation/replanning.py`: scale `flag_forecast_s` theo thời gian vòng SC + thêm ngưỡng hysteresis `min_gain_s` (kèm guard tối đa 1 mốc pit được discount).
+- [x] Thêm baseline xác định mạnh `f1lab/strategy/beam_search.py` (**Surrogate Beam Search**) và nối vào `adapters.py` (kèm hỗ trợ 0-stop, `progress_callback`/`cancel_check` và `_beam_cost`).
+- [x] Viết test `tests/test_beam_and_v2_ga.py` và soạn nháp phần Thuật toán + chứng minh Appendix A (`docs/v2_algorithm_draft.tex`, đã rà và sửa Lemma A.3 + đánh số LaTeX).
 
 ## 3. Nguyễn Nhật Sang (Dữ liệu đa chặng & Phân phối SC/VSC)
 - [ ] Dùng `fastf1_loader.py` lấy & làm sạch **4–6 chặng khô 2023–2024** (Monza, Silverstone, Bahrain, Barcelona, Red Bull Ring, Suzuka).
