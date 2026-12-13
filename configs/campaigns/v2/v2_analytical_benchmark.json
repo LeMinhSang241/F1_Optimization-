@@ -1,0 +1,1344 @@
+{
+  "schema_version": 1,
+  "name": "v2 Analytical Benchmark (DP, Beam, DAGA-v1/v2, SGA, Greedy & Clean Ablations)",
+  "description": "Paired full-distance (52/53-lap) analytical comparison with exact DP ground truth, deterministic Surrogate Beam Search baseline, DAGA-v1 audit control, DAGA-v2 (uniform & capacity-aware priors), SGA, Greedy, and single-projection/rate-preserving ablations.",
+  "budget": {
+    "max_cases": 10000,
+    "max_evaluations": 50000000,
+    "max_wall_time_s": 43200,
+    "max_workers": 6
+  },
+  "stages": [
+    {
+      "id": "v2_analytical_exact_reference",
+      "name": "Exact DP, full-grid Beam Search & Greedy baselines",
+      "role": "reference",
+      "spec": {
+        "scenarios": [
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_monza",
+            "track_id": "monza",
+            "total_laps": 53,
+            "temperature_c": 24,
+            "pit_loss_s": 12,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_monza",
+            "track_id": "monza",
+            "total_laps": 53,
+            "temperature_c": 24,
+            "pit_loss_s": 23,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_monza",
+            "track_id": "monza",
+            "total_laps": 53,
+            "temperature_c": 24,
+            "pit_loss_s": 35,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_monza",
+            "track_id": "monza",
+            "total_laps": 53,
+            "temperature_c": 42,
+            "pit_loss_s": 12,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_monza",
+            "track_id": "monza",
+            "total_laps": 53,
+            "temperature_c": 42,
+            "pit_loss_s": 23,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_monza",
+            "track_id": "monza",
+            "total_laps": 53,
+            "temperature_c": 42,
+            "pit_loss_s": 35,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_monza",
+            "track_id": "monza",
+            "total_laps": 53,
+            "temperature_c": 55,
+            "pit_loss_s": 12,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_monza",
+            "track_id": "monza",
+            "total_laps": 53,
+            "temperature_c": 55,
+            "pit_loss_s": 23,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_monza",
+            "track_id": "monza",
+            "total_laps": 53,
+            "temperature_c": 55,
+            "pit_loss_s": 35,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_silverstone",
+            "track_id": "silverstone",
+            "total_laps": 52,
+            "temperature_c": 24,
+            "pit_loss_s": 12,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_silverstone",
+            "track_id": "silverstone",
+            "total_laps": 52,
+            "temperature_c": 24,
+            "pit_loss_s": 23,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_silverstone",
+            "track_id": "silverstone",
+            "total_laps": 52,
+            "temperature_c": 24,
+            "pit_loss_s": 35,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_silverstone",
+            "track_id": "silverstone",
+            "total_laps": 52,
+            "temperature_c": 42,
+            "pit_loss_s": 12,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_silverstone",
+            "track_id": "silverstone",
+            "total_laps": 52,
+            "temperature_c": 42,
+            "pit_loss_s": 23,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_silverstone",
+            "track_id": "silverstone",
+            "total_laps": 52,
+            "temperature_c": 42,
+            "pit_loss_s": 35,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_silverstone",
+            "track_id": "silverstone",
+            "total_laps": 52,
+            "temperature_c": 55,
+            "pit_loss_s": 12,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_silverstone",
+            "track_id": "silverstone",
+            "total_laps": 52,
+            "temperature_c": 55,
+            "pit_loss_s": 23,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_silverstone",
+            "track_id": "silverstone",
+            "total_laps": 52,
+            "temperature_c": 55,
+            "pit_loss_s": 35,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          }
+        ],
+        "solvers": [
+          "dp",
+          "beam",
+          "greedy"
+        ],
+        "optimizer_seeds": [
+          101
+        ],
+        "environment_seeds": [
+          1001
+        ],
+        "paces": [
+          "balanced"
+        ],
+        "racing_lines": [
+          "center"
+        ],
+        "optimizer": {
+          "beam_width": 16,
+          "length_candidates": 24
+        },
+        "limits": {
+          "max_runs": 10000,
+          "max_evaluations": 100000000
+        },
+        "replay_policy": "none"
+      }
+    },
+    {
+      "id": "v2_analytical_beam_budget_matched",
+      "name": "Budget-matched deterministic Surrogate Beam Search",
+      "role": "tuning",
+      "spec": {
+        "scenarios": [
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_monza",
+            "track_id": "monza",
+            "total_laps": 53,
+            "temperature_c": 24,
+            "pit_loss_s": 12,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_monza",
+            "track_id": "monza",
+            "total_laps": 53,
+            "temperature_c": 24,
+            "pit_loss_s": 23,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_monza",
+            "track_id": "monza",
+            "total_laps": 53,
+            "temperature_c": 24,
+            "pit_loss_s": 35,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_monza",
+            "track_id": "monza",
+            "total_laps": 53,
+            "temperature_c": 42,
+            "pit_loss_s": 12,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_monza",
+            "track_id": "monza",
+            "total_laps": 53,
+            "temperature_c": 42,
+            "pit_loss_s": 23,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_monza",
+            "track_id": "monza",
+            "total_laps": 53,
+            "temperature_c": 42,
+            "pit_loss_s": 35,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_monza",
+            "track_id": "monza",
+            "total_laps": 53,
+            "temperature_c": 55,
+            "pit_loss_s": 12,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_monza",
+            "track_id": "monza",
+            "total_laps": 53,
+            "temperature_c": 55,
+            "pit_loss_s": 23,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_monza",
+            "track_id": "monza",
+            "total_laps": 53,
+            "temperature_c": 55,
+            "pit_loss_s": 35,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_silverstone",
+            "track_id": "silverstone",
+            "total_laps": 52,
+            "temperature_c": 24,
+            "pit_loss_s": 12,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_silverstone",
+            "track_id": "silverstone",
+            "total_laps": 52,
+            "temperature_c": 24,
+            "pit_loss_s": 23,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_silverstone",
+            "track_id": "silverstone",
+            "total_laps": 52,
+            "temperature_c": 24,
+            "pit_loss_s": 35,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_silverstone",
+            "track_id": "silverstone",
+            "total_laps": 52,
+            "temperature_c": 42,
+            "pit_loss_s": 12,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_silverstone",
+            "track_id": "silverstone",
+            "total_laps": 52,
+            "temperature_c": 42,
+            "pit_loss_s": 23,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_silverstone",
+            "track_id": "silverstone",
+            "total_laps": 52,
+            "temperature_c": 42,
+            "pit_loss_s": 35,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_silverstone",
+            "track_id": "silverstone",
+            "total_laps": 52,
+            "temperature_c": 55,
+            "pit_loss_s": 12,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_silverstone",
+            "track_id": "silverstone",
+            "total_laps": 52,
+            "temperature_c": 55,
+            "pit_loss_s": 23,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_silverstone",
+            "track_id": "silverstone",
+            "total_laps": 52,
+            "temperature_c": 55,
+            "pit_loss_s": 35,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          }
+        ],
+        "solvers": [
+          "beam"
+        ],
+        "optimizer_seeds": [
+          101
+        ],
+        "environment_seeds": [
+          1001
+        ],
+        "paces": [
+          "balanced"
+        ],
+        "racing_lines": [
+          "center"
+        ],
+        "optimizer": {
+          "beam_width": 16,
+          "length_candidates": 24
+        },
+        "limits": {
+          "max_runs": 10000,
+          "max_evaluations": 100000000
+        },
+        "replay_policy": "none",
+        "ablations": [
+          {
+            "name": "budget_100",
+            "optimizer": {
+              "generations": 5,
+              "evaluation_budget": 100
+            }
+          },
+          {
+            "name": "budget_400",
+            "optimizer": {
+              "generations": 20,
+              "evaluation_budget": 400
+            }
+          },
+          {
+            "name": "budget_1200",
+            "optimizer": {
+              "generations": 60,
+              "evaluation_budget": 1200
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "v2_analytical_ga_budget_sweep",
+      "name": "Paired GA budget response (DAGA-v1 vs DAGA-v2 uniform vs SGA)",
+      "role": "tuning",
+      "spec": {
+        "scenarios": [
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_monza",
+            "track_id": "monza",
+            "total_laps": 53,
+            "temperature_c": 24,
+            "pit_loss_s": 12,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_monza",
+            "track_id": "monza",
+            "total_laps": 53,
+            "temperature_c": 24,
+            "pit_loss_s": 23,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_monza",
+            "track_id": "monza",
+            "total_laps": 53,
+            "temperature_c": 24,
+            "pit_loss_s": 35,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_monza",
+            "track_id": "monza",
+            "total_laps": 53,
+            "temperature_c": 42,
+            "pit_loss_s": 12,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_monza",
+            "track_id": "monza",
+            "total_laps": 53,
+            "temperature_c": 42,
+            "pit_loss_s": 23,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_monza",
+            "track_id": "monza",
+            "total_laps": 53,
+            "temperature_c": 42,
+            "pit_loss_s": 35,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_monza",
+            "track_id": "monza",
+            "total_laps": 53,
+            "temperature_c": 55,
+            "pit_loss_s": 12,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_monza",
+            "track_id": "monza",
+            "total_laps": 53,
+            "temperature_c": 55,
+            "pit_loss_s": 23,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_monza",
+            "track_id": "monza",
+            "total_laps": 53,
+            "temperature_c": 55,
+            "pit_loss_s": 35,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_silverstone",
+            "track_id": "silverstone",
+            "total_laps": 52,
+            "temperature_c": 24,
+            "pit_loss_s": 12,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_silverstone",
+            "track_id": "silverstone",
+            "total_laps": 52,
+            "temperature_c": 24,
+            "pit_loss_s": 23,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_silverstone",
+            "track_id": "silverstone",
+            "total_laps": 52,
+            "temperature_c": 24,
+            "pit_loss_s": 35,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_silverstone",
+            "track_id": "silverstone",
+            "total_laps": 52,
+            "temperature_c": 42,
+            "pit_loss_s": 12,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_silverstone",
+            "track_id": "silverstone",
+            "total_laps": 52,
+            "temperature_c": 42,
+            "pit_loss_s": 23,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_silverstone",
+            "track_id": "silverstone",
+            "total_laps": 52,
+            "temperature_c": 42,
+            "pit_loss_s": 35,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_silverstone",
+            "track_id": "silverstone",
+            "total_laps": 52,
+            "temperature_c": 55,
+            "pit_loss_s": 12,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_silverstone",
+            "track_id": "silverstone",
+            "total_laps": 52,
+            "temperature_c": 55,
+            "pit_loss_s": 23,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_silverstone",
+            "track_id": "silverstone",
+            "total_laps": 52,
+            "temperature_c": 55,
+            "pit_loss_s": 35,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          }
+        ],
+        "solvers": [
+          "daga",
+          "daga_v2",
+          "sga"
+        ],
+        "optimizer_seeds": [
+          101,
+          102,
+          103,
+          104,
+          105,
+          106,
+          107,
+          108,
+          109,
+          110,
+          111,
+          112,
+          113,
+          114,
+          115,
+          116,
+          117,
+          118,
+          119,
+          120
+        ],
+        "environment_seeds": [
+          1001
+        ],
+        "paces": [
+          "balanced"
+        ],
+        "racing_lines": [
+          "center"
+        ],
+        "optimizer": {
+          "population": 20
+        },
+        "limits": {
+          "max_runs": 10000,
+          "max_evaluations": 100000000
+        },
+        "replay_policy": "none",
+        "ablations": [
+          {
+            "name": "budget_100",
+            "optimizer": {
+              "generations": 5,
+              "evaluation_budget": 100
+            }
+          },
+          {
+            "name": "budget_400",
+            "optimizer": {
+              "generations": 20,
+              "evaluation_budget": 400
+            }
+          },
+          {
+            "name": "budget_1200",
+            "optimizer": {
+              "generations": 60,
+              "evaluation_budget": 1200
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "v2_analytical_prior_comparison",
+      "name": "DAGA-v2 capacity-aware prior across matched budgets",
+      "role": "tuning",
+      "spec": {
+        "scenarios": [
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_monza",
+            "track_id": "monza",
+            "total_laps": 53,
+            "temperature_c": 24,
+            "pit_loss_s": 12,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_monza",
+            "track_id": "monza",
+            "total_laps": 53,
+            "temperature_c": 24,
+            "pit_loss_s": 23,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_monza",
+            "track_id": "monza",
+            "total_laps": 53,
+            "temperature_c": 24,
+            "pit_loss_s": 35,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_monza",
+            "track_id": "monza",
+            "total_laps": 53,
+            "temperature_c": 42,
+            "pit_loss_s": 12,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_monza",
+            "track_id": "monza",
+            "total_laps": 53,
+            "temperature_c": 42,
+            "pit_loss_s": 23,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_monza",
+            "track_id": "monza",
+            "total_laps": 53,
+            "temperature_c": 42,
+            "pit_loss_s": 35,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_monza",
+            "track_id": "monza",
+            "total_laps": 53,
+            "temperature_c": 55,
+            "pit_loss_s": 12,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_monza",
+            "track_id": "monza",
+            "total_laps": 53,
+            "temperature_c": 55,
+            "pit_loss_s": 23,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_monza",
+            "track_id": "monza",
+            "total_laps": 53,
+            "temperature_c": 55,
+            "pit_loss_s": 35,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_silverstone",
+            "track_id": "silverstone",
+            "total_laps": 52,
+            "temperature_c": 24,
+            "pit_loss_s": 12,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_silverstone",
+            "track_id": "silverstone",
+            "total_laps": 52,
+            "temperature_c": 24,
+            "pit_loss_s": 23,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_silverstone",
+            "track_id": "silverstone",
+            "total_laps": 52,
+            "temperature_c": 24,
+            "pit_loss_s": 35,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_silverstone",
+            "track_id": "silverstone",
+            "total_laps": 52,
+            "temperature_c": 42,
+            "pit_loss_s": 12,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_silverstone",
+            "track_id": "silverstone",
+            "total_laps": 52,
+            "temperature_c": 42,
+            "pit_loss_s": 23,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_silverstone",
+            "track_id": "silverstone",
+            "total_laps": 52,
+            "temperature_c": 42,
+            "pit_loss_s": 35,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_silverstone",
+            "track_id": "silverstone",
+            "total_laps": 52,
+            "temperature_c": 55,
+            "pit_loss_s": 12,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_silverstone",
+            "track_id": "silverstone",
+            "total_laps": 52,
+            "temperature_c": 55,
+            "pit_loss_s": 23,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_silverstone",
+            "track_id": "silverstone",
+            "total_laps": 52,
+            "temperature_c": 55,
+            "pit_loss_s": 35,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          }
+        ],
+        "solvers": [
+          "daga_v2"
+        ],
+        "optimizer_seeds": [
+          101,
+          102,
+          103,
+          104,
+          105,
+          106,
+          107,
+          108,
+          109,
+          110,
+          111,
+          112,
+          113,
+          114,
+          115,
+          116,
+          117,
+          118,
+          119,
+          120
+        ],
+        "environment_seeds": [
+          1001
+        ],
+        "paces": [
+          "balanced"
+        ],
+        "racing_lines": [
+          "center"
+        ],
+        "optimizer": {
+          "population": 20,
+          "init_prior": "capacity_aware"
+        },
+        "limits": {
+          "max_runs": 10000,
+          "max_evaluations": 100000000
+        },
+        "replay_policy": "none",
+        "ablations": [
+          {
+            "name": "cap_budget_100",
+            "optimizer": {
+              "generations": 5,
+              "evaluation_budget": 100
+            }
+          },
+          {
+            "name": "cap_budget_400",
+            "optimizer": {
+              "generations": 20,
+              "evaluation_budget": 400
+            }
+          },
+          {
+            "name": "cap_budget_1200",
+            "optimizer": {
+              "generations": 60,
+              "evaluation_budget": 1200
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "v2_analytical_clean_ablation",
+      "name": "DAGA-v2 rate-preserving single-projection mechanism ablation",
+      "role": "ablation",
+      "spec": {
+        "scenarios": [
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_monza",
+            "track_id": "monza",
+            "total_laps": 53,
+            "temperature_c": 24,
+            "pit_loss_s": 12,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_monza",
+            "track_id": "monza",
+            "total_laps": 53,
+            "temperature_c": 42,
+            "pit_loss_s": 23,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_silverstone",
+            "track_id": "silverstone",
+            "total_laps": 52,
+            "temperature_c": 42,
+            "pit_loss_s": 23,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "analytical",
+            "model_profile": "legacy_silverstone",
+            "track_id": "silverstone",
+            "total_laps": 52,
+            "temperature_c": 55,
+            "pit_loss_s": 35,
+            "rules": {
+              "min_stint_length": 4,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          }
+        ],
+        "solvers": [
+          "daga_v2"
+        ],
+        "optimizer_seeds": [
+          101,
+          102,
+          103,
+          104,
+          105,
+          106,
+          107,
+          108,
+          109,
+          110,
+          111,
+          112,
+          113,
+          114,
+          115,
+          116,
+          117,
+          118,
+          119,
+          120,
+          121,
+          122,
+          123,
+          124,
+          125,
+          126,
+          127,
+          128,
+          129,
+          130
+        ],
+        "environment_seeds": [
+          1001
+        ],
+        "paces": [
+          "balanced"
+        ],
+        "racing_lines": [
+          "center"
+        ],
+        "optimizer": {
+          "population": 20,
+          "generations": 20,
+          "evaluation_budget": 400
+        },
+        "limits": {
+          "max_runs": 10000,
+          "max_evaluations": 100000000
+        },
+        "replay_policy": "none",
+        "ablations": [
+          {
+            "name": "baseline_uniform",
+            "optimizer": {
+              "init_prior": "uniform"
+            }
+          },
+          {
+            "name": "baseline_capacity_aware",
+            "optimizer": {
+              "init_prior": "capacity_aware"
+            }
+          },
+          {
+            "name": "no_adaptive",
+            "optimizer": {
+              "adaptive": false
+            }
+          },
+          {
+            "name": "no_chaos",
+            "optimizer": {
+              "chaos": false
+            }
+          },
+          {
+            "name": "no_split_merge",
+            "optimizer": {
+              "split_merge": false
+            }
+          },
+          {
+            "name": "neutral_repair",
+            "optimizer": {
+              "physics_repair": false
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

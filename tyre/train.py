@@ -175,12 +175,12 @@ def run_training_pipeline(circuit_key: str, weighting: str = "inverse_age_varian
         "compounds": fitted_params,
         "provenance": {
             "quality": "synthetic_fit", "source": "tyre.train.generate_circuit_telemetry",
-            "notes": "WLS fit to generated synthetic samples, not downloaded race telemetry.",
+            "notes": "Exact NNLS Huber-IRLS fit to generated synthetic samples, not downloaded race telemetry.",
             "seed": seed, "weighting": weighting,
             "created_at": datetime.now(timezone.utc).isoformat(),
             "generator_configuration_sha256": hashlib.sha256(
                 json.dumps(cfg, sort_keys=True).encode("utf-8")).hexdigest(),
-            "fitter": {"tikhonov_lambda": fitter.tikhonov_lambda,
+            "fitter": {"solver": fitter.solver, "tikhonov_lambda": fitter.tikhonov_lambda,
                        "delta_huber": fitter.delta_huber, "max_irls_iter": fitter.max_irls_iter},
         },
     }

@@ -1,0 +1,661 @@
+{
+  "schema_version": 1,
+  "name": "v2 Matched Fine-Timestep Audit (dt = 0.05 / 0.025 / 0.0125 s)",
+  "description": "Paired numerical discretization audit executing both competitors (DAGA-v2 and SGA) plus Beam Search across identical tracks, temperatures, and paces at dt = 0.05, 0.025, and 0.0125 s.",
+  "budget": {
+    "max_cases": 500,
+    "max_evaluations": 5000000,
+    "max_wall_time_s": 28800,
+    "max_workers": 4
+  },
+  "stages": [
+    {
+      "id": "v2_matched_timestep_ga",
+      "name": "Matched timestep discretization audit (DAGA-v2 vs SGA)",
+      "role": "validation",
+      "spec": {
+        "scenarios": [
+          {
+            "model_mode": "full_2d",
+            "model_profile": "synthetic_generic",
+            "track_id": "monza",
+            "total_laps": 30,
+            "temperature_c": 30,
+            "pit_service_s": 2.5,
+            "timestep_s": 0.05,
+            "sample_interval_s": 2.0,
+            "max_time_s": 6500,
+            "rules": {
+              "min_stint_length": 3,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "full_2d",
+            "model_profile": "synthetic_generic",
+            "track_id": "monza",
+            "total_laps": 30,
+            "temperature_c": 30,
+            "pit_service_s": 2.5,
+            "timestep_s": 0.025,
+            "sample_interval_s": 2.0,
+            "max_time_s": 6500,
+            "rules": {
+              "min_stint_length": 3,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "full_2d",
+            "model_profile": "synthetic_generic",
+            "track_id": "monza",
+            "total_laps": 30,
+            "temperature_c": 30,
+            "pit_service_s": 2.5,
+            "timestep_s": 0.0125,
+            "sample_interval_s": 2.0,
+            "max_time_s": 6500,
+            "rules": {
+              "min_stint_length": 3,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "full_2d",
+            "model_profile": "synthetic_generic",
+            "track_id": "monza",
+            "total_laps": 30,
+            "temperature_c": 50,
+            "pit_service_s": 2.5,
+            "timestep_s": 0.05,
+            "sample_interval_s": 2.0,
+            "max_time_s": 6500,
+            "rules": {
+              "min_stint_length": 3,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "full_2d",
+            "model_profile": "synthetic_generic",
+            "track_id": "monza",
+            "total_laps": 30,
+            "temperature_c": 50,
+            "pit_service_s": 2.5,
+            "timestep_s": 0.025,
+            "sample_interval_s": 2.0,
+            "max_time_s": 6500,
+            "rules": {
+              "min_stint_length": 3,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "full_2d",
+            "model_profile": "synthetic_generic",
+            "track_id": "monza",
+            "total_laps": 30,
+            "temperature_c": 50,
+            "pit_service_s": 2.5,
+            "timestep_s": 0.0125,
+            "sample_interval_s": 2.0,
+            "max_time_s": 6500,
+            "rules": {
+              "min_stint_length": 3,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "full_2d",
+            "model_profile": "synthetic_generic",
+            "track_id": "silverstone",
+            "total_laps": 30,
+            "temperature_c": 30,
+            "pit_service_s": 2.5,
+            "timestep_s": 0.05,
+            "sample_interval_s": 2.0,
+            "max_time_s": 6500,
+            "rules": {
+              "min_stint_length": 3,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "full_2d",
+            "model_profile": "synthetic_generic",
+            "track_id": "silverstone",
+            "total_laps": 30,
+            "temperature_c": 30,
+            "pit_service_s": 2.5,
+            "timestep_s": 0.025,
+            "sample_interval_s": 2.0,
+            "max_time_s": 6500,
+            "rules": {
+              "min_stint_length": 3,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "full_2d",
+            "model_profile": "synthetic_generic",
+            "track_id": "silverstone",
+            "total_laps": 30,
+            "temperature_c": 30,
+            "pit_service_s": 2.5,
+            "timestep_s": 0.0125,
+            "sample_interval_s": 2.0,
+            "max_time_s": 6500,
+            "rules": {
+              "min_stint_length": 3,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "full_2d",
+            "model_profile": "synthetic_generic",
+            "track_id": "silverstone",
+            "total_laps": 30,
+            "temperature_c": 50,
+            "pit_service_s": 2.5,
+            "timestep_s": 0.05,
+            "sample_interval_s": 2.0,
+            "max_time_s": 6500,
+            "rules": {
+              "min_stint_length": 3,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "full_2d",
+            "model_profile": "synthetic_generic",
+            "track_id": "silverstone",
+            "total_laps": 30,
+            "temperature_c": 50,
+            "pit_service_s": 2.5,
+            "timestep_s": 0.025,
+            "sample_interval_s": 2.0,
+            "max_time_s": 6500,
+            "rules": {
+              "min_stint_length": 3,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "full_2d",
+            "model_profile": "synthetic_generic",
+            "track_id": "silverstone",
+            "total_laps": 30,
+            "temperature_c": 50,
+            "pit_service_s": 2.5,
+            "timestep_s": 0.0125,
+            "sample_interval_s": 2.0,
+            "max_time_s": 6500,
+            "rules": {
+              "min_stint_length": 3,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "full_2d",
+            "model_profile": "synthetic_generic",
+            "track_id": "bahrain",
+            "total_laps": 30,
+            "temperature_c": 30,
+            "pit_service_s": 2.5,
+            "timestep_s": 0.05,
+            "sample_interval_s": 2.0,
+            "max_time_s": 6500,
+            "rules": {
+              "min_stint_length": 3,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "full_2d",
+            "model_profile": "synthetic_generic",
+            "track_id": "bahrain",
+            "total_laps": 30,
+            "temperature_c": 30,
+            "pit_service_s": 2.5,
+            "timestep_s": 0.025,
+            "sample_interval_s": 2.0,
+            "max_time_s": 6500,
+            "rules": {
+              "min_stint_length": 3,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "full_2d",
+            "model_profile": "synthetic_generic",
+            "track_id": "bahrain",
+            "total_laps": 30,
+            "temperature_c": 30,
+            "pit_service_s": 2.5,
+            "timestep_s": 0.0125,
+            "sample_interval_s": 2.0,
+            "max_time_s": 6500,
+            "rules": {
+              "min_stint_length": 3,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "full_2d",
+            "model_profile": "synthetic_generic",
+            "track_id": "bahrain",
+            "total_laps": 30,
+            "temperature_c": 50,
+            "pit_service_s": 2.5,
+            "timestep_s": 0.05,
+            "sample_interval_s": 2.0,
+            "max_time_s": 6500,
+            "rules": {
+              "min_stint_length": 3,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "full_2d",
+            "model_profile": "synthetic_generic",
+            "track_id": "bahrain",
+            "total_laps": 30,
+            "temperature_c": 50,
+            "pit_service_s": 2.5,
+            "timestep_s": 0.025,
+            "sample_interval_s": 2.0,
+            "max_time_s": 6500,
+            "rules": {
+              "min_stint_length": 3,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "full_2d",
+            "model_profile": "synthetic_generic",
+            "track_id": "bahrain",
+            "total_laps": 30,
+            "temperature_c": 50,
+            "pit_service_s": 2.5,
+            "timestep_s": 0.0125,
+            "sample_interval_s": 2.0,
+            "max_time_s": 6500,
+            "rules": {
+              "min_stint_length": 3,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          }
+        ],
+        "solvers": [
+          "daga_v2",
+          "sga"
+        ],
+        "optimizer_seeds": [
+          301,
+          302
+        ],
+        "environment_seeds": [
+          1001
+        ],
+        "paces": [
+          "balanced",
+          "push"
+        ],
+        "racing_lines": [
+          "center"
+        ],
+        "optimizer": {
+          "population": 20,
+          "generations": 20,
+          "evaluation_budget": 400
+        },
+        "limits": {
+          "max_runs": 10000,
+          "max_evaluations": 100000000
+        },
+        "replay_policy": "none"
+      }
+    },
+    {
+      "id": "v2_matched_timestep_beam",
+      "name": "Matched timestep discretization control (Beam Search)",
+      "role": "validation",
+      "spec": {
+        "scenarios": [
+          {
+            "model_mode": "full_2d",
+            "model_profile": "synthetic_generic",
+            "track_id": "monza",
+            "total_laps": 30,
+            "temperature_c": 30,
+            "pit_service_s": 2.5,
+            "timestep_s": 0.05,
+            "sample_interval_s": 2.0,
+            "max_time_s": 6500,
+            "rules": {
+              "min_stint_length": 3,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "full_2d",
+            "model_profile": "synthetic_generic",
+            "track_id": "monza",
+            "total_laps": 30,
+            "temperature_c": 30,
+            "pit_service_s": 2.5,
+            "timestep_s": 0.025,
+            "sample_interval_s": 2.0,
+            "max_time_s": 6500,
+            "rules": {
+              "min_stint_length": 3,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "full_2d",
+            "model_profile": "synthetic_generic",
+            "track_id": "monza",
+            "total_laps": 30,
+            "temperature_c": 30,
+            "pit_service_s": 2.5,
+            "timestep_s": 0.0125,
+            "sample_interval_s": 2.0,
+            "max_time_s": 6500,
+            "rules": {
+              "min_stint_length": 3,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "full_2d",
+            "model_profile": "synthetic_generic",
+            "track_id": "monza",
+            "total_laps": 30,
+            "temperature_c": 50,
+            "pit_service_s": 2.5,
+            "timestep_s": 0.05,
+            "sample_interval_s": 2.0,
+            "max_time_s": 6500,
+            "rules": {
+              "min_stint_length": 3,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "full_2d",
+            "model_profile": "synthetic_generic",
+            "track_id": "monza",
+            "total_laps": 30,
+            "temperature_c": 50,
+            "pit_service_s": 2.5,
+            "timestep_s": 0.025,
+            "sample_interval_s": 2.0,
+            "max_time_s": 6500,
+            "rules": {
+              "min_stint_length": 3,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "full_2d",
+            "model_profile": "synthetic_generic",
+            "track_id": "monza",
+            "total_laps": 30,
+            "temperature_c": 50,
+            "pit_service_s": 2.5,
+            "timestep_s": 0.0125,
+            "sample_interval_s": 2.0,
+            "max_time_s": 6500,
+            "rules": {
+              "min_stint_length": 3,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "full_2d",
+            "model_profile": "synthetic_generic",
+            "track_id": "silverstone",
+            "total_laps": 30,
+            "temperature_c": 30,
+            "pit_service_s": 2.5,
+            "timestep_s": 0.05,
+            "sample_interval_s": 2.0,
+            "max_time_s": 6500,
+            "rules": {
+              "min_stint_length": 3,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "full_2d",
+            "model_profile": "synthetic_generic",
+            "track_id": "silverstone",
+            "total_laps": 30,
+            "temperature_c": 30,
+            "pit_service_s": 2.5,
+            "timestep_s": 0.025,
+            "sample_interval_s": 2.0,
+            "max_time_s": 6500,
+            "rules": {
+              "min_stint_length": 3,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "full_2d",
+            "model_profile": "synthetic_generic",
+            "track_id": "silverstone",
+            "total_laps": 30,
+            "temperature_c": 30,
+            "pit_service_s": 2.5,
+            "timestep_s": 0.0125,
+            "sample_interval_s": 2.0,
+            "max_time_s": 6500,
+            "rules": {
+              "min_stint_length": 3,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "full_2d",
+            "model_profile": "synthetic_generic",
+            "track_id": "silverstone",
+            "total_laps": 30,
+            "temperature_c": 50,
+            "pit_service_s": 2.5,
+            "timestep_s": 0.05,
+            "sample_interval_s": 2.0,
+            "max_time_s": 6500,
+            "rules": {
+              "min_stint_length": 3,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "full_2d",
+            "model_profile": "synthetic_generic",
+            "track_id": "silverstone",
+            "total_laps": 30,
+            "temperature_c": 50,
+            "pit_service_s": 2.5,
+            "timestep_s": 0.025,
+            "sample_interval_s": 2.0,
+            "max_time_s": 6500,
+            "rules": {
+              "min_stint_length": 3,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "full_2d",
+            "model_profile": "synthetic_generic",
+            "track_id": "silverstone",
+            "total_laps": 30,
+            "temperature_c": 50,
+            "pit_service_s": 2.5,
+            "timestep_s": 0.0125,
+            "sample_interval_s": 2.0,
+            "max_time_s": 6500,
+            "rules": {
+              "min_stint_length": 3,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "full_2d",
+            "model_profile": "synthetic_generic",
+            "track_id": "bahrain",
+            "total_laps": 30,
+            "temperature_c": 30,
+            "pit_service_s": 2.5,
+            "timestep_s": 0.05,
+            "sample_interval_s": 2.0,
+            "max_time_s": 6500,
+            "rules": {
+              "min_stint_length": 3,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "full_2d",
+            "model_profile": "synthetic_generic",
+            "track_id": "bahrain",
+            "total_laps": 30,
+            "temperature_c": 30,
+            "pit_service_s": 2.5,
+            "timestep_s": 0.025,
+            "sample_interval_s": 2.0,
+            "max_time_s": 6500,
+            "rules": {
+              "min_stint_length": 3,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "full_2d",
+            "model_profile": "synthetic_generic",
+            "track_id": "bahrain",
+            "total_laps": 30,
+            "temperature_c": 30,
+            "pit_service_s": 2.5,
+            "timestep_s": 0.0125,
+            "sample_interval_s": 2.0,
+            "max_time_s": 6500,
+            "rules": {
+              "min_stint_length": 3,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "full_2d",
+            "model_profile": "synthetic_generic",
+            "track_id": "bahrain",
+            "total_laps": 30,
+            "temperature_c": 50,
+            "pit_service_s": 2.5,
+            "timestep_s": 0.05,
+            "sample_interval_s": 2.0,
+            "max_time_s": 6500,
+            "rules": {
+              "min_stint_length": 3,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "full_2d",
+            "model_profile": "synthetic_generic",
+            "track_id": "bahrain",
+            "total_laps": 30,
+            "temperature_c": 50,
+            "pit_service_s": 2.5,
+            "timestep_s": 0.025,
+            "sample_interval_s": 2.0,
+            "max_time_s": 6500,
+            "rules": {
+              "min_stint_length": 3,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          },
+          {
+            "model_mode": "full_2d",
+            "model_profile": "synthetic_generic",
+            "track_id": "bahrain",
+            "total_laps": 30,
+            "temperature_c": 50,
+            "pit_service_s": 2.5,
+            "timestep_s": 0.0125,
+            "sample_interval_s": 2.0,
+            "max_time_s": 6500,
+            "rules": {
+              "min_stint_length": 3,
+              "max_stops": 3,
+              "cliff_mode": "hard"
+            }
+          }
+        ],
+        "solvers": [
+          "beam"
+        ],
+        "optimizer_seeds": [
+          301
+        ],
+        "environment_seeds": [
+          1001
+        ],
+        "paces": [
+          "balanced",
+          "push"
+        ],
+        "racing_lines": [
+          "center"
+        ],
+        "optimizer": {
+          "beam_width": 8,
+          "length_candidates": 12,
+          "evaluation_budget": 1200
+        },
+        "limits": {
+          "max_runs": 10000,
+          "max_evaluations": 100000000
+        },
+        "replay_policy": "none"
+      }
+    }
+  ]
+}
