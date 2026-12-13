@@ -1,0 +1,175 @@
+% =====================================================================================
+% DAGA-F1 v2 -- Algorithm section and Appendix A (draft for merging into main.tex)
+% Preamble needed: \usepackage{amsmath,amssymb,amsthm,algorithm,algpseudocode}
+%   \newtheorem{proposition}{Proposition} \newtheorem{lemma}{Lemma} \newtheorem{remark}{Remark}
+% Everything stated as a proposition below is proved in Appendix A from the code on branch
+% feat/daga-v2-beam. Numbers in the "Preliminary evidence" remark come from smoke checks
+% (18 + 9 analytical configurations, 20 seeds each), NOT from the official v2 campaign:
+% replace them with the campaign ledger before submission.
+% =====================================================================================
+
+\section{Algorithms}\label{sec:algorithms}
+
+\subsection{Problem and notation}
+A race has $N$ laps and three compounds $\mathcal C=\{S,M,H\}$. A strategy is $x=((c_1,l_1),\dots,(c_k,l_k))$ with $c_i\in\mathcal C$, integer $l_i\ge1$, $\sum_i l_i=N$, and $k-1$ pit stops. Let $m$ be the minimum stint length, $[s_{\min},s_{\max}]$ the admissible number of stops, $\kappa$ the minimum number of distinct compounds, and $L_c$ the hard cliff limit of compound $c$ (taken as $N$ when the cliff is soft). The feasible set $\mathcal X$ consists of all $x$ with
+\begin{equation}\label{eq:feasible}
+\begin{gathered}
+ m\le l_i\le L_{c_i}\ \ \forall i,\qquad s_{\min}\le k-1\le s_{\max},\qquad |\{c_i\}|\ge\kappa,\\
+ c_i\ne c_{i+1}\ \text{for all } i \text{ (only if same-compound changes are forbidden).}
+\end{gathered}
+\end{equation}
+On the analytical model the objective is additive over stints,
+\begin{equation}\label{eq:objective}
+ J(x)=\sum_{i=1}^{k}\Big[T_{c_i}(a_i,l_i)+\varphi(l_i,L_{c_i})\Big]+(k-1)(P+Q),\qquad a_i=1+\sum_{j<i}l_j,
+\end{equation}
+where $T_c(a,l)$ is the stint time starting at lap $a$, $\varphi$ the cliff penalty, $P$ the pit loss and $Q$ the traffic penalty. This is exactly the quantity minimised by the stint-level dynamic program (DP) and computed by the evaluator for valid strategies, so $J^\star=\min_{x\in\mathcal X}J(x)$ is the DP optimum. For the track-based and full-2D models no exact reference exists and $J$ is whatever the evaluator returns.
+
+\subsection{DAGA-v2}
+DAGA-v2 keeps the v1 skeleton (cooling schedules for $P_c$ and $P_m$, chaos boost when diversity is low, tournament selection, elitism, tri-level mutation) and changes only the defects identified by the v1 audit:
+\begin{enumerate}
+ \item \textbf{Rule-driven minimum stint.} The constant 4 is replaced by $m$ from the rule set in every operator.
+ \item \textbf{One projection per operator.} Each crossover or mutation output is mapped into $\mathcal X$ by one rule-aware projection $\Pi$ (Appendix A.1); v1 applied two different repairs in sequence.
+ \item \textbf{Threshold-free merge.} Merging two adjacent stints keeps the compound of the longer one and switches to the other compound only when the merged length exceeds the first compound's cliff limit but not the second's. The 25/18-lap thresholds are removed.
+ \item \textbf{Rate-preserving ablation.} With split/merge disabled, the probability mass of the macro move is redistributed to the micro and meso moves, so the mutation attempt rate is still $P_m$ (v1 rejected the offspring, which lowered the effective $P_m$).
+ \item \textbf{Initial prior.} The hard 65/30/5 prior on 1/2/3 stops is replaced by either a \emph{uniform} prior (stop count uniform on the feasible range, compounds uniform, lengths balanced) or a \emph{capacity-aware} prior (stop count and compounds are restricted so that $\sum_i L_{c_i}\ge N$ and each stint can hold $m$ laps, and extra laps are allocated in proportion to the remaining capacity).
+\end{enumerate}
+The v1 variant is left unchanged and rejects the new priors, so the 9{,}148-trial audit remains reproducible.
+
+\begin{algorithm}[t]
+\caption{DAGA-v2 (one run)}\label{alg:daga2}
+\begin{algorithmic}[1]
+\State $\mathcal P_0\gets\{\Pi(\text{prior sample})\}_{j=1}^{n}$
+\For{$g=0,\dots,G-1$ \textbf{while} evaluations $\le B$}
+  \State evaluate and sort $\mathcal P_g$; update the incumbent; set $P_c(g),P_m(g)$ by the cooling schedule; apply the chaos boost if diversity is below threshold
+  \State copy the elite into $\mathcal P_{g+1}$
+  \While{$|\mathcal P_{g+1}|<n$}
+    \State select parents by tournament; with probability $P_c$ cross over, otherwise copy; apply $\Pi$
+    \State with probability $P_m$ apply a micro, meso or macro (split/merge) move; apply $\Pi$
+  \EndWhile
+\EndFor
+\State \Return incumbent
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Surrogate beam search}
+The beam search is a deterministic baseline built only on the evaluator, so it applies unchanged to the analytical, track-based and full-2D models. A \emph{prefix} fixes the first $j$ stints and covers $s$ laps. Its value $h(p)$ is the best objective among its \emph{completions}: a single final stint of each compound, and an even two-stint tail for every admissible compound pair, each a full strategy scored by the evaluator (invalid ones score $+\infty$). At level $j=1,\dots,s_{\max}$ every beam prefix is extended by every compound and by $K$ stint lengths (all integers in $[m,\cdot]$ if the range has at most $K$ values, otherwise an equally spaced grid containing both ends); prefixes with finite $h$ are ranked by $(h,\text{prefix})$ and the best $W$ are kept. The best complete strategy ever evaluated is returned. There is no randomness. Ties are broken lexicographically.
+
+\begin{algorithm}[t]
+\caption{Surrogate beam search with width $W$ and $K$ length candidates}\label{alg:beam}
+\begin{algorithmic}[1]
+\State $\mathcal B\gets\{(\emptyset,0)\}$, $x^\ast\gets\bot$
+\For{$j=1,\dots,s_{\max}$}
+  \State $\mathcal C\gets\emptyset$
+  \For{$(p,s)\in\mathcal B$, compound $c$, length $l\in\textsc{Grid}(m,\,N-s-m)$ with $l\le L_c$}
+     \State $p'\gets p\cdot(c,l)$; evaluate all completions of $p'$; update $x^\ast$; $h\gets$ best completion value
+     \If{$h<\infty$} add $(h,p',s+l)$ to $\mathcal C$ \EndIf
+  \EndFor
+  \State $\mathcal B\gets$ the $W$ lexicographically smallest distinct $(h,p')$ of $\mathcal C$
+\EndFor
+\State \Return $x^\ast$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Replanning under a Safety Car}
+At a flag the planner compares the committed plan with the best suffix plan found by a bounded search. A pit boundary is treated as \emph{discounted} (the stop is cheaper under the Safety Car) when the car is predicted to reach it within a forecast horizon $\tau$. v1 used the constant $\tau=20$\,s, which is shorter than one Safety Car lap (about 260\,s at 22\,m/s on Monza), so a discount was almost never granted. v2 sets
+\begin{equation}\label{eq:tau}
+ \tau=\kappa_{\mathrm{sc}}\,\frac{\ell_{\mathrm{route}}}{v_{\mathrm{sc}}},
+\end{equation}
+the time of $\kappa_{\mathrm{sc}}$ Safety Car laps (default 1; $\ell_{\mathrm{route}}$ is the track length and $v_{\mathrm{sc}}$ the Safety Car speed cap), and a hysteresis threshold $g_{\min}\ge0$: the suffix plan replaces the committed plan only if its estimated gain exceeds $g_{\min}$. With $g_{\min}=0$ and the fixed horizon the planner is exactly v1 (default policy).
+
+\begin{remark}[Preliminary evidence, to be replaced by the v2 campaign]
+On 18 analytical configurations (Monza and Silverstone, three temperatures, three pit losses, hard cliff, at most three stops) and 20 seeds, population 20, DAGA-v2 with the capacity-aware prior matched the DP optimum in 94/360, 256/360 and 293/360 runs at budgets 100, 400 and 1200 evaluations (v1: 69, 204, 280; SGA: 87, 243, 276). Against SGA the difference was not statistically significant at any budget (raw Wilcoxon $p$ between 0.07 and 0.9), and part of the gain over v1 comes from the balanced-length sampling that SGA also uses. Beam search with $W=16$, $K=24$ matched DP in all 18 configurations with about $1.2\times10^4$ evaluations. The realised race-time benefit of the new replanning forecast has not been measured; only the number of discounted pit boundaries was checked (5 of 6 Safety Car scenarios versus 1 of 6 for $\tau=20$\,s).
+\end{remark}
+
+\appendix
+\section{Proofs}\label{app:proofs}
+Throughout, $\mathcal X$, $m$, $L_c$, $s_{\min}$, $s_{\max}$, $\kappa$ are as in \eqref{eq:feasible}. Let $k_{\min}=\max(s_{\min}+1,\kappa)$ and $k_{\max}=\min(s_{\max}+1,\lfloor N/m\rfloor)$; $\mathcal X\ne\emptyset$ requires $k_{\min}\le k_{\max}$ and $\sum$ of the $k$ largest admissible caps $\ge N$.
+
+\subsection{A.1 The rule-aware projection}
+\textbf{Definition.} $\Pi$ maps any list of stints to a strategy as follows (this is \texttt{repair\_to\_rules}). (i) Clamp each length to at least $m$. (ii) While there are more than $k_{\max}$ stints, merge the adjacent pair with the smallest total; while fewer than $k_{\min}$, split the longest stint and give the second half a different compound. (iii) Choose the compound sequence: keep the proposed one if it satisfies the compound, adjacency and capacity conditions $|\{c_i\}|\ge\kappa$, $\min_i L_{c_i}\ge m$, $\sum_i L_{c_i}\ge N$; otherwise take, among all sequences that satisfy them, one with the fewest changes; if none exists, split the longest stint (keeping its compound) and repeat, and raise an error once $k_{\max}$ stints are reached. (iv) Clamp each length into $[m,L_{c_i}]$, then decrease lengths one lap at a time while the sum exceeds $N$ (only lengths above $m$ are eligible) and increase them while the sum is below $N$ (only lengths below their cap are eligible).
+
+\begin{lemma}[Feasibility]\label{lem:feas}
+If $\Pi(x)$ returns, then $\Pi(x)\in\mathcal X$.
+\end{lemma}
+\begin{proof}
+After (ii) the number of stints $k$ lies in $[k_{\min},k_{\max}]$, which gives $s_{\min}\le k-1\le s_{\max}$ and $km\le N$. Step (iii) returns a sequence satisfying the compound-count, adjacency and capacity conditions, and the length of the sequence is unchanged afterwards or raised only up to $k_{\max}$ with the same checks. In (iv) every length is first in $[m,L_{c_i}]$. The decrease loop terminates with sum $N$: while the sum exceeds $N\ge km$ some length exceeds $m$, so an eligible index exists and each step lowers the sum by one without leaving $[m,L_{c_i}]$. The increase loop terminates with sum $N$: while the sum is below $N\le\sum_iL_{c_i}$ some length is below its cap. Both loops keep all lengths in $[m,L_{c_i}]$, so all conditions in \eqref{eq:feasible} hold.
+\end{proof}
+
+\begin{lemma}[Fixed points]\label{lem:fixed}
+If $x\in\mathcal X$ then $\Pi(x)=x$ (for either the gradient-guided or the neutral tie-breaking rule).
+\end{lemma}
+\begin{proof}
+For $x\in\mathcal X$: (i) changes nothing since $l_i\ge m$; $k\in[k_{\min},k_{\max}]$, so (ii) changes nothing; the proposed compound sequence satisfies the checks in (iii) (distinct compounds, adjacency, $L_{c_i}\ge l_i\ge m$, $\sum L_{c_i}\ge\sum l_i=N$), so it is kept; the clamp in (iv) changes nothing because $l_i\in[m,L_{c_i}]$ and the sum already equals $N$, so neither loop runs.
+\end{proof}
+
+\begin{proposition}[DAGA-v2 evaluates only feasible strategies, and one projection suffices]\label{prop:daga}
+Every individual of every generation of DAGA-v2 lies in $\mathcal X$. Moreover, applying $\Pi$ a second time to an operator output changes nothing, so the single projection of Algorithm~\ref{alg:daga2} is equivalent to any finite composition of $\Pi$.
+\end{proposition}
+\begin{proof}
+Initial individuals and all operator outputs are passed through $\Pi$, so they are in $\mathcal X$ by Lemma~\ref{lem:feas}; elites are copies. The second statement is Lemma~\ref{lem:fixed} applied to $\Pi(x)\in\mathcal X$.
+\end{proof}
+
+\noindent\emph{Empirical check.} For 24{,}000 random inputs on four rule/track configurations, $\Pi$ returned a strategy accepted by the evaluator's validity check every time, and a second application never changed it.
+
+\subsection{A.2 Initialisation priors}
+\begin{proposition}[Support of the new priors]\label{prop:prior}
+Under the uniform prior each stint count $k\in[k_{\min},k_{\max}]$ is drawn with probability $1/(k_{\max}-k_{\min}+1)$, and every compound sequence has positive probability. Under the capacity-aware prior every stint count in $[\max(k_{\min},\lceil N/\max_cL_c\rceil),k_{\max}]$ has positive probability, and every drawn individual satisfies $\sum_iL_{c_i}\ge N$ and $\min_iL_{c_i}\ge m$ before projection; every stint length allocated is at most its cap.
+\end{proposition}
+\begin{proof}
+Both priors draw $k$ uniformly on the stated range and compounds independently and uniformly (the capacity-aware prior redraws the sequence until the capacity conditions hold, so conditioned on the stop count it is uniform on the admissible sequences, up to the cap of 64 redraws after which $\Pi$ repairs it). Lengths start at $m$ and receive the $N-km$ remaining laps one at a time; in the capacity-aware prior the receiving stint is chosen with probability proportional to its remaining room $L_{c_i}-l_i$, and a stint with zero room is never chosen, so caps are respected. Positivity of every length vector follows because each stint can receive any number of laps up to its room.
+\end{proof}
+\begin{remark}
+The v1 prior placed mass 65\%, 30\%, 5\% on one, two and three stops and so gave three-stop plans almost no initial probability; the uniform prior removes this bias. The allocation of extra laps one lap at a time (balanced lengths) concentrates lengths near $N/k$; it is also what the SGA baseline does, so it explains part of the gain over v1 that is shared with SGA.
+\end{remark}
+
+\subsection{A.3 Mutation and merge}
+\begin{proposition}[Rate preservation]\label{prop:rate}
+Let a mutation draw $r\sim U[0,1)$ and choose micro, meso or macro according to $r<0.60$, $0.60\le r<0.85$, $r\ge0.85$. If macro moves are disabled and $r$ is replaced by $0.85\,r$, the move is micro with probability $0.60/0.85$ and meso with probability $0.25/0.85$, and a mutation is still attempted with probability $P_m$.
+\end{proposition}
+\begin{proof}
+$0.85\,r<0.60$ iff $r<0.60/0.85$, and $0.85\,r<0.85$ always. The attempt itself is decided before the move type with probability $P_m$ and, unlike in v1, the offspring is not discarded when a macro move would have changed the number of stints.
+\end{proof}
+
+\begin{lemma}[Merge compound rule]\label{lem:merge}
+Merging stints $(c_1,l_1),(c_2,l_2)$ with $l_1\ge l_2$ yields $(c_1,l_1+l_2)$ if $l_1+l_2\le L_{c_1}$; $(c_2,l_1+l_2)$ if $L_{c_1}<l_1+l_2\le L_{c_2}$; and otherwise a stint longer than both caps, which $\Pi$ resolves by splitting.
+\end{lemma}
+\begin{proof}
+Immediate from the rule in Section~\ref{sec:algorithms}; in the first two cases the merged stint satisfies its hard cliff, and in the third no compound can hold the merged length.
+\end{proof}
+
+\subsection{A.4 Beam search}
+Let $h(p)$ be as in Section~\ref{sec:algorithms} and $J_{\mathrm{beam}}$ the returned objective.
+
+\begin{proposition}[Validity and lower bound]\label{prop:beamlb}
+The returned strategy is in $\mathcal X$ and $J_{\mathrm{beam}}\ge J^\star$ on the analytical model. The result does not depend on any random seed.
+\end{proposition}
+\begin{proof}
+A strategy is accepted as the incumbent only if its evaluator score is finite, i.e.\ the evaluator reports it valid; valid means \eqref{eq:feasible} by the definition of the evaluator's rule check. On the analytical model the evaluator's value on $\mathcal X$ equals $J$ in \eqref{eq:objective}, hence $J_{\mathrm{beam}}\ge\min_{\mathcal X}J=J^\star$. The procedure uses no random draws, and ties are broken lexicographically, so it is a deterministic function of the evaluator and $(W,K)$.
+\end{proof}
+
+\begin{proposition}[Sufficient condition for optimality]\label{prop:beamopt}
+Let $x^\ast=((c_1,l_1),\dots,(c_k,l_k))$ be an optimal feasible strategy with $k-1\le s_{\max}$ stops and write $p_j=((c_1,l_1),\dots,(c_j,l_j))$. If for every $j\le k-1$ (a) $l_j$ belongs to the length grid used when $p_{j-1}$ is expanded, (b) $h(p_j)<\infty$, and (c) $p_j$ is among the $W$ best prefixes of level $j$, then the beam search returns an optimal strategy. In particular, if $K\ge\max_cL_c-m+1$ (so the grid contains every length) and $W$ is at least the number of finite-$h$ prefixes per level, the search is exact.
+\end{proposition}
+\begin{proof}
+By (a)--(c) and induction, $p_1,\dots,p_{k-1}$ are generated, have finite value, and survive into the beam of their level. When $p_{k-1}$ is expanded no further pruning applies to its completions: the single final stint $(c_k,l_k)$ is among them (it is feasible, so its length is at least $m$ and at most $L_{c_k}$) and $p_{k-1}\cdot(c_k,l_k)=x^\ast$ is evaluated with value $J^\star$. Since $J_{\mathrm{beam}}\le J(x^\ast)=J^\star$ and $J_{\mathrm{beam}}\ge J^\star$ by Proposition~\ref{prop:beamlb}, the result is optimal. For the special case, (a) holds for all lengths, (c) holds because no prefix is pruned, and (b) must still be checked: it fails only when neither the single-stint nor the even two-stint completion of some prefix of $x^\ast$ is valid, which can happen under tight $s_{\min},\kappa$ or cliff limits.
+\end{proof}
+\noindent Condition (b) is the reason the proposition is stated as a sufficient condition: the heuristic discards prefixes none of whose limited completions is valid. In the 18 smoke configurations the search with $W=16$, $K=24$ matched DP in all cases, but this is not implied by the proposition.
+
+\begin{proposition}[Evaluation count]\label{prop:beamcost}
+The search performs at most $36\,s_{\max}\,W\,K$ evaluator calls.
+\end{proposition}
+\begin{proof}
+Each of the $s_{\max}$ levels expands at most $W$ prefixes into at most $3K$ children (three compounds, at most $K$ lengths); each child has at most $3+9=12$ completions (three single-stint, nine two-stint), and evaluations are memoised, so no completion is scored twice.
+\end{proof}
+
+\subsection{A.5 Replanning policy}
+Let $\mathcal D(\tau)$ be the set of pit boundaries the planner treats as discounted for horizon $\tau$, i.e.\ those the car is predicted to reach within $\tau$ seconds.
+\begin{proposition}[Monotone horizon and conservative switching]\label{prop:replan}
+(i) $\tau$ in \eqref{eq:tau} is increasing in $\kappa_{\mathrm{sc}}$ and in $\ell_{\mathrm{route}}$ and decreasing in $v_{\mathrm{sc}}$, and $\mathcal D(\tau)\subseteq\mathcal D(\tau')$ for $\tau\le\tau'$. (ii) With hysteresis $g_{\min}>0$ the committed plan is replaced only when the estimated raw gain $\hat g$ exceeds $g_{\min}$; otherwise the reported gain is zero and the committed plan stays. (iii) With the default policy ($\tau=20$\,s fixed, $g_{\min}=0$) the planner's decisions coincide with v1.
+\end{proposition}
+\begin{proof}
+(i) is immediate from \eqref{eq:tau} and from the definition of $\mathcal D$ as a sublevel set of arrival time. (ii) is the implementation of the decision rule: if $\hat g\le g_{\min}$ the baseline is kept and the engine applies a new plan only when the reported gain exceeds $10^{-6}$\,s. (iii) With the default policy the horizon is the v1 constant and the condition $\hat g\le0$ keeps the baseline exactly as v1 does.
+\end{proof}
+\begin{remark}
+These statements concern the planner's \emph{model estimate}. They do not imply that a larger horizon or a hysteresis threshold shortens the realised race time; this has to be measured with paired engine runs on matched Safety Car scenarios.
+\end{remark}
