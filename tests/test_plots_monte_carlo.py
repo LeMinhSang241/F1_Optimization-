@@ -9,10 +9,11 @@ import pytest
 pytest.importorskip('matplotlib')
 
 from matplotlib.figure import Figure
-from PIL import Image
+Image = pytest.importorskip('PIL.Image')
 
 from f1lab.experiments.plots import (
     KINDS,
+    _compact_labels,
     _fan_summary,
     _monte_carlo_points,
     render_plot,
@@ -134,3 +135,26 @@ def test_empty_missing_and_singleton_series_render_without_nan_coordinates(kind)
         ET.fromstring(svg)
         assert b'NaN' not in svg
         assert b'Infinity' not in svg
+
+
+def test_compact_labels_ecdf_linestyles_and_non_overlapping_footnote():
+    labels = _compact_labels([
+        {'solver': 'daga_v2', 'treatment_id': 't1', 'treatment': {'optimizer': {'init_prior': 'uniform'}}},
+        {'solver': 'daga_v2', 'treatment_id': 't2', 'treatment': {'optimizer': {'init_prior': 'capacity_aware'}}},
+    ])
+    assert labels == ['DAGA_V2 (uniform)', 'DAGA_V2 (capacity_aware)']
+
+    rows = [
+        run('u1', [100, 90], solver='daga_v2', treatment_id='t-u', optimizer={'variant': 'v2', 'init_prior': 'uniform'}),
+        run('c1', [100, 90], solver='daga_v2', treatment_id='t-c', optimizer={'variant': 'v2', 'init_prior': 'capacity_aware'}),
+    ]
+    fan_fig = capture_plot(rows, 'monte_carlo_fan')
+    assert fan_fig.axes[0].texts[-1].get_va() == 'top'
+    ecdf_fig = capture_plot(rows, 'ecdf')
+    step_styles = [
+        line.get_linestyle()
+        for line in ecdf_fig.axes[0].lines
+        if not line.get_label().startswith('_')
+    ]
+    assert len(step_styles) == 2
+    assert step_styles[0] != step_styles[1]

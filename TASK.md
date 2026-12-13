@@ -24,10 +24,10 @@
 - [ ] Đóng gói parquet/JSON + manifest SHA256 + unit test data pipeline và viết nháp phần Data Characterization cho Thông.
 
 ## 4. Bùi Minh Khang (Đại tu UI hết "mùi AI" & Monte Carlo Charts)
-- [x] Đại tu toàn bộ giao diện `frontend/src/` (`styles.css`, `viewer.css`, 3 trang `Race Viewer` / `Analysis` / `Full Experiments`): bỏ badge/gradient/câu chữ kiểu AI, tinh gọn chuẩn telemetry kỹ thuật, format lại code đang bị nén dòng (`App.tsx`, `Charts.tsx`, `ResultsPage.tsx`). *(Đã hoàn thành ở commit `3989514` "Add new UI": bỏ gradient/mùi AI, đồng bộ giao diện 3 trang và format lại `App.tsx`, `Charts.tsx`, `ResultsPage.tsx`, `styles.css`, `viewer.css`; còn một số file tiện ích như `frontend/src/lib/results.ts` vẫn nén dòng, sẽ format kèm khi làm biểu đồ Monte Carlo.)*
-- [ ] Xây dựng biểu đồ **Monte Carlo cho toàn bộ lượt chạy** trên UI (`results.ts`, `Charts.tsx`, `ResultsPage.tsx`): vẽ `MonteCarloFanChart` (tất cả đường spaghetti + Median + dải IQR `p25–p75` & `p5–p95`, toggle đường cá thể, Export SVG) và `EcdfChart` (phân phối tích lũy `p5/p50/p95`) cho cả GA Convergence & Lap Progression.
-- [ ] Thêm `monte_carlo_fan` và `ecdf` vào backend `f1lab/experiments/plots.py` (xuất SVG/PNG).
-- [ ] Viết test (`results.test.ts`, `tests/test_plots_monte_carlo.py`), check `npm test` + `npm run build`, chụp ảnh UI 300 DPI + xuất hình vector cho Thông.
+- [x] Đại tu toàn bộ giao diện `frontend/src/` (`styles.css`, `viewer.css`, 3 trang `Race Viewer` / `Analysis` / `Full Experiments`): bỏ badge/gradient/câu chữ kiểu AI, tinh gọn chuẩn telemetry kỹ thuật, format lại code đang bị nén dòng (`App.tsx`, `Charts.tsx`, `ResultsPage.tsx`). *(Đã hoàn thành ở commit `3989514` + `1a718ec`; `results.ts` cũng đã được format sạch ở `a132528`.)*
+- [x] Xây dựng biểu đồ **Monte Carlo cho toàn bộ lượt chạy** trên UI (`results.ts`, `Charts.tsx`, `ResultsPage.tsx`): vẽ `MonteCarloFanChart` (tất cả đường spaghetti + Median + dải IQR `p25–p75` & `p5–p95`, toggle đường cá thể, Export SVG) và `EcdfChart` (phân phối tích lũy `p5/p50/p95`) cho cả GA Convergence & Lap Progression. *(Hoàn thành ở `a132528` + vá ô màu SVG export, nét gạch ECDF trùng nhau & nhãn `init_prior`/`ablation`.)*
+- [x] Thêm `monte_carlo_fan` và `ecdf` vào backend `f1lab/experiments/plots.py` (xuất SVG/PNG). *(Hoàn thành ở `a132528` + vá chống chữ chú thích đè trục X & nét gạch ECDF.)*
+- [x] Viết test (`results.test.ts`, `tests/test_plots_monte_carlo.py`), check `npm test` + `npm run build`, chụp ảnh UI 300 DPI + xuất hình vector cho Thông. *(Hoàn thành ở `a132528`/`5d36f3b` tại `output/v2/khang_charts/`; tùy chọn thêm: nối `daga_v2`/`beam` vào dropdown UI khi cần demo trên web.)*
 
 ## 5. Nguyễn Minh Quốc (Related Work, Chuẩn Tạp chí & QA Bản thảo)
 - [ ] Viết trọn vẹn mục **Related Work** theo hướng Giao thông/Vận trù học kèm **Bảng ma trận so sánh** công trình của nhóm với các nghiên cứu nền tảng & gần đây.

@@ -317,6 +317,8 @@ export { palette };
 
 type ChartScale = (value: number) => number;
 
+type LegendItem = { color?: string; text: string };
+
 function MonteCarloCanvas({
   points,
   xLabel,
@@ -330,7 +332,7 @@ function MonteCarloCanvas({
   xLabel: string;
   yLabel: string;
   fileName: string;
-  legend: string[];
+  legend: LegendItem[];
   cumulative?: boolean;
   children: (sx: ChartScale, sy: ChartScale, minX: number, maxX: number) => ReactNode;
 }) {
@@ -377,19 +379,36 @@ function MonteCarloCanvas({
   function save() {
     if (!svg.current) return;
     const exported = svg.current.cloneNode(true) as SVGSVGElement;
-    const labels = legend.flatMap((label) => label.match(/.{1,88}(?:\s|$)|.{1,88}/g) ?? []);
-    const exportHeight = height + 20 + labels.length * 18;
+    const wrapped: Array<{ color?: string; text: string }> = [];
+    for (const item of legend) {
+      const lines = item.text.match(/.{1,84}(?:\s|$)|.{1,84}/g) ?? [item.text];
+      lines.forEach((line, lineIdx) => {
+        wrapped.push({ color: lineIdx === 0 ? item.color : undefined, text: line });
+      });
+    }
+    const exportHeight = height + 20 + wrapped.length * 18;
     exported.setAttribute('viewBox', `0 0 ${width} ${exportHeight}`);
     const background = exported.querySelector('rect');
     background?.setAttribute('height', String(exportHeight));
-    labels.forEach((label, index) => {
+    wrapped.forEach((item, index) => {
+      const y = height + 12 + index * 18;
+      if (item.color) {
+        const swatch = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        swatch.setAttribute('x', String(pad.left));
+        swatch.setAttribute('y', String(y - 9));
+        swatch.setAttribute('width', '12');
+        swatch.setAttribute('height', '10');
+        swatch.setAttribute('rx', '2');
+        swatch.setAttribute('fill', item.color);
+        exported.append(swatch);
+      }
       const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-      text.setAttribute('x', String(pad.left));
-      text.setAttribute('y', String(height + 12 + index * 18));
+      text.setAttribute('x', String(item.color ? pad.left + 18 : pad.left));
+      text.setAttribute('y', String(y));
       text.setAttribute('fill', '#334155');
       text.setAttribute('font-size', '12');
       text.setAttribute('font-family', 'ui-monospace, monospace');
-      text.textContent = label;
+      text.textContent = item.text;
       exported.append(text);
     });
     const payload = new XMLSerializer().serializeToString(exported);
@@ -458,14 +477,21 @@ function pointPath(points: SamplePoint[], sx: ChartScale, sy: ChartScale): strin
 
 function compactGroupLabels(groups: MonteCarloGroup[]): string[] {
   const solvers = groups.map((group) => group.label.split(' / ')[0].toUpperCase());
+  const defaultTokens = new Set(['balanced', 'center', 'baseline', 'fixed']);
+  const bases = groups.map((group, index) => {
+    const sameSolver = solvers.filter((s) => s === solvers[index]).length;
+    if (sameSolver <= 1) return solvers[index];
+    const parts = group.label.split(' / ').slice(1).filter((part) => !defaultTokens.has(part));
+    return parts.length ? `${solvers[index]} (${parts.join(', ')})` : solvers[index];
+  });
   return groups.map((group, index) => {
     const matchingKeys = groups
-      .filter((_, otherIndex) => solvers[otherIndex] === solvers[index])
+      .filter((_, otherIndex) => bases[otherIndex] === bases[index])
       .map((item) => item.key)
       .sort();
     return matchingKeys.length > 1
-      ? `${solvers[index]} [${matchingKeys.indexOf(group.key) + 1}]`
-      : solvers[index];
+      ? `${bases[index]} [${matchingKeys.indexOf(group.key) + 1}]`
+      : bases[index];
   });
 }
 
@@ -511,10 +537,11 @@ export function MonteCarloFanChart({
         yLabel={yLabel}
         fileName={`monte-carlo-fan-${source}`}
         legend={[
-          'Median; IQR p25–p75; p5–p95. Available samples at each recorded index.',
-          ...groups.map((group, index) =>
-            `${palette[index % palette.length]}: ${labels[index]} (n=${group.runs.length}/${group.requested})`,
-          ),
+          { text: 'Median; IQR p25–p75; p5–p95. Available samples at each recorded index.' },
+          ...groups.map((group, index) => ({
+            color: palette[index % palette.length],
+            text: `${labels[index]} (n=${group.runs.length}/${group.requested})`,
+          })),
         ]}
       >
         {(sx, sy) => groups.map((group, index) => {
@@ -577,6 +604,7 @@ export function EcdfChart({ groups, xLabel, source }: {
 }) {
   const labels = compactGroupLabels(groups);
   const distributions = groups.map((group) => ({ group, points: empiricalCdf(group.outcomes) }));
+  const ecdfDashes = ['', '6 4', '2 3', '8 3 2 3', '4 2', '10 3'];
   return (
     <div className="chart">
       <div className="chart-legend" style={{ fontSize: 14, lineHeight: 1.6, color: '#334155' }}>
@@ -604,7 +632,10 @@ export function EcdfChart({ groups, xLabel, source }: {
           const percentiles = [0.05, 0.5, 0.95]
             .map((value) => quantile(group.outcomes, value)?.toFixed(3) ?? 'unavailable')
             .join(' / ');
-          return `${palette[index % palette.length]}: ${labels[index]} (n=${group.outcomes.length}/${group.requested}) - p5/p50/p95: ${percentiles}`;
+          return {
+            color: palette[index % palette.length],
+            text: `${labels[index]} (n=${group.outcomes.length}/${group.requested}) - p5/p50/p95: ${percentiles}`,
+          };
         })}
         cumulative
       >
@@ -613,9 +644,17 @@ export function EcdfChart({ groups, xLabel, source }: {
           const color = palette[index % palette.length];
           const steps = points.map((point) => `H${sx(point.x)} V${sy(point.y)}`).join(' ');
           const path = `M${sx(minX)},${sy(0)} ${steps} H${sx(maxX)}`;
+          const dash = ecdfDashes[index % ecdfDashes.length];
           return (
             <g key={group.key}>
-              <path d={path} fill="none" stroke={color} strokeWidth="2" />
+              <path
+                d={path}
+                fill="none"
+                stroke={color}
+                strokeWidth={index === 0 ? '2.4' : '1.9'}
+                strokeDasharray={dash || undefined}
+                strokeOpacity="0.92"
+              />
               {[0.05, 0.5, 0.95].map((probability) => {
                 const value = quantile(group.outcomes, probability)!;
                 return (

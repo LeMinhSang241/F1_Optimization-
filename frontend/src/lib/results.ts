@@ -1,13 +1,17 @@
 import { finite, isRecord, type JsonRecord } from '../types';
 
 export function treatmentLabel(row: JsonRecord): string {
-  return [
+  const parts = [
     row.solver,
     row.pace,
     row.racing_line,
     row.ablation ?? 'baseline',
     row.replan === true ? 'replan' : 'fixed',
-  ].map((value) => String(value ?? 'unknown')).join(' / ');
+  ];
+  if (isRecord(row.optimizer) && typeof row.optimizer.init_prior === 'string') {
+    parts.push(row.optimizer.init_prior);
+  }
+  return parts.map((value) => String(value ?? 'unknown')).join(' / ');
 }
 
 export function treatmentKey(row: JsonRecord): string {

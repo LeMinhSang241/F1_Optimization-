@@ -139,11 +139,39 @@ def _fan_summary(series):
 
 def _compact_labels(groups):
     solvers = [str(group.get("solver", "unknown")).upper() for group in groups]
+    raw_qualifiers = []
+    for group in groups:
+        treatment = group.get("treatment", group)
+        opt = treatment.get("optimizer") if isinstance(treatment.get("optimizer"), dict) else {}
+        parts = []
+        if opt.get("init_prior"):
+            parts.append(str(opt["init_prior"]))
+        ablation = treatment.get("ablation", group.get("ablation", "baseline"))
+        if ablation and ablation != "baseline":
+            parts.append(str(ablation))
+        if treatment.get("replan"):
+            parts.append("replan")
+        pace = treatment.get("pace", group.get("pace", "balanced"))
+        if pace and pace != "balanced":
+            parts.append(str(pace))
+        budget = opt.get("evaluation_budget")
+        if budget is not None and any(
+            (other.get("treatment", other).get("optimizer") or {}).get("evaluation_budget") != budget
+            for other in groups
+        ):
+            parts.append(f"B={budget}")
+        raw_qualifiers.append(", ".join(parts))
+
+    bases = []
+    for solver, qual in zip(solvers, raw_qualifiers):
+        same_solver = sum(1 for s in solvers if s == solver)
+        bases.append(f"{solver} ({qual})" if (same_solver > 1 and qual) else solver)
+
     labels = []
     for index, group in enumerate(groups):
-        matching_ids = sorted(other["treatment_id"] for other, solver in zip(groups, solvers)
-                              if solver == solvers[index])
-        label = solvers[index]
+        matching_ids = sorted(other["treatment_id"] for other, base in zip(groups, bases)
+                              if base == bases[index])
+        label = bases[index]
         if len(matching_ids) > 1:
             label += f" [{matching_ids.index(group['treatment_id']) + 1}]"
         labels.append(label)
@@ -172,6 +200,7 @@ def _monte_carlo_axes(axes, rows, groups, kind, condition):
     from matplotlib.ticker import MaxNLocator
 
     colors = ("#1D4ED8", "#D63A24", "#0F766E", "#D97706", "#6D28D9", "#334155")
+    linestyles = ("-", "--", "-.", ":", (0, (5, 2, 1, 2)), (0, (3, 1, 1, 1)))
     labels = _compact_labels(groups)
     for axis, source in zip(axes, ("convergence", "lap")):
         plotted = False
@@ -216,6 +245,8 @@ def _monte_carlo_axes(axes, rows, groups, kind, condition):
                 notes.append(f"{labels[index]} - p5/p50/p95: {p5:.3f} / {p50:.3f} / {p95:.3f}")
                 axis.step([values[0] - margin, *values, values[-1] + margin],
                           [0, *probabilities, 1], where="post", color=color,
+                          linestyle=linestyles[index % len(linestyles)],
+                          linewidth=2.2 if index == 0 else 1.8, alpha=.92,
                           label=label)
                 for value in (p5, p50, p95):
                     axis.axvline(value, color=color, alpha=.4, linestyle="--", linewidth=.7)
@@ -234,7 +265,7 @@ def _monte_carlo_axes(axes, rows, groups, kind, condition):
         axis.tick_params(labelsize=11, labelcolor="#334155")
         if plotted:
             axis.legend(fontsize=9, loc="best")
-            axis.text(0, -.24, "\n".join(notes), transform=axis.transAxes, fontsize=9)
+            axis.text(0, -.25, "\n".join(notes), transform=axis.transAxes, fontsize=8.5, va="top")
         else:
             _message(axis, "No completed runs with finite recorded series; missing telemetry is not synthesized.")
 
