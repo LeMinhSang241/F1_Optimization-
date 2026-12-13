@@ -84,7 +84,7 @@ def _case_cost(case):
     optimizer = case.get("optimizer", {})
     if case["solver"] == "beam":
         from ..experiments.runner import _beam_cost
-        return _beam_cost(optimizer)
+        return _beam_cost(optimizer, max_stops=case["scenario"].get("rules", {}).get("max_stops", 3))
     if case["solver"] in {"daga", "daga_v2", "sga"}:
         population, generations = optimizer.get("population", 20), optimizer.get("generations", 10)
         budget = optimizer.get("evaluation_budget")

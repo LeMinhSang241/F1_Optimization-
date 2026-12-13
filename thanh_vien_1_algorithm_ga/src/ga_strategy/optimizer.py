@@ -115,6 +115,11 @@ class AdaptiveGAOptimizer:
                     lengths[self.rng.randrange(count)] += 1
                 population.append(self._repair([(self.rng.choice(COMPOUNDS), length) for length in lengths]))
             return population
+        if self.variant == "v2":
+            population = heuristic_weighted_initialization(
+                self.pop_size, self.simulator.total_laps, self.cliff_limits, self.deg_coeffs, rng=self.rng,
+                min_stint_length=self.rules.min_stint_length, repair=False)
+            return [self._repair(individual) for individual in population]
         population = heuristic_weighted_initialization(
             self.pop_size, self.simulator.total_laps, self.cliff_limits, self.deg_coeffs, rng=self.rng)
         return [self._repair(individual) for individual in population]
@@ -128,7 +133,7 @@ class AdaptiveGAOptimizer:
         for child in (self._repair(a), self._repair(b)):
             proposal = tri_level_mutation(child, n, pm, self.cliff_limits, self.deg_coeffs, rng=self.rng,
                                           physics_repair=False, rules=self.rules, allow_macro=self.split_merge)
-            result.append(self._repair(proposal))
+            result.append(child if proposal == child else self._repair(proposal))
         return result
 
     def _children(self, parent1, parent2, pc, pm):

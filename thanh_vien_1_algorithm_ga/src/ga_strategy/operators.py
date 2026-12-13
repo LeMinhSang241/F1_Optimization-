@@ -114,7 +114,10 @@ def heuristic_weighted_initialization(
     total_laps: int = 53,
     cliff_limits: Optional[Dict[str, int]] = None,
     deg_coeffs: Optional[Dict[str, Tuple[float, float]]] = None,
-    rng=None
+    rng=None,
+    *,
+    min_stint_length: int = MIN_STINT_LENGTH,
+    repair: bool = True,
 ) -> List[List[Tuple[str, int]]]:
     """Khởi tạo quần thể đa dạng cấu trúc theo phân phối thực tế chuyên gia F1:
     - 65% cá thể 1-stop (2 stints)
@@ -128,6 +131,7 @@ def heuristic_weighted_initialization(
     if pop_size <= 0:
         return []
 
+    min_len = max(1, int(min_stint_length))
     population: List[List[Tuple[str, int]]] = []
     
     if pop_size < 3:
@@ -139,14 +143,19 @@ def heuristic_weighted_initialization(
         n_2stop = int(pop_size * 0.30)
         n_3stop = pop_size - n_1stop - n_2stop
 
+    def _emit(stints):
+        if repair:
+            population.append(physics_guided_repair(stints, total_laps, cliff_limits, deg_coeffs, rng=random))
+        else:
+            population.append(stints)
+
     # 1. Nhóm 1-stop: 2 stints (Medium-Hard, Soft-Hard, Hard-Medium, etc.)
     for _ in range(n_1stop):
         c1, c2 = random.sample(COMPOUNDS, 2)
-        min_p = max(MIN_STINT_LENGTH, int(total_laps * 0.25))
-        max_p = max(min_p, min(total_laps - MIN_STINT_LENGTH, int(total_laps * 0.68)))
+        min_p = max(min_len, int(total_laps * 0.25))
+        max_p = max(min_p, min(total_laps - min_len, int(total_laps * 0.68)))
         pit_lap = random.randint(min_p, max_p) if max_p >= min_p else total_laps // 2
-        stints = [(c1, pit_lap), (c2, total_laps - pit_lap)]
-        population.append(physics_guided_repair(stints, total_laps, cliff_limits, deg_coeffs, rng=random))
+        _emit([(c1, pit_lap), (c2, total_laps - pit_lap)])
 
     # 2. Nhóm 2-stop: 3 stints (Medium-Hard-Medium, Soft-Hard-Soft, Soft-Medium-Hard, etc.)
     for _ in range(n_2stop):
@@ -156,31 +165,29 @@ def heuristic_weighted_initialization(
         if len({c1, c2, c3}) < 2:
             c3 = 'Hard' if c1 != 'Hard' else 'Medium'
 
-        base_third = max(MIN_STINT_LENGTH, total_laps // 3)
-        l1 = random.randint(MIN_STINT_LENGTH, max(MIN_STINT_LENGTH + 2, base_third + 3))
-        l2 = random.randint(MIN_STINT_LENGTH, max(MIN_STINT_LENGTH + 2, base_third + 3))
+        base_third = max(min_len, total_laps // 3)
+        l1 = random.randint(min_len, max(min_len + 2, base_third + 3))
+        l2 = random.randint(min_len, max(min_len + 2, base_third + 3))
         l3 = total_laps - (l1 + l2)
-        if l3 < MIN_STINT_LENGTH:
-            l3 = MIN_STINT_LENGTH
-            l2 = max(MIN_STINT_LENGTH, total_laps - l1 - l3)
-        stints = [(c1, l1), (c2, l2), (c3, l3)]
-        population.append(physics_guided_repair(stints, total_laps, cliff_limits, deg_coeffs, rng=random))
+        if l3 < min_len:
+            l3 = min_len
+            l2 = max(min_len, total_laps - l1 - l3)
+        _emit([(c1, l1), (c2, l2), (c3, l3)])
 
     # 3. Nhóm 3-stop: 4 stints (Chiến lược tấn công tốc lực ngắn)
     for _ in range(n_3stop):
         c1, c2 = 'Soft', 'Medium'
         c3 = random.choice(['Soft', 'Medium'])
         c4 = random.choice(['Soft', 'Medium', 'Hard'])
-        base_fourth = max(MIN_STINT_LENGTH, total_laps // 4)
-        l1 = random.randint(MIN_STINT_LENGTH, max(MIN_STINT_LENGTH + 1, base_fourth + 2))
-        l2 = random.randint(MIN_STINT_LENGTH, max(MIN_STINT_LENGTH + 1, base_fourth + 2))
-        l3 = random.randint(MIN_STINT_LENGTH, max(MIN_STINT_LENGTH + 1, base_fourth + 2))
+        base_fourth = max(min_len, total_laps // 4)
+        l1 = random.randint(min_len, max(min_len + 1, base_fourth + 2))
+        l2 = random.randint(min_len, max(min_len + 1, base_fourth + 2))
+        l3 = random.randint(min_len, max(min_len + 1, base_fourth + 2))
         l4 = total_laps - (l1 + l2 + l3)
-        if l4 < MIN_STINT_LENGTH:
-            l4 = MIN_STINT_LENGTH
-            l3 = max(MIN_STINT_LENGTH, total_laps - (l1 + l2 + l4))
-        stints = [(c1, l1), (c2, l2), (c3, l3), (c4, l4)]
-        population.append(physics_guided_repair(stints, total_laps, cliff_limits, deg_coeffs, rng=random))
+        if l4 < min_len:
+            l4 = min_len
+            l3 = max(min_len, total_laps - (l1 + l2 + l4))
+        _emit([(c1, l1), (c2, l2), (c3, l3), (c4, l4)])
 
     return population
 

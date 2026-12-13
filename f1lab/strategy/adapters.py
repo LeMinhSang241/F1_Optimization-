@@ -83,7 +83,7 @@ def optimize_strategy(scenario, *, solver="daga", pace="balanced", racing_line="
         beam_settings = {key: value for key, value in settings.items()
                          if key in ("beam_width", "length_candidates", "evaluation_budget")}
         opt = SurrogateBeamSearch(evaluator, **beam_settings)
-        strategy = opt.optimize()[0]
+        strategy = opt.optimize(progress_callback=progress, cancel_check=cancel_check)[0]
         history = opt.history
         evaluations = opt.evaluations
     elif solver in ("daga", "daga_v2", "sga"):

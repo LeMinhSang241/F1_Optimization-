@@ -46,8 +46,11 @@ class SnapshotSuffixPlanner:
 
     Completed stint prefix is fixed. This is a deterministic bounded model-
     predictive search, not warm-start DAGA and not an exact physics optimizer.
-    Current flag is forecast for a declared *assumed* 20 s, independent of the
-    hidden event end time. Only a pit reached within that horizon gets a discount.
+    Current flag is forecast for an *assumed* horizon — either fixed
+    ``flag_forecast_s`` (default 20 s, v1 rule) or scaled to caution lap time
+    ``forecast_sc_laps * lap_length / speed_cap`` (``forecast_mode="sc_lap"``) —
+    independent of the hidden event end time. Only the next pit boundary reached
+    within that horizon gets a discount.
     """
     def __init__(self,engine,car,environment,budget=240,flag_forecast_s=20.,*,
                  forecast_mode="fixed",forecast_sc_laps=1.,min_gain_s=0.):
@@ -163,7 +166,7 @@ class SnapshotSuffixPlanner:
                 lap+=1
             if index<len(plan)-1:
                 cost=self.pit_loss
-                if self.environment["speed_cap_mps"] is not None and elapsed<=self.flag_forecast_s:
+                if self.environment["speed_cap_mps"] is not None and not discounted and elapsed<=self.flag_forecast_s:
                     # Only the next real reachable pit can receive the current
                     # flag discount; later boundaries cannot reuse it.
                     green_speed=c.route.length_m/self._lap_time(compound,wear,fuel)

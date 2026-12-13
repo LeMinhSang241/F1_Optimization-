@@ -87,9 +87,16 @@ def _validate_optimizer(optimizer):
     return effective
 
 
-def _beam_cost(optimizer):
-    """Conservative evaluation estimate for beam search (width x levels x compounds x length grid x completions)."""
-    estimate = optimizer.get("beam_width", 16) * 3 * 3 * optimizer.get("length_candidates", 24) * 4 + 1
+def _beam_cost(optimizer, max_stops=3):
+    """Conservative evaluation upper bound for beam search using max_stops, beam_width, and length_candidates."""
+    w = optimizer.get("beam_width", 16)
+    k = optimizer.get("length_candidates", 24)
+    if max_stops <= 0:
+        estimate = 4
+    elif max_stops == 1:
+        estimate = 3 * k * 3 + 4
+    else:
+        estimate = (3 * k * 12) + max(0, max_stops - 2) * (w * 3 * k * 12) + (w * 3 * k * 3) + 4
     budget = optimizer.get("evaluation_budget")
     return min(estimate, budget) if budget is not None else estimate
 
@@ -339,7 +346,7 @@ def expand_experiment(spec):
                 pop, gens = resolved_optimizer["population"], resolved_optimizer["generations"]
                 estimated += min(gens, budget // pop if budget is not None else gens) * pop + 1
             elif solver == "beam":
-                estimated += _beam_cost(resolved_optimizer)
+                estimated += _beam_cost(resolved_optimizer, max_stops=case_scenario.get("rules", {}).get("max_stops", 3))
             elif solver == "dp":
                 # Conservative work estimate for finite stint-level DP; not a claim
                 # that its states equal GA strategy-evaluation counts.

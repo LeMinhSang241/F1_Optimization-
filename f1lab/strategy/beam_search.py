@@ -104,23 +104,50 @@ class SurrogateBeamSearch:
                 yield prefix + [(c, length)], covered + length
 
     # -- search -----------------------------------------------------------------------
-    def solve(self):
+    def solve(self, *, progress_callback=None, cancel_check=None):
         rules, n = self.evaluator.rules, self.evaluator.total_laps
         if n < max(rules.min_stops + 1, rules.min_compounds) * rules.min_stint_length:
             raise ValueError("no feasible strategy for the requested laps and rules")
+        self.evaluations = 0
+        self.best_details = None
+        self.history = {"level": [], "best_so_far": [], "evaluations": [], "beam_size": []}
+        self._cache = {}
         best_score, best = math.inf, None
+
+        def check_cancelled():
+            if cancel_check is not None and cancel_check():
+                raise InterruptedError("optimization cancelled")
 
         def consider(strategy):
             nonlocal best_score, best
+            check_cancelled()
+            before = self.evaluations
             value = self._score(strategy)
             if value < best_score or (value == best_score and best is not None and tuple(strategy) < tuple(best)):
                 best_score, best = value, list(strategy)
+            if (progress_callback is not None and self.evaluations > before
+                    and self.evaluations % 64 == 0):
+                progress_callback({"level": current_level, "evaluations": self.evaluations, "best_time": best_score})
             return value
+
+        current_level = 0
+        if rules.min_stops == 0 and rules.min_compounds <= 1:
+            for c in COMPOUNDS:
+                if rules.min_stint_length <= n <= self._cap(c, n):
+                    consider([(c, n)])
+                if self._out_of_budget():
+                    break
+            if progress_callback is not None:
+                progress_callback({"level": 0, "evaluations": self.evaluations, "best_time": best_score})
 
         beam = [([], 0)]
         for level in range(1, rules.max_stops + 1):  # level = number of stints fixed before a completion
+            if self._out_of_budget():
+                break
+            current_level = level
             scored = []
             for prefix, covered in beam:
+                check_cancelled()
                 for child, child_covered in self._expansions(prefix, covered):
                     values = [consider(c) for c in self._completions(child, child_covered)]
                     heuristic = min(values, default=math.inf)
@@ -141,6 +168,8 @@ class SurrogateBeamSearch:
                 if len(unique) == self.beam_width:
                     break
             self.history["beam_size"].append(len(unique))
+            if progress_callback is not None:
+                progress_callback({"level": level, "evaluations": self.evaluations, "best_time": best_score})
             if not unique or self._out_of_budget():
                 break
             beam = unique
@@ -154,6 +183,6 @@ class SurrogateBeamSearch:
         self.best_details = details
         return best, best_score, details
 
-    def optimize(self, seed=None, **_):
+    def optimize(self, seed=None, *, progress_callback=None, cancel_check=None, **_):
         """Optimizer-style entry point; ``seed`` is accepted for API symmetry and ignored (deterministic)."""
-        return self.solve()
+        return self.solve(progress_callback=progress_callback, cancel_check=cancel_check)
