@@ -1,0 +1,26 @@
+[
+  {
+    "kind": "monte_carlo_fan",
+    "format": "svg",
+    "status": 200,
+    "bytes": 152624
+  },
+  {
+    "kind": "monte_carlo_fan",
+    "format": "png",
+    "status": 200,
+    "bytes": 343470
+  },
+  {
+    "kind": "ecdf",
+    "format": "svg",
+    "status": 200,
+    "bytes": 101154
+  },
+  {
+    "kind": "ecdf",
+    "format": "png",
+    "status": 200,
+    "bytes": 251809
+  }
+]

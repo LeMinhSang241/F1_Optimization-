@@ -1,0 +1,104 @@
+{
+  "purpose": "Visualization smoke check only; not the full v2 scientific campaign or SC/VSC validation.",
+  "experiment_id": "exp-66a8ebddc6314e78a396a321f337b06a",
+  "completed_runs": 24,
+  "spec": {
+    "name": "Khang charts - analytical visualization smoke check",
+    "scenarios": [
+      {
+        "model_mode": "analytical",
+        "model_profile": "legacy_monza",
+        "track_id": "monza",
+        "total_laps": 30,
+        "rules": {
+          "min_stint_length": 1,
+          "max_stops": 2
+        }
+      }
+    ],
+    "solvers": [
+      "daga",
+      "sga"
+    ],
+    "optimizer_seeds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "environment_seeds": [
+      42
+    ],
+    "optimizer": {
+      "population": 20,
+      "generations": 25
+    },
+    "limits": {
+      "max_runs": 30,
+      "max_evaluations": 100000
+    }
+  },
+  "files": {
+    "api-checks.json": "acc7ba1fc64622e2d438e73feb83eb4afe002468dc2421a13729456eff79272f",
+    "data-integrity.json": "e6a031bc55f650cc2964b9d1b293cad2f51a5c2b31c681ae846a93d3990819c8",
+    "ecdf.png": "1c08e6d517de4a349c342a4bc29009da78d41a0fe59d5422abeab49f3e36a7c0",
+    "ecdf.svg": "af806ac815e05e3b126b8b012096f899f15f7c253a2643946b5383420b816157",
+    "experiment-id.txt": "8aa3bfbc1cdbc242297862f7f02323dfaa60089cb62911cf22abd03c8f0081e9",
+    "figure-captions.md": "7f21e4d20ac187231fae8802711dc5d7df23f6542c8efb7a9ed0d20c250d08f7",
+    "generate_evidence.py": "0261fbfe7eccfc483a61fa3512f73b86546ce3b9bc6093e743da1f1160d86e5b",
+    "monte_carlo_fan.png": "f19822ae0c6a0d985c9363a746e0ec457fa269e69a77e231f62f33fd76910565",
+    "monte_carlo_fan.svg": "2a0750c334296867264c65077e406553fa5974466bd070fdf67ae8f69cdaff3b",
+    "README.md": "b359bb1e851d46f0658081813c486076afaf6d00d7d6a0ea685a0fcfe7a95764",
+    "smoke-experiment.json": "03da55ccba2d226df024faa37b1faf51b9950da4e8451a2413d3d0e3f93a384a",
+    "ui-checks.json": "bb7a5442ff7723979cb37c0ec817f45fd489b0810807553315dc3c6a68ddbb38",
+    "ui-convergence-ecdf-300dpi.png": "1b086bd8357debae3f0e572cb464b028133f247987b9e4d5ce75d73c1b878a9b",
+    "ui-convergence-ecdf.jpg": "8427e2c86669494d394726b72fff27924ea597407137c0f87cb5da916f79a734",
+    "ui-convergence-ecdf.svg": "1153a9a14e30ff2bf279841c952058dd0f3b44e6fd2b1dac97c9aeb36136ea65",
+    "ui-convergence-fan-300dpi.png": "d07e22d96cd595be6d302904d4aa1fa49c9380b40d9726b307c5970cd42a65da",
+    "ui-convergence-fan.jpg": "30ba150c86137e74fdc2adca5fddefa8fe30c6638f5332a8d7d395349e501eb4",
+    "ui-convergence-fan.svg": "305e358d2661f49db209823e9e23b856576979ad86d2e77769c8c516145f9ee1",
+    "ui-lap-ecdf-300dpi.png": "d17144bf2c5526ac087f9f5f62e49241c5d000d85285be12f953d5f92047f1dc",
+    "ui-lap-ecdf.jpg": "e45c943492abc407d8c252a0ad6559bd75c200d186cdd1c92964e1af1cb00482",
+    "ui-lap-ecdf.svg": "6de734539b4a83018a43f0b8ad17f72cf69f04cefcbe465beb0e480154e15a6b",
+    "ui-lap-fan-300dpi.png": "96417dc82eb584c98ad9fb44b3881fa3cb91e7c37fee920f99a4b4ae2984b3b0",
+    "ui-lap-fan.jpg": "97ba957c829e581f2fa69094fde924e908cefb2499a6b2e8789f3f2892d9905b",
+    "ui-lap-fan.svg": "0ac0032fd1a40beba2e98cee7f1c8f0c013da179ceb3eb621b7d329a7cad2e8d"
+  },
+  "ui_checks": {
+    "fan_individual_paths": 24,
+    "fan_individual_paths_hidden": 0,
+    "fan_median_paths_when_hidden": 2,
+    "console_errors": 0,
+    "charts_captured_and_exported": 4,
+    "screenshot_dpi": 300,
+    "screenshot_resampling": false
+  },
+  "source_sha256": {
+    "frontend/src/lib/results.ts": "d411d476ef8137d78d3a465dc6391f7dd0db6c3a92d01a33350fa9c0d3287dce",
+    "frontend/src/components/Charts.tsx": "9e7e630db37a163de12c9909e5d0e7ad8b54b567b71862479d72b61e5863fc79",
+    "frontend/src/pages/ResultsPage.tsx": "31f75a6bb84bfd38b4579ddde1f78abbb722f10e1b1f07addefe5e2ef0aeba8d",
+    "f1lab/experiments/plots.py": "7218f4bfcb141da0be148c98043ff6cd91169c83b176a17b174b0c7456942ec7",
+    "frontend/src/lib/results.test.ts": "d75d1449addfe0d41a2e2128d90ee875974e5959ff3c33d807173869f3bb6d14",
+    "tests/test_plots_monte_carlo.py": "047b9392772af3317ef2a6e90f73e7b30b2a6aefb881e29e115b27db7cbd479d"
+  },
+  "validation": {
+    "frontend_tests_passed": 50,
+    "production_build": "passed",
+    "python_related_tests_passed": 47,
+    "runner_subtests_passed": 15,
+    "full_python_suite_run": false,
+    "ui_final_build": "All four charts rendered; individual paths hidden=0 and shown=24; no console errors.",
+    "backend_export_api": "4/4 HTTP 200",
+    "readability_revision": "50 frontend tests, 20 plotting/statistics Python tests, and production build passed; four UI SVGs exported without console errors.",
+    "publication_labels": "50 frontend tests, 20 Python tests, production build and all four UI exports passed. Backend ECDF uses full numeric ticks without offset; detailed treatment metadata retained."
+  },
+  "presentation_revision": "Compact solver labels with sample counts and stable numbering for repeated solver configurations; direct numeric backend axes and human-readable condition titles."
+}
