@@ -1,0 +1,22 @@
+[
+  {
+    "chart": "convergence",
+    "text": "Performance lens\nRun distribution\nGA convergence / Monte Carlo fan\nGA final objective / ECDF\nAdaptive rates / diversity\nLap progression / Monte Carlo fan\nMean recorded lap time / ECDF\nReplay speed\nReplay wear\nCohort success rate\nIndividual runs\nMedian - IQR p25–p75 - p5–p95\nDAGA (n=12/12)\nSGA (n=12/12)\nSVG\n2523.7\n2525.9\n2528.1\n2530.3\n2532.6\n0\n5\n10\n14\n19\n24\nObjective / s\nRecorded generation index (0-based)\nAll completed runs without violations in this cohort; configurations remain separate. Bands use available samples at each recorded index. ECDF uses one final recorded objective or mean recorded lap duration per run. Missing records are not filled; n shows recorded / persisted runs.\nPublication plots / server-side exports",
+    "exported": true
+  },
+  {
+    "chart": "lap",
+    "text": "Performance lens\nRun distribution\nGA convergence / Monte Carlo fan\nGA final objective / ECDF\nAdaptive rates / diversity\nLap progression / Monte Carlo fan\nMean recorded lap time / ECDF\nReplay speed\nReplay wear\nCohort success rate\nIndividual runs\nMedian - IQR p25–p75 - p5–p95\nDAGA (n=12/12)\nSGA (n=12/12)\nSVG\n79.3\n87.1\n94.9\n102.6\n110.4\n1\n7\n13\n18\n24\n30\nLap time / s\nLap\nAll completed runs without violations in this cohort; configurations remain separate. Bands use available samples at each recorded index. ECDF uses one final recorded objective or mean recorded lap duration per run. Missing records are not filled; n shows recorded / persisted runs.\nPublication plots / server-side exports",
+    "exported": true
+  },
+  {
+    "chart": "convergence_ecdf",
+    "text": "Performance lens\nRun distribution\nGA convergence / Monte Carlo fan\nGA final objective / ECDF\nAdaptive rates / diversity\nLap progression / Monte Carlo fan\nMean recorded lap time / ECDF\nReplay speed\nReplay wear\nCohort success rate\nDAGA (n=12/12)\nSGA (n=12/12)\nSVG\n0.00\n0.25\n0.50\n0.75\n1.00\n2524.385\n2524.389\n2524.393\n2524.397\n2524.401\n2524.405\nCumulative probability\nFinal recorded objective / s\nAll completed runs without violations in this cohort; configurations remain separate. Bands use available samples at each recorded index. ECDF uses one final recorded objective or mean recorded lap duration per run. Missing records are not filled; n shows recorded / persisted runs.\nPublication plots / server-side exports",
+    "exported": true
+  },
+  {
+    "chart": "lap_ecdf",
+    "text": "Performance lens\nRun distribution\nGA convergence / Monte Carlo fan\nGA final objective / ECDF\nAdaptive rates / diversity\nLap progression / Monte Carlo fan\nMean recorded lap time / ECDF\nReplay speed\nReplay wear\nCohort success rate\nDAGA (n=12/12)\nSGA (n=12/12)\nSVG\n0.00\n0.25\n0.50\n0.75\n1.00\n84.136\n84.141\n84.145\n84.148\n84.153\n84.157\nCumulative probability\nMean recorded lap time / s\nAll completed runs without violations in this cohort; configurations remain separate. Bands use available samples at each recorded index. ECDF uses one final recorded objective or mean recorded lap duration per run. Missing records are not filled; n shows recorded / persisted runs.\nPublication plots / server-side exports",
+    "exported": true
+  }
+]

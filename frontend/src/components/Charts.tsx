@@ -1,8 +1,15 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { Download } from 'lucide-react';
 import { Empty } from './ui';
 import { finite, type JsonRecord } from '../types';
-import { distributionGroups, metricUnit } from '../lib/results';
+import {
+  distributionGroups,
+  empiricalCdf,
+  metricUnit,
+  quantile,
+  type MonteCarloGroup,
+  type SamplePoint,
+} from '../lib/results';
 export interface Series {
   name: string;
   color: string;
@@ -107,8 +114,8 @@ export function LineChart({
                 x={pad.left - 12}
                 y={sy(value) + 3}
                 textAnchor="end"
-                fill="#686862"
-                fontSize="11"
+                fill="#334155"
+                fontSize="12"
                 fontFamily="JetBrains Mono, ui-monospace, monospace"
               >
                 {value.toFixed(value > 100 ? 0 : 2)}
@@ -124,8 +131,8 @@ export function LineChart({
               x={sx(value)}
               y={height - 25}
               textAnchor="middle"
-              fill="#686862"
-              fontSize="11"
+              fill="#334155"
+              fontSize="12"
               fontFamily="JetBrains Mono, ui-monospace, monospace"
             >
               {value.toFixed(maxX > 20 ? 0 : 1)}
@@ -135,8 +142,8 @@ export function LineChart({
         <text
           x={pad.left}
           y="15"
-          fill="#686862"
-          fontSize="11"
+          fill="#334155"
+          fontSize="12"
           fontFamily="JetBrains Mono, ui-monospace, monospace"
         >
           {yLabel}
@@ -145,8 +152,8 @@ export function LineChart({
           x={width - pad.right}
           y={height - 5}
           textAnchor="end"
-          fill="#686862"
-          fontSize="11"
+          fill="#334155"
+          fontSize="12"
           fontFamily="JetBrains Mono, ui-monospace, monospace"
         >
           {xLabel}
@@ -232,9 +239,9 @@ export function DistributionChart({
               <text
                 x={scale(value)}
                 y={grouped.length * 52 + 45}
-                fill="#686862"
+                fill="#334155"
                 textAnchor="middle"
-                fontSize="11"
+                fontSize="12"
                 fontFamily="JetBrains Mono, ui-monospace, monospace"
               >
                 {value.toFixed(metric === 'evaluation_count' ? 0 : 1)} {unit}
@@ -251,7 +258,7 @@ export function DistributionChart({
                 x="10"
                 y={y + 4}
                 fill="#141413"
-                fontSize="11"
+                fontSize="12"
                 fontFamily="JetBrains Mono, ui-monospace, monospace"
               >
                 <title>{name}</title>
@@ -282,8 +289,8 @@ export function DistributionChart({
               <text
                 x="700"
                 y={y + 4}
-                fill="#686862"
-                fontSize="11"
+                fill="#334155"
+                fontSize="12"
                 fontFamily="JetBrains Mono, ui-monospace, monospace"
               >
                 n={values.length}
@@ -307,3 +314,368 @@ export function historySeries(history: JsonRecord): Series[] {
     }));
 }
 export { palette };
+
+type ChartScale = (value: number) => number;
+
+type LegendItem = { color?: string; text: string };
+
+function MonteCarloCanvas({
+  points,
+  xLabel,
+  yLabel,
+  fileName,
+  legend,
+  cumulative = false,
+  children,
+}: {
+  points: SamplePoint[];
+  xLabel: string;
+  yLabel: string;
+  fileName: string;
+  legend: LegendItem[];
+  cumulative?: boolean;
+  children: (sx: ChartScale, sy: ChartScale, minX: number, maxX: number) => ReactNode;
+}) {
+  const svg = useRef<SVGSVGElement>(null);
+  if (!points.length) {
+    return (
+      <Empty title="No recorded series">
+        No completed runs with finite measurements in this cohort.
+      </Empty>
+    );
+  }
+  const width = 760;
+  const height = 300;
+  const pad = { left: 72, right: 25, top: 30, bottom: 48 };
+  const bounds = points.reduce(
+    (result, point) => ({
+      minX: Math.min(result.minX, point.x),
+      maxX: Math.max(result.maxX, point.x),
+      minY: Math.min(result.minY, point.y),
+      maxY: Math.max(result.maxY, point.y),
+    }),
+    { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity },
+  );
+  const xMargin = cumulative ? Math.max(0.01, (bounds.maxX - bounds.minX) * 0.04) : 0;
+  const minX = bounds.minX - xMargin;
+  const maxX = bounds.maxX + xMargin;
+  const yMargin = Math.max(0.01, (bounds.maxY - bounds.minY) * 0.1);
+  const minY = cumulative ? 0 : bounds.minY - yMargin;
+  const maxY = cumulative ? 1 : bounds.maxY + yMargin;
+  const yPrecision = cumulative
+    ? 2
+    : Math.min(8, Math.max(1, Math.ceil(-Math.log10((maxY - minY) / 4))));
+  const xPrecision = cumulative
+    ? Math.min(8, Math.max(2, Math.ceil(-Math.log10((maxX - minX) / 5))))
+    : 0;
+  const xTicks = minX === maxX
+    ? [minX]
+    : Array.from({ length: 6 }, (_, index) => minX + (maxX - minX) * index / 5);
+  const sx = (value: number) =>
+    pad.left + (value - minX) / (maxX - minX || 1) * (width - pad.left - pad.right);
+  const sy = (value: number) =>
+    height - pad.bottom - (value - minY) / (maxY - minY) * (height - pad.top - pad.bottom);
+
+  function save() {
+    if (!svg.current) return;
+    const exported = svg.current.cloneNode(true) as SVGSVGElement;
+    const wrapped: Array<{ color?: string; text: string }> = [];
+    for (const item of legend) {
+      const lines = item.text.match(/.{1,84}(?:\s|$)|.{1,84}/g) ?? [item.text];
+      lines.forEach((line, lineIdx) => {
+        wrapped.push({ color: lineIdx === 0 ? item.color : undefined, text: line });
+      });
+    }
+    const exportHeight = height + 20 + wrapped.length * 18;
+    exported.setAttribute('viewBox', `0 0 ${width} ${exportHeight}`);
+    const background = exported.querySelector('rect');
+    background?.setAttribute('height', String(exportHeight));
+    wrapped.forEach((item, index) => {
+      const y = height + 12 + index * 18;
+      if (item.color) {
+        const swatch = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        swatch.setAttribute('x', String(pad.left));
+        swatch.setAttribute('y', String(y - 9));
+        swatch.setAttribute('width', '12');
+        swatch.setAttribute('height', '10');
+        swatch.setAttribute('rx', '2');
+        swatch.setAttribute('fill', item.color);
+        exported.append(swatch);
+      }
+      const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      text.setAttribute('x', String(item.color ? pad.left + 18 : pad.left));
+      text.setAttribute('y', String(y));
+      text.setAttribute('fill', '#334155');
+      text.setAttribute('font-size', '12');
+      text.setAttribute('font-family', 'ui-monospace, monospace');
+      text.textContent = item.text;
+      exported.append(text);
+    });
+    const payload = new XMLSerializer().serializeToString(exported);
+    const url = URL.createObjectURL(new Blob([payload], { type: 'image/svg+xml' }));
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `${fileName}.svg`;
+    anchor.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  return (
+    <div>
+      <div className="chart-legend">
+        <button className="small-button" onClick={save} aria-label={`Export ${fileName} SVG`}>
+          <Download size={12} /> SVG
+        </button>
+      </div>
+      <svg
+        ref={svg}
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox={`0 0 ${width} ${height}`}
+        role="img"
+        aria-label={`${yLabel} by ${xLabel}`}
+      >
+        <rect width={width} height={height} fill="#FFFFFF" />
+        <g fill="#334155" fontSize="12" fontFamily="ui-monospace, monospace">
+          {Array.from({ length: 5 }, (_, index) => {
+            const value = minY + (maxY - minY) * index / 4;
+            return (
+              <g key={index}>
+                <line
+                  x1={pad.left}
+                  x2={width - pad.right}
+                  y1={sy(value)}
+                  y2={sy(value)}
+                  stroke="#E2E2DC"
+                />
+                <text x={pad.left - 10} y={sy(value) + 4} textAnchor="end">
+                  {value.toFixed(yPrecision)}
+                </text>
+              </g>
+            );
+          })}
+          {xTicks.map((value, index) => {
+            return (
+              <text key={index} x={sx(value)} y={height - 28} textAnchor="middle">
+                {value.toFixed(xPrecision)}
+              </text>
+            );
+          })}
+          <text x={pad.left} y="16">{yLabel}</text>
+          <text x={width - pad.right} y={height - 7} textAnchor="end">
+            {xLabel}
+          </text>
+        </g>
+        {children(sx, sy, minX, maxX)}
+      </svg>
+    </div>
+  );
+}
+
+function pointPath(points: SamplePoint[], sx: ChartScale, sy: ChartScale): string {
+  return points.map((point, index) => `${index === 0 ? 'M' : 'L'}${sx(point.x)},${sy(point.y)}`).join(' ');
+}
+
+function compactGroupLabels(groups: MonteCarloGroup[]): string[] {
+  const solvers = groups.map((group) => group.label.split(' / ')[0].toUpperCase());
+  const defaultTokens = new Set(['balanced', 'center', 'baseline', 'fixed']);
+  const bases = groups.map((group, index) => {
+    const sameSolver = solvers.filter((s) => s === solvers[index]).length;
+    if (sameSolver <= 1) return solvers[index];
+    const parts = group.label.split(' / ').slice(1).filter((part) => !defaultTokens.has(part));
+    return parts.length ? `${solvers[index]} (${parts.join(', ')})` : solvers[index];
+  });
+  return groups.map((group, index) => {
+    const matchingKeys = groups
+      .filter((_, otherIndex) => bases[otherIndex] === bases[index])
+      .map((item) => item.key)
+      .sort();
+    return matchingKeys.length > 1
+      ? `${bases[index]} [${matchingKeys.indexOf(group.key) + 1}]`
+      : bases[index];
+  });
+}
+
+export function MonteCarloFanChart({
+  groups,
+  xLabel,
+  yLabel,
+  source,
+}: {
+  groups: MonteCarloGroup[];
+  xLabel: string;
+  yLabel: string;
+  source: string;
+}) {
+  const [showRuns, setShowRuns] = useState(true);
+  const labels = compactGroupLabels(groups);
+  const points = useMemo(
+    () => groups.flatMap((group) => group.runs.flatMap((run) => run.points)),
+    [groups],
+  );
+  return (
+    <div className="chart">
+      <div className="chart-legend" style={{ fontSize: 14, lineHeight: 1.6, color: '#334155' }}>
+        <label>
+          <input
+            type="checkbox"
+            checked={showRuns}
+            onChange={(event) => setShowRuns(event.target.checked)}
+          />
+          Individual runs
+        </label>
+        <span>Median - IQR p25–p75 - p5–p95</span>
+        {groups.map((group, index) => (
+          <span key={group.key} title={group.label}>
+            <i style={{ background: palette[index % palette.length] }} />
+            {labels[index]} (n={group.runs.length}/{group.requested})
+          </span>
+        ))}
+      </div>
+      <MonteCarloCanvas
+        points={points}
+        xLabel={xLabel}
+        yLabel={yLabel}
+        fileName={`monte-carlo-fan-${source}`}
+        legend={[
+          { text: 'Median; IQR p25–p75; p5–p95. Available samples at each recorded index.' },
+          ...groups.map((group, index) => ({
+            color: palette[index % palette.length],
+            text: `${labels[index]} (n=${group.runs.length}/${group.requested})`,
+          })),
+        ]}
+      >
+        {(sx, sy) => groups.map((group, index) => {
+          const color = palette[index % palette.length];
+          const band = (lower: 'p5' | 'p25', upper: 'p75' | 'p95') => {
+            const top = group.summary.map((point) => ({ x: point.x, y: point[upper] }));
+            const bottom = [...group.summary]
+              .reverse()
+              .map((point) => ({ x: point.x, y: point[lower] }));
+            return pointPath([...top, ...bottom], sx, sy) + ' Z';
+          };
+          return (
+            <g key={group.key}>
+              <path d={band('p5', 'p95')} fill={color} fillOpacity="0.10" />
+              <path d={band('p25', 'p75')} fill={color} fillOpacity="0.20" />
+              {showRuns && group.runs.map((run) => (
+                <g key={run.id}>
+                  <path
+                    d={pointPath(run.points, sx, sy)}
+                    fill="none"
+                    stroke={color}
+                    strokeOpacity="0.18"
+                    strokeWidth="0.8"
+                  >
+                    <title>{run.id}</title>
+                  </path>
+                  {run.points.length === 1 && (
+                    <circle cx={sx(run.points[0].x)} cy={sy(run.points[0].y)} r="2" fill={color} />
+                  )}
+                </g>
+              ))}
+              <path
+                d={pointPath(group.summary.map((point) => ({ x: point.x, y: point.p50 })), sx, sy)}
+                fill="none"
+                stroke={color}
+                strokeWidth="2"
+              />
+              {group.summary.map((point) => (
+                <circle key={point.x} cx={sx(point.x)} cy={sy(point.p50)} r="2" fill={color}>
+                  <title>
+                    {`${group.label} @ ${point.x}: n=${point.count}, `}
+                    {`p5=${point.p5.toFixed(3)}, p25=${point.p25.toFixed(3)}, `}
+                    {`median=${point.p50.toFixed(3)}, p75=${point.p75.toFixed(3)}, `}
+                    {`p95=${point.p95.toFixed(3)}`}
+                  </title>
+                </circle>
+              ))}
+            </g>
+          );
+        })}
+      </MonteCarloCanvas>
+    </div>
+  );
+}
+
+export function EcdfChart({ groups, xLabel, source }: {
+  groups: MonteCarloGroup[];
+  xLabel: string;
+  source: string;
+}) {
+  const labels = compactGroupLabels(groups);
+  const distributions = groups.map((group) => ({ group, points: empiricalCdf(group.outcomes) }));
+  const ecdfDashes = ['', '6 4', '2 3', '8 3 2 3', '4 2', '10 3'];
+  return (
+    <div className="chart">
+      <div className="chart-legend" style={{ fontSize: 14, lineHeight: 1.6, color: '#334155' }}>
+        {groups.map((group, index) => {
+          const percentiles = [0.05, 0.5, 0.95]
+            .map((value) => quantile(group.outcomes, value)?.toFixed(3))
+            .join(' / ');
+          return (
+            <span
+              key={group.key}
+              title={`${group.label} - p5/p50/p95: ${percentiles}`}
+            >
+              <i style={{ background: palette[index % palette.length] }} />
+              {labels[index]} (n={group.outcomes.length}/{group.requested})
+            </span>
+          );
+        })}
+      </div>
+      <MonteCarloCanvas
+        points={distributions.flatMap((item) => item.points)}
+        xLabel={xLabel}
+        yLabel="Cumulative probability"
+        fileName={`ecdf-${source}`}
+        legend={groups.map((group, index) => {
+          const percentiles = [0.05, 0.5, 0.95]
+            .map((value) => quantile(group.outcomes, value)?.toFixed(3) ?? 'unavailable')
+            .join(' / ');
+          return {
+            color: palette[index % palette.length],
+            text: `${labels[index]} (n=${group.outcomes.length}/${group.requested}) - p5/p50/p95: ${percentiles}`,
+          };
+        })}
+        cumulative
+      >
+        {(sx, sy, minX, maxX) => distributions.map(({ group, points }, index) => {
+          if (!points.length) return null;
+          const color = palette[index % palette.length];
+          const steps = points.map((point) => `H${sx(point.x)} V${sy(point.y)}`).join(' ');
+          const path = `M${sx(minX)},${sy(0)} ${steps} H${sx(maxX)}`;
+          const dash = ecdfDashes[index % ecdfDashes.length];
+          return (
+            <g key={group.key}>
+              <path
+                d={path}
+                fill="none"
+                stroke={color}
+                strokeWidth={index === 0 ? '2.4' : '1.9'}
+                strokeDasharray={dash || undefined}
+                strokeOpacity="0.92"
+              />
+              {[0.05, 0.5, 0.95].map((probability) => {
+                const value = quantile(group.outcomes, probability)!;
+                return (
+                  <line
+                    key={probability}
+                    x1={sx(value)}
+                    x2={sx(value)}
+                    y1={sy(0)}
+                    y2={sy(1)}
+                    stroke={color}
+                    strokeDasharray="3 5"
+                    strokeOpacity="0.4"
+                  >
+                    <title>{`${group.label} p${probability * 100}: ${value.toFixed(3)}`}</title>
+                  </line>
+                );
+              })}
+            </g>
+          );
+        })}
+      </MonteCarloCanvas>
+    </div>
+  );
+}

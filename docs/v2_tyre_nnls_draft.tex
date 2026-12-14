@@ -1,0 +1,112 @@
+% =====================================================================================
+% DAGA-F1 v2 -- Tyre Degradation Identification (Exact NNLS + Driver Fixed Effects + OOS)
+% Companion draft to docs/v2_algorithm_draft.tex for merging into main.tex.
+% Preamble needed: \usepackage{amsmath,amssymb,amsthm,booktabs}
+%   \newtheorem{proposition}{Proposition} \newtheorem{lemma}{Lemma} \newtheorem{remark}{Remark}
+% Numbers in Table \ref{tab:tyre_oos_prelim} come from scripts/evaluate_tyre_oos.py run on
+% src/data/{monza,silverstone}_2023/clean_laps.parquet; extend to 4--6 circuits when ready.
+% =====================================================================================
+
+\section{Tyre Degradation Identification}\label{sec:tyre_nnls}
+
+\subsection{Lap-time isolation and weighted Huber--IRLS objective}
+For clean green-flag lap observation $i \in \{1,\dots,m\}$ on a dry compound $c \in \{S,M,H\}$ with tyre age $a_i \ge 1$ and race lap $n_i \in \{1,\dots,N\}$, we isolate the tyre degradation plus baseline pace response by removing linear fuel burn and track evolution effects:
+\begin{equation}\label{eq:isolate}
+ y_i = t_{\mathrm{lap},i} - \alpha_{\mathrm{fuel}}(N - n_i) + \gamma_{\mathrm{track}}\,n_i.
+\end{equation}
+Assuming monotone quadratic wear $t_{\mathrm{deg},c}(a) = d_{1,c}\,a + d_{2,c}\,a^2$ with physically admissible non-negative slope and curvature ($d_{1,c} \ge 0,\ d_{2,c} \ge 0$), each Huber--IRLS iteration assigns non-negative weights $w_i^{(t)} = w_{\mathrm{age}}(a_i; L_c)\,w_{\mathrm{huber}}(r_i^{(t-1)}; \delta_{\mathrm{h}})$, where
+\begin{equation*}
+ w_{\mathrm{age}}(a;L_c) = \frac{1}{1 + \tfrac{1}{2}\max\!\big(0,(a-L_c)/5\big)^2},
+ \qquad
+ w_{\mathrm{huber}}(r;\delta_{\mathrm{h}}) =
+ \begin{cases}
+  1, & |r| \le \delta_{\mathrm{h}},\\
+  \delta_{\mathrm{h}} / (|r| + 10^{-12}), & |r| > \delta_{\mathrm{h}}.
+ \end{cases}
+\end{equation*}
+
+\subsection{Exact Weighted Ridge-NNLS vs.\ naive post-hoc clipping}
+In v1, the quadratic subproblem solved the unconstrained ridge normal equations and applied post-hoc componentwise clipping $\hat\beta_{\mathrm{clip}} = \max(0, \hat\beta_{\mathrm{WLS}})$ without updating the active components. When unconstrained OLS/WLS yields $\hat d_{2,\mathrm{u}} < 0$ (e.g.\ due to high-variance stints or short Soft-compound samples), post-hoc clipping fixes $\hat d_2 = 0$ while retaining the biased $\hat d_{1,\mathrm{u}}$ estimated under $\hat d_{2,\mathrm{u}} < 0$, which strictly violates the Karush--Kuhn--Tucker (KKT) optimality conditions and systematically over-predicts degradation.
+
+v2 replaces post-hoc clipping inside every IRLS iteration with the exact weighted ridge Non-Negative Least Squares (NNLS) active-set solver (\texttt{scipy.optimize.nnls} applied to the augmented Cholesky-scaled system):
+\begin{equation}\label{eq:nnls_subproblem}
+ \min_{\beta \ge 0}\ \frac{1}{2}\big\| W_t^{1/2}(X\beta - y) \big\|_2^2 + \frac{\lambda}{2}\|\beta\|_2^2,
+ \qquad
+ \beta = (t_{\mathrm{base}}, d_1, d_2)^\top,\quad X_i = (1, a_i, a_i^2),
+\end{equation}
+where $W_t = \mathrm{diag}(w_1^{(t)},\dots,w_m^{(t)})$ and $\lambda = 10^{-9}$. At each step, \eqref{eq:nnls_subproblem} is rewritten as $\min_{\beta\ge 0}\|A_t\beta - b_t\|_2^2$ with
+$A_t = \begin{bmatrix} W_t^{1/2} X \\ \sqrt{\lambda} I \end{bmatrix}$ and $b_t = \begin{bmatrix} W_t^{1/2} y \\ 0 \end{bmatrix}$.
+
+\subsection{Driver fixed-effect separation via Frisch--Waugh--Lovell}
+Raw multi-driver telemetry mixes intrinsic tyre wear with systematic car-and-driver pace differences $\delta_d$ across $D$ drivers ($\sim 1$--$2$\,s per lap between front-runners and back-markers). When fast drivers run longer or different tyre ages than slower drivers, pooled regression confounds pace dispersion with $d_1, d_2$.
+
+We model each observation $i$ of driver $d(i) \in \{1,\dots,D\}$ as
+\begin{equation}\label{eq:fe_model}
+ y_i = \mu_{d(i)} + d_1 a_i + d_2 a_i^2 + \varepsilon_i,
+ \qquad
+ t_{\mathrm{base}} = \frac{1}{D}\sum_{d=1}^D \mu_d,\qquad \delta_d = \mu_d - t_{\mathrm{base}},
+\end{equation}
+so that $\sum_{d=1}^D \delta_d = 0$ and the unconstrained driver intercepts $\mu \in \mathbb R^D$ do not carry a non-negativity constraint conflict across zero-sum pace offsets. By the Frisch--Waugh--Lovell (FWL) theorem extended to non-negative slope/curvature constraints (Proposition~\ref{prop:fwl}), eliminating $\mu$ in weighted norm inside each IRLS step yields an exact 2-parameter NNLS problem on within-driver demeaned covariates:
+\begin{equation}\label{eq:fwl_nnls}
+ \min_{d_1,d_2 \ge 0}\ \frac{1}{2}\sum_{i=1}^m w_i^{(t)}\Big[(y_i - \bar y_{d(i)}) - d_1(a_i - \bar a_{d(i)}) - d_2(a_i^2 - \overline{a^2}_{d(i)})\Big]^2 + \frac{\lambda}{2}(d_1^2 + d_2^2),
+\end{equation}
+where $\bar z_d = (\sum_{i:d(i)=d} w_i^{(t)} z_i) / \sum_{i:d(i)=d} w_i^{(t)}$ for $z \in \{y, a, a^2\}$, followed by exact intercept recovery $\mu_d = \bar y_d - d_1 \bar a_d - d_2 \overline{a^2}_d$.
+
+\subsection{Out-of-sample validation protocols and preliminary results}
+To assess generalization without optimistic in-sample leakage, \texttt{scripts/evaluate\_tyre\_oos.py} evaluates two disjoint grouping schemes:
+\begin{itemize}
+ \item \textbf{Leave-One-Driver-Out (LODO):} each driver $d$ is held out completely, parameters $(t_{\mathrm{base}}, d_1, d_2)$ are fit on the remaining $D-1$ drivers with FWL fixed effects, and accuracy is reported both \emph{raw} ($\hat\delta_d = 0$) and \emph{within-driver} (aligning only the unseen driver's baseline pace $\hat\mu_d = \overline{y_d - d_1 a - d_2 a^2}$ so error isolates pure degradation-curve generalization).
+ \item \textbf{Held-Out Stint CV:} stints reconstructed per driver from chronological lap order, compound switches, and tyre-age resets are held out individually; folds test whether $(d_1, d_2, \delta_d)$ predict an unseen stint of either the same or an unseen driver.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Verified Monza \& Silverstone 2023 comparison (\texttt{tyre\_oos\_summary.csv}): legacy clipped WLS vs.\ Exact NNLS, Driver-FE NNLS, and LODO within-driver generalization. Note: $R^2$ below replaces the draft values upon expanding to 4--6 circuits.}
+\label{tab:tyre_oos_prelim}
+\small
+\begin{tabular}{llrrrrrrrr}
+\toprule
+Circuit & Comp. & $n$ & \multicolumn{2}{c}{Legacy Clipped} & \multicolumn{2}{c}{Exact NNLS} & \multicolumn{2}{c}{Driver-FE NNLS} & LODO Within \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){10-10}
+ & & & $R^2$ & RMSE (s) & $R^2$ & RMSE (s) & $R^2$ & RMSE (s) & $R^2$ / RMSE (s) \\
+\midrule
+Monza (2023) & Hard & 474 & 0.7082 & 0.5974 & 0.7082 & 0.5974 & 0.8463 & 0.4336 & 0.8415 / 0.4403 \\
+Monza (2023) & Medium & 404 & 0.2984 & 0.9957 & 0.2984 & 0.9957 & 0.7219 & 0.6269 & 0.7147 / 0.6350 \\
+Silverstone (2023) & Hard & 116 & 0.2618 & 0.5105 & 0.2925 & 0.4997 & 0.4169 & 0.4537 & 0.2420 / 0.5173 \\
+Silverstone (2023) & Medium & 438 & 0.1831 & 0.6298 & 0.2348 & 0.6095 & 0.7049 & 0.3785 & 0.6955 / 0.3845 \\
+Silverstone (2023) & Soft & 249 & -2.2278 & 1.6048 & 0.0547 & 0.8685 & 0.5676 & 0.5874 & 0.5601 / 0.5924 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Empirical gain over naive clipping]
+On Silverstone 2023 Soft, naive post-hoc clipping in v1 yielded $R^2 = -2.2278$ ($\mathrm{RMSE} = 1.6048$\,s) because $\hat d_1$ was estimated jointly with an unconstrained $\hat d_2 < 0$ before setting $\hat d_2 \leftarrow 0$. Exact NNLS eliminates this artefact immediately ($R^2 = 0.0547$, $\mathrm{RMSE} = 0.8685$\,s), and separating driver fixed effects further raises explanatory power across all five circuit--compound groups to $R^2 \in [0.4169, 0.8463]$ with strong LODO curve generalization ($R^2 = 0.5601$ on Silverstone Soft, $0.8415$ on Monza Hard).
+\end{remark}
+
+\appendix
+\section{NNLS and Fixed-Effect Proofs}\label{app:nnls_proofs}
+
+\subsection{Global optimality of the NNLS IRLS subproblem}
+\begin{proposition}[Strict convexity and KKT optimality]\label{prop:nnls_kkt}
+For any positive weights $w_i > 0$ and $\lambda > 0$, the subproblem \eqref{eq:nnls_subproblem} has a unique global minimiser $\beta^\star \ge 0$, completely characterised by the KKT conditions:
+\begin{equation*}
+ \beta^\star \ge 0,\qquad
+ g(\beta^\star) := X^\top W(X\beta^\star - y) + \lambda\beta^\star \ge 0,\qquad
+ \beta^\star_j\, g(\beta^\star)_j = 0\ \ \forall j.
+\end{equation*}
+\end{proposition}
+\begin{proof}
+The Hessian $H = X^\top W X + \lambda I \succeq \lambda I \succ 0$ is strictly positive definite, so the objective is strongly convex on the closed convex cone $\mathbb R_+^3$. Hence a unique global minimum $\beta^\star$ exists, and first-order KKT conditions are both necessary and sufficient. Because the augmented matrix $A_t$ satisfies $\|A_t\beta - b_t\|_2^2 = \|W_t^{1/2}(X\beta - y)\|_2^2 + \lambda\|\beta\|_2^2$, \texttt{scipy.optimize.nnls} solves \eqref{eq:nnls_subproblem} to exact machine KKT precision. By contrast, post-hoc clipping $\max(0,\hat\beta_{\mathrm{WLS}})$ violates complementary slackness on positive coordinates whenever $\hat d_{2,\mathrm{WLS}} < 0$.
+\end{proof}
+
+\subsection{Exactness of Frisch--Waugh--Lovell elimination}
+\begin{proposition}[Equivalence of joint FE-NNLS and profiled 2-parameter NNLS]\label{prop:fwl}
+Minimising
+\begin{equation}\label{eq:joint_fe}
+ \min_{\mu \in \mathbb R^D,\ d_1,d_2 \ge 0}\ \frac{1}{2}\sum_{i=1}^m w_i\big(y_i - \mu_{d(i)} - d_1 a_i - d_2 a_i^2\big)^2 + \frac{\lambda}{2}(d_1^2 + d_2^2)
+\end{equation}
+jointly over unconstrained $\mu$ and non-negative $(d_1,d_2)$ is equivalent to solving the 2-parameter NNLS subproblem \eqref{eq:fwl_nnls} for $(d_1,d_2)$ followed by $\mu_d = \bar y_d - d_1\bar a_d - d_2\overline{a^2}_d$. Moreover, $\sum_{d=1}^D \delta_d = 0$ holds identically.
+\end{proposition}
+\begin{proof}
+For any fixed $(d_1,d_2) \ge 0$, the objective \eqref{eq:joint_fe} is quadratic and separable in $\mu_1,\dots,\mu_D$. Setting $\partial/\partial \mu_d = 0$ gives $\sum_{i:d(i)=d} w_i(\mu_d + d_1 a_i + d_2 a_i^2 - y_i) = 0$, whose unique solution is $\mu_d^\star(d_1,d_2) = \bar y_d - d_1\bar a_d - d_2\overline{a^2}_d$. Substituting $\mu_d^\star(d_1,d_2)$ back into \eqref{eq:joint_fe} transforms each residual $y_i - \mu_{d(i)}^\star - d_1 a_i - d_2 a_i^2$ identically into $(y_i - \bar y_{d(i)}) - d_1(a_i - \bar a_{d(i)}) - d_2(a_i^2 - \overline{a^2}_{d(i)})$, yielding \eqref{eq:fwl_nnls}. Finally, $\sum_{d=1}^D \delta_d = \sum_{d=1}^D (\mu_d - \frac{1}{D}\sum_{r=1}^D \mu_r) = 0$.
+\end{proof}

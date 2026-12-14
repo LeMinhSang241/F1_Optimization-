@@ -14,7 +14,7 @@ from .statistics import summarize_results, compare_runs, _metadata
 
 _LOCK = threading.RLock()
 KINDS = ("distribution", "convergence", "paired_delta", "success", "runtime", "wear", "pit", "speed",
-         "lap_time", "cumulative_delta", "heatmap", "sensitivity", "ablation")
+         "lap_time", "cumulative_delta", "heatmap", "sensitivity", "ablation", "monte_carlo_fan", "ecdf")
 
 
 def _label(group):
@@ -83,10 +83,191 @@ def _sensitivity(figure, axis, summary, results, cases):
     axis.set_ylabel("Within-cohort successful mean race time (s)")
     axis.set_title("Scenario sensitivity; other parameters and treatments held fixed per line; no cross-map ranking")
     if plotted:
-        axis.legend(fontsize=7)
+        axis.legend(fontsize=9)
         axis.grid(alpha=.2)
     else:
         _message(axis, "No repeated treatment with other parameters held fixed; cannot infer a sweep curve.")
+
+
+def _finite(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+
+
+def _monte_carlo_points(row, source):
+    if source == "convergence":
+        history = row.get("history")
+        if not isinstance(history, dict):
+            return []
+        values = history.get("best_so_far")
+        if not isinstance(values, list):
+            values = history.get("best_time", [])
+        if not isinstance(values, list):
+            return []
+        return [(index, value) for index, value in enumerate(values) if _finite(value)]
+    records = row.get("lap_records")
+    if not isinstance(records, list):
+        return []
+    points = {}
+    for index, record in enumerate(records):
+        if not isinstance(record, dict):
+            continue
+        lap = record.get("lap")
+        if not _finite(lap):
+            lap = index + 1
+        value = record.get("lap_time_s")
+        if not _finite(value):
+            value = record.get("lap_time")
+        if not _finite(value) and _finite(record.get("running_time")):
+            pit = record.get("pit_loss")
+            traffic = record.get("traffic_loss")
+            value = record["running_time"] + (pit if _finite(pit) else 0) + (traffic if _finite(traffic) else 0)
+        if _finite(value):
+            points[lap] = value
+    return sorted(points.items())
+
+
+def _fan_summary(series):
+    import numpy as np
+
+    samples = defaultdict(list)
+    for points in series:
+        for x, value in points:
+            samples[x].append(value)
+    return [(x, len(values), np.percentile(values, [5, 25, 50, 75, 95]))
+            for x, values in sorted(samples.items())]
+
+
+def _compact_labels(groups):
+    solvers = [str(group.get("solver", "unknown")).upper() for group in groups]
+    raw_qualifiers = []
+    for group in groups:
+        treatment = group.get("treatment", group)
+        opt = treatment.get("optimizer") if isinstance(treatment.get("optimizer"), dict) else {}
+        parts = []
+        if opt.get("init_prior"):
+            parts.append(str(opt["init_prior"]))
+        ablation = treatment.get("ablation", group.get("ablation", "baseline"))
+        if ablation and ablation != "baseline":
+            parts.append(str(ablation))
+        if treatment.get("replan"):
+            parts.append("replan")
+        pace = treatment.get("pace", group.get("pace", "balanced"))
+        if pace and pace != "balanced":
+            parts.append(str(pace))
+        budget = opt.get("evaluation_budget")
+        if budget is not None and any(
+            (other.get("treatment", other).get("optimizer") or {}).get("evaluation_budget") != budget
+            for other in groups
+        ):
+            parts.append(f"B={budget}")
+        raw_qualifiers.append(", ".join(parts))
+
+    bases = []
+    for solver, qual in zip(solvers, raw_qualifiers):
+        same_solver = sum(1 for s in solvers if s == solver)
+        bases.append(f"{solver} ({qual})" if (same_solver > 1 and qual) else solver)
+
+    labels = []
+    for index, group in enumerate(groups):
+        matching_ids = sorted(other["treatment_id"] for other, base in zip(groups, bases)
+                              if base == bases[index])
+        label = bases[index]
+        if len(matching_ids) > 1:
+            label += f" [{matching_ids.index(group['treatment_id']) + 1}]"
+        labels.append(label)
+    return labels
+
+
+def _condition_label(rows, index):
+    row = rows[0] if rows else {}
+    scenario = row.get("scenario") or row.get("manifest", {}).get("effective_scenario", {})
+    parts = [f"Condition {index + 1}"]
+    track = row.get("track_id") or scenario.get("track_id")
+    mode = row.get("model_mode") or scenario.get("model_mode")
+    if track:
+        parts.append(str(track).replace("_", " ").title())
+    if mode:
+        parts.append(str(mode).replace("_", " "))
+    if _finite(scenario.get("total_laps")):
+        parts.append(f"{scenario['total_laps']:g} laps")
+    if _finite(scenario.get("temperature_c")):
+        parts.append(f"{scenario['temperature_c']:g} °C")
+    return " - ".join(parts)
+
+
+def _monte_carlo_axes(axes, rows, groups, kind, condition):
+    import numpy as np
+    from matplotlib.ticker import MaxNLocator
+
+    colors = ("#1D4ED8", "#D63A24", "#0F766E", "#D97706", "#6D28D9", "#334155")
+    linestyles = ("-", "--", "-.", ":", (0, (5, 2, 1, 2)), (0, (3, 1, 1, 1)))
+    labels = _compact_labels(groups)
+    for axis, source in zip(axes, ("convergence", "lap")):
+        plotted = False
+        notes = []
+        if kind == "monte_carlo_fan":
+            title = "GA convergence" if source == "convergence" else "Lap progression"
+        else:
+            title = "Final objective - ECDF" if source == "convergence" else "Mean lap time - ECDF"
+        axis.set_title(f"{title}\n{condition}")
+        for index, group in enumerate(groups):
+            matching = [row for row in rows if row["treatment_id"] == group["treatment_id"]]
+            series = [_monte_carlo_points(row, source) for row in matching
+                      if row.get("status") == "completed" and not row.get("violations")]
+            series = [points for points in series if points]
+            if not series:
+                continue
+            plotted = True
+            color = colors[index % len(colors)]
+            label = f"{labels[index]} (n={len(series)}/{group['requested_count']})"
+            if kind == "monte_carlo_fan":
+                for points in series:
+                    x, values = zip(*points)
+                    axis.plot(x, values, color=color, alpha=.18, linewidth=.6,
+                              marker="." if len(points) == 1 else None)
+                summary = _fan_summary(series)
+                x = [point[0] for point in summary]
+                percentiles = np.array([point[2] for point in summary]).T
+                axis.fill_between(x, percentiles[0], percentiles[4], color=color, alpha=.10)
+                axis.fill_between(x, percentiles[1], percentiles[3], color=color, alpha=.20)
+                counts = [point[1] for point in summary]
+                notes.append(f"{labels[index]}: samples/index={min(counts)}–{max(counts)}")
+                axis.plot(x, percentiles[2], color=color, linewidth=1.8,
+                          marker="." if len(x) == 1 else None,
+                          label=label)
+            else:
+                outcomes = [points[-1][1] if source == "convergence"
+                            else sum(value for _, value in points) / len(points) for points in series]
+                values, counts = np.unique(outcomes, return_counts=True)
+                probabilities = np.cumsum(counts) / len(outcomes)
+                margin = max(.01, float(values[-1] - values[0]) * .04)
+                p5, p50, p95 = np.percentile(outcomes, [5, 50, 95])
+                notes.append(f"{labels[index]} - p5/p50/p95: {p5:.3f} / {p50:.3f} / {p95:.3f}")
+                axis.step([values[0] - margin, *values, values[-1] + margin],
+                          [0, *probabilities, 1], where="post", color=color,
+                          linestyle=linestyles[index % len(linestyles)],
+                          linewidth=2.2 if index == 0 else 1.8, alpha=.92,
+                          label=label)
+                for value in (p5, p50, p95):
+                    axis.axvline(value, color=color, alpha=.4, linestyle="--", linewidth=.7)
+        if kind == "monte_carlo_fan":
+            axis.set_xlabel("Generation (0-based)" if source == "convergence" else "Lap")
+            axis.set_ylabel("Best objective (s)" if source == "convergence" else "Lap time (s)")
+            notes.insert(0, "Median - IQR p25–p75 - p5–p95; available samples at each index.")
+            axis.yaxis.set_major_locator(MaxNLocator(nbins=5))
+        else:
+            axis.set_xlabel("Final objective (s)" if source == "convergence" else "Mean lap time (s)")
+            axis.set_ylabel("Cumulative probability")
+            axis.set_ylim(0, 1.03)
+        axis.ticklabel_format(axis="both", style="plain", useOffset=False)
+        axis.xaxis.set_major_locator(MaxNLocator(nbins=5, integer=kind == "monte_carlo_fan"))
+        axis.grid(axis="y", alpha=.2)
+        axis.tick_params(labelsize=11, labelcolor="#334155")
+        if plotted:
+            axis.legend(fontsize=9, loc="best")
+            axis.text(0, -.25, "\n".join(notes), transform=axis.transAxes, fontsize=8.5, va="top")
+        else:
+            _message(axis, "No completed runs with finite recorded series; missing telemetry is not synthesized.")
 
 
 def render_plot(results, kind="distribution", format="svg", *, cases=None):
@@ -117,22 +298,30 @@ def render_plot(results, kind="distribution", format="svg", *, cases=None):
     if len(cohort_ids) > 40:
         raise ValueError("plot exceeds40 comparable cohort panels; filter or split the experiment before exporting")
     with _LOCK:
-        panels = 1 if kind == "sensitivity" else max(1, len(cohort_ids))
+        monte_carlo = kind in {"monte_carlo_fan", "ecdf"}
+        panels_per_cohort = 2 if monte_carlo else 1
+        panels = 1 if kind == "sensitivity" else max(1, len(cohort_ids)) * panels_per_cohort
         figure = Figure(figsize=(11, min(80, 3.7 * panels)), constrained_layout=True)
         FigureCanvasAgg(figure)
         axes = figure.subplots(panels, 1, squeeze=False).ravel()
         if not cohort_ids:
-            _message(axes[0], "No planned runs to plot")
+            for axis in axes:
+                _message(axis, "No planned runs to plot")
         if kind == "sensitivity":
             _sensitivity(figure, axes[0], summary, results, cases)
-        for axis, cohort in zip(axes, cohort_ids if kind != "sensitivity" else []):
+        for panel_index, cohort in enumerate(cohort_ids if kind != "sensitivity" else []):
+            axis = axes[panel_index * panels_per_cohort]
             groups = cohorts[cohort]
             rows = [row for row in results if row.get("cohort_id") == cohort]
+            if monte_carlo:
+                cohort_axes = axes[panel_index * 2:panel_index * 2 + 2]
+                _monte_carlo_axes(cohort_axes, rows, groups, kind, _condition_label(rows, panel_index))
+                continue
             by_treatment = defaultdict(list)
             for row in rows:
                 by_treatment[row.get("treatment_id")].append(row)
             labels = [_label(group) for group in groups]
-            axis.set_title(f"{kind.replace('_', ' ').title()} · cohort {cohort[:10]} · requested n={sum(group['requested_count'] for group in groups)}")
+            axis.set_title(f"{kind.replace('_', ' ').title()} - cohort {cohort[:10]} - requested n={sum(group['requested_count'] for group in groups)}")
             if kind in {"distribution", "ablation", "runtime"}:
                 key = "runtime_s" if kind == "runtime" else "race_time_s"
                 any_data = False
@@ -153,7 +342,7 @@ def render_plot(results, kind="distribution", format="svg", *, cases=None):
                         else:
                             axis.plot([index], [average], marker="D", color="#152b49", markersize=5)
                     axis.annotate(f"{group['successful_count']}/{group['requested_count']} completed",
-                                  (index, .02), xycoords=("data", "axes fraction"), ha="center", fontsize=8,
+                                  (index, .02), xycoords=("data", "axes fraction"), ha="center", fontsize=10,
                                   rotation=15)
                 axis.set_xticks(range(len(groups)), labels, rotation=20, ha="right")
                 axis.set_ylabel("Runtime (s), all recorded statuses" if kind == "runtime" else "Race time (s), successful only; mean ± Student-t CI")
@@ -182,7 +371,7 @@ def render_plot(results, kind="distribution", format="svg", *, cases=None):
                 axis.set_xlabel("Cumulative strategy evaluations")
                 axis.set_ylabel("Surrogate/analytical objective (s); not physical finish time")
                 if plotted:
-                    axis.legend(fontsize=7)
+                    axis.legend(fontsize=9)
                 else:
                     _message(axis, "No optimizer history in these runs (e.g. deterministic baselines)")
             elif kind == "paired_delta":
@@ -240,7 +429,7 @@ def render_plot(results, kind="distribution", format="svg", *, cases=None):
                 if kind == "cumulative_delta":
                     axis.axhline(0, color="#333333", linewidth=.8)
                 if plotted:
-                    axis.legend(fontsize=7)
+                    axis.legend(fontsize=9)
                 else:
                     _message(axis, "No completed lap records/matched seed baseline; cumulative timing is never synthesized.")
             elif kind in {"wear", "pit", "speed"}:
@@ -253,7 +442,7 @@ def render_plot(results, kind="distribution", format="svg", *, cases=None):
                             if isinstance(lap, (int, float)):
                                 axis.scatter(lap, plotted, marker="v", s=45)
                         if stints:
-                            axis.text(0, plotted, f"{row.get('solver')} seed {row.get('optimizer_seed')}", fontsize=7)
+                            axis.text(0, plotted, f"{row.get('solver')} seed {row.get('optimizer_seed')}", fontsize=9)
                             plotted += 1
                     else:
                         frames = row.get("replay", {}).get("frames", []) if isinstance(row.get("replay"), dict) else []
@@ -270,7 +459,7 @@ def render_plot(results, kind="distribution", format="svg", *, cases=None):
                 if not plotted:
                     _message(axis, "No recorded telemetry for this plot. Select replay_policy all/top/selected; telemetry is never synthesized.")
                 elif kind != "pit":
-                    axis.legend(fontsize=7)
+                    axis.legend(fontsize=9)
             else:  # solver × pace; remaining treatment settings are explicit facets.
                 import json
                 solvers = sorted({group["solver"] for group in groups})
@@ -285,11 +474,20 @@ def render_plot(results, kind="distribution", format="svg", *, cases=None):
                 image = axis.imshow(matrix, aspect="auto", cmap="viridis")
                 figure.colorbar(image, ax=axis, label="Within-cohort valid mean race time (s); incomplete cells blank")
                 axis.set_yticks(range(len(solvers)), solvers)
-                axis.set_xticks(range(len(facets)), [f"{pace}/{line}/{ablation}/replan={replan}\n{settings}" for pace, line, ablation, replan, settings in facets], rotation=20, ha="right", fontsize=7)
+                axis.set_xticks(range(len(facets)), [f"{pace}/{line}/{ablation}/replan={replan}\n{settings}" for pace, line, ablation, replan, settings in facets], rotation=20, ha="right", fontsize=9)
             axis.grid(axis="y", alpha=.2)
-        figure.suptitle("F1 Optimization Lab · descriptive seed uncertainty, not physical validation", fontsize=12)
+        figure.suptitle("F1 Optimization Lab - descriptive seed uncertainty, not physical validation", fontsize=12)
         stream = io.BytesIO()
-        figure.savefig(stream, format=format, dpi=150, metadata={"Creator": "F1 Optimization Lab"} if format == "svg" else {"Software": "F1 Optimization Lab"})
+        metadata = {"Creator": "F1 Optimization Lab"} if format == "svg" else {"Software": "F1 Optimization Lab"}
+        if monte_carlo:
+            descriptions = []
+            for cohort in cohort_ids:
+                groups_here = cohorts[cohort]
+                for label, group in zip(_compact_labels(groups_here), groups_here):
+                    descriptions.append(f"{cohort}: {label} = {group.get('treatment', group)}")
+            metadata["Description"] = "\n".join(descriptions)
+        figure.savefig(stream, format=format, dpi=300 if monte_carlo else 150,
+                       metadata=metadata)
         return stream.getvalue()
 
 
