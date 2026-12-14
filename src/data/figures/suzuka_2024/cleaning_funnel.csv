@@ -1,0 +1,11 @@
+Step,Remaining,Excluded_This_Step,Retained_Percent
+Raw laps,907,0,100.0
+Green flag (TrackStatus = 1),865,42,95.36934950385888
+Exclude in-laps (PitDuration present),829,36,91.40022050716648
+Exclude inferred out-laps (lap after pit entry),795,34,87.651598676957
+Valid lap time (finite and positive),771,24,85.00551267916208
+Dry compounds (Soft / Medium / Hard),771,0,85.00551267916208
+Valid tyre life (finite and positive),771,0,85.00551267916208
+Valid lap number (positive integer),771,0,85.00551267916208
+Unique Driver + LapNumber,771,0,85.00551267916208
+Outliers (lap time > 107% of driver/compound median),758,13,83.57221609702316

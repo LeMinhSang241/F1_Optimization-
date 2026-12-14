@@ -1,0 +1,17 @@
+{
+  "algorithm": "sha256",
+  "files": {
+    "data/clean_data.parquet": "52f5e654cc5db673ad043316ddf81244b89ed8abbcb7fc3e61e40de68f2a32ca",
+    "data/ground_truth_barcelona.json": "b7775d05722578cf520736af4eab1becc7904b0e16a01a1d3e388c1185465d82",
+    "data/lap_weather.parquet": "5824c22d11a38d91ddc220d99d3afd6ec44f7bd6419fc4e4e166d37b0c3cd148",
+    "data/lap_weather_by_driver.parquet": "12b0361918a254678f645babe7dd72bc784cc8f9db371ddb1d7052e23393fda3",
+    "data/pit_loss/pit_loss_report.json": "e4738dbdb39c892314aa63f751cc942abcbf119dfca21abb2f5f5f12a56c024c",
+    "data/pit_loss/pit_loss_samples.csv": "dc39977dc986494b055db24b6c5e357f22b8bce321de4144c89dc3ffb320c056",
+    "data/pit_loss/pit_loss_samples.parquet": "3e2130d5b99b79418c4093b74da2c7da52be28c091e869e3643f95428e0519c0",
+    "data/pit_loss/pit_loss_summary.csv": "c85123cf6968c7b65273fd87e9fb22633eb0024b68b9d7724d95e6631d714ed6",
+    "data/pit_loss/pit_loss_summary.parquet": "8d716358b875bd1a63a69e5d4a936f949b14d0778ef656f1d04f6b5fae80ebe0",
+    "data/raw_laps.parquet": "0182f3177989f45ad1301cc95b09377a9c7f0b0798ca557b34de97e04eb30d12",
+    "data/weather_telemetry.parquet": "479aa30ed8e6f6fbcab872d7e241977d4e6fd71e30a57169e60171e5574fd8b0",
+    "metadata.json": "13db80dba421b3da1adb23df3a4a77facbe65e343166a61c10f84172d6477aac"
+  }
+}

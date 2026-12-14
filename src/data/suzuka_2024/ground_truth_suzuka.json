@@ -1,0 +1,107 @@
+{
+  "year": 2024,
+  "event": "Japanese Grand Prix",
+  "session": "Race",
+  "source": "FastF1",
+  "drivers": {
+    "VER": {
+      "abbreviation": "VER",
+      "stints": [
+        {
+          "stint": 1,
+          "compound": "MEDIUM",
+          "lap_start": 1,
+          "lap_end": 1,
+          "lap_count": 1
+        },
+        {
+          "stint": 2,
+          "compound": "MEDIUM",
+          "lap_start": 2,
+          "lap_end": 16,
+          "lap_count": 15
+        },
+        {
+          "stint": 3,
+          "compound": "MEDIUM",
+          "lap_start": 17,
+          "lap_end": 34,
+          "lap_count": 18
+        },
+        {
+          "stint": 4,
+          "compound": "HARD",
+          "lap_start": 35,
+          "lap_end": 53,
+          "lap_count": 19
+        }
+      ]
+    },
+    "PER": {
+      "abbreviation": "PER",
+      "stints": [
+        {
+          "stint": 1,
+          "compound": "MEDIUM",
+          "lap_start": 1,
+          "lap_end": 1,
+          "lap_count": 1
+        },
+        {
+          "stint": 2,
+          "compound": "MEDIUM",
+          "lap_start": 2,
+          "lap_end": 15,
+          "lap_count": 14
+        },
+        {
+          "stint": 3,
+          "compound": "MEDIUM",
+          "lap_start": 16,
+          "lap_end": 33,
+          "lap_count": 18
+        },
+        {
+          "stint": 4,
+          "compound": "HARD",
+          "lap_start": 34,
+          "lap_end": 53,
+          "lap_count": 20
+        }
+      ]
+    },
+    "SAI": {
+      "abbreviation": "SAI",
+      "stints": [
+        {
+          "stint": 1,
+          "compound": "MEDIUM",
+          "lap_start": 1,
+          "lap_end": 1,
+          "lap_count": 1
+        },
+        {
+          "stint": 2,
+          "compound": "MEDIUM",
+          "lap_start": 2,
+          "lap_end": 15,
+          "lap_count": 14
+        },
+        {
+          "stint": 3,
+          "compound": "MEDIUM",
+          "lap_start": 16,
+          "lap_end": 36,
+          "lap_count": 21
+        },
+        {
+          "stint": 4,
+          "compound": "HARD",
+          "lap_start": 37,
+          "lap_end": 53,
+          "lap_count": 17
+        }
+      ]
+    }
+  }
+}

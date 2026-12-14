@@ -4,7 +4,7 @@
   "session": "Race",
   "source": "FastF1",
   "drivers": {
-    "Verstappen": {
+    "VER": {
       "abbreviation": "VER",
       "stints": [
         {
@@ -23,26 +23,7 @@
         }
       ]
     },
-    "Sainz": {
-      "abbreviation": "SAI",
-      "stints": [
-        {
-          "stint": 1,
-          "compound": "MEDIUM",
-          "lap_start": 1,
-          "lap_end": 19,
-          "lap_count": 19
-        },
-        {
-          "stint": 2,
-          "compound": "HARD",
-          "lap_start": 20,
-          "lap_end": 51,
-          "lap_count": 32
-        }
-      ]
-    },
-    "Perez": {
+    "PER": {
       "abbreviation": "PER",
       "stints": [
         {
@@ -58,6 +39,25 @@
           "lap_start": 22,
           "lap_end": 51,
           "lap_count": 30
+        }
+      ]
+    },
+    "SAI": {
+      "abbreviation": "SAI",
+      "stints": [
+        {
+          "stint": 1,
+          "compound": "MEDIUM",
+          "lap_start": 1,
+          "lap_end": 19,
+          "lap_count": 19
+        },
+        {
+          "stint": 2,
+          "compound": "HARD",
+          "lap_start": 20,
+          "lap_end": 51,
+          "lap_count": 32
         }
       ]
     }

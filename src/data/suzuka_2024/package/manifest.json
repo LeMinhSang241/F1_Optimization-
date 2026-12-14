@@ -1,0 +1,17 @@
+{
+  "algorithm": "sha256",
+  "files": {
+    "data/clean_data.parquet": "40fbcda20d53f1f400b7eaa5fb98f6cd4fed4d68ab7421c198f17e4ed4a3db16",
+    "data/ground_truth_suzuka.json": "1c0c6fdb378707fd213e3a58ba2d1b42fc1866decc9fbb35b059c431c59c0860",
+    "data/lap_weather.parquet": "f9d0c85941681b01f793c87b4084d348b887be57abfe2c18669cb651babfd684",
+    "data/lap_weather_by_driver.parquet": "a163e28c9bd19c8a58db1b8e3ad6afb4b5da84de01e43013fd7d66b66452950f",
+    "data/pit_loss/pit_loss_report.json": "e8354ff77c6cf7d7912a99912acc2f027cceb5556cae8b4296677f48dbaf62b0",
+    "data/pit_loss/pit_loss_samples.csv": "9eed45d5a19af980a2f337ccfbb212ed2aa3b8b3bf2f4896a032d2c800f05936",
+    "data/pit_loss/pit_loss_samples.parquet": "fd0895d101347145dab3fb5e7ac40d342d80b723b30f0e6e2d3e52e298e46aa7",
+    "data/pit_loss/pit_loss_summary.csv": "31e179fabd2beee387023ee299a13d712f59d82187f77010d3a9cec7523f1663",
+    "data/pit_loss/pit_loss_summary.parquet": "23c55cedb293ae90265e64187df8115d70eb8b9bae1cb0ae04dd526b51132b51",
+    "data/raw_laps.parquet": "44393667aa05ea2a880cbe675782c342bef6d551d507874bcad700da13f46c45",
+    "data/weather_telemetry.parquet": "78d6b713941c1164a4908ae1213c0ceb91f60f086bec66e1f4c22f75a7a96966",
+    "metadata.json": "eee6129b6a99c626ec7d55550d64e0bc0635c81f782da1e9045ea98ff1e320d7"
+  }
+}

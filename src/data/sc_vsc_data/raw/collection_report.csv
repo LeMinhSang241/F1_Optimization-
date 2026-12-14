@@ -1,0 +1,84 @@
+Year,RoundNumber,EventName,Country,Location,Session,RaceId,RaceControlMessageCount,TrackStatusRecordCount,HasRaceControlMessages,HasTrackStatus,CollectionStatus,Error
+2020,1,Austrian Grand Prix,Austria,Spielberg,Race,2020_01_Austrian Grand Prix,87,18,True,True,success,
+2020,2,Styrian Grand Prix,Austria,Spielberg,Race,2020_02_Styrian Grand Prix,104,5,True,True,success,
+2020,3,Hungarian Grand Prix,Hungary,Budapest,Race,2020_03_Hungarian Grand Prix,107,9,True,True,success,
+2020,4,British Grand Prix,Great Britain,Silverstone,Race,2020_04_British Grand Prix,54,9,True,True,success,
+2020,5,70th Anniversary Grand Prix,Great Britain,Silverstone,Race,2020_05_70th Anniversary Grand Prix,53,5,True,True,success,
+2020,6,Spanish Grand Prix,Spain,Barcelona,Race,2020_06_Spanish Grand Prix,72,3,True,True,success,
+2020,7,Belgian Grand Prix,Belgium,Spa-Francorchamps,Race,2020_07_Belgian Grand Prix,28,9,True,True,success,
+2020,8,Italian Grand Prix,Italy,Monza,Race,2020_08_Italian Grand Prix,71,10,True,True,success,
+2020,9,Tuscan Grand Prix,Italy,Mugello,Race,2020_09_Tuscan Grand Prix,44,12,True,True,success,
+2020,10,Russian Grand Prix,Russia,Sochi,Race,2020_10_Russian Grand Prix,65,8,True,True,success,
+2020,11,Eifel Grand Prix,Germany,Nürburgring,Race,2020_11_Eifel Grand Prix,77,13,True,True,success,
+2020,12,Portuguese Grand Prix,Portugal,Portimão,Race,2020_12_Portuguese Grand Prix,119,3,True,True,success,
+2020,13,Emilia Romagna Grand Prix,Italy,Imola,Race,2020_13_Emilia Romagna Grand Prix,73,14,True,True,success,
+2020,14,Turkish Grand Prix,Turkey,Istanbul,Race,2020_14_Turkish Grand Prix,167,43,True,True,success,
+2020,15,Bahrain Grand Prix,Bahrain,Sakhir,Race,2020_15_Bahrain Grand Prix,56,11,True,True,success,
+2020,16,Sakhir Grand Prix,Bahrain,Sakhir,Race,2020_16_Sakhir Grand Prix,89,16,True,True,success,
+2020,17,Abu Dhabi Grand Prix,Abu Dhabi,Yas Island,Race,2020_17_Abu Dhabi Grand Prix,58,5,True,True,success,
+2021,1,Bahrain Grand Prix,Bahrain,Sakhir,Race,2021_01_Bahrain Grand Prix,58,13,True,True,success,
+2021,2,Emilia Romagna Grand Prix,Italy,Imola,Race,2021_02_Emilia Romagna Grand Prix,147,22,True,True,success,
+2021,3,Portuguese Grand Prix,Portugal,Portimão,Race,2021_03_Portuguese Grand Prix,91,3,True,True,success,
+2021,4,Spanish Grand Prix,Spain,Barcelona,Race,2021_04_Spanish Grand Prix,81,4,True,True,success,
+2021,5,Monaco Grand Prix,Monaco,Monte Carlo,Race,2021_05_Monaco Grand Prix,121,1,True,True,success,
+2021,6,Azerbaijan Grand Prix,Azerbaijan,Baku,Race,2021_06_Azerbaijan Grand Prix,88,30,True,True,success,
+2021,7,French Grand Prix,France,Le Castellet,Race,2021_07_French Grand Prix,46,1,True,True,success,
+2021,8,Styrian Grand Prix,Austria,Spielberg,Race,2021_08_Styrian Grand Prix,104,3,True,True,success,
+2021,9,Austrian Grand Prix,Austria,Spielberg,Race,2021_09_Austrian Grand Prix,118,5,True,True,success,
+2021,10,British Grand Prix,Great Britain,Silverstone,Race,2021_10_British Grand Prix,66,13,True,True,success,
+2021,11,Hungarian Grand Prix,Hungary,Budapest,Race,2021_11_Hungarian Grand Prix,69,8,True,True,success,
+2021,12,Belgian Grand Prix,Belgium,Spa-Francorchamps,Race,2021_12_Belgian Grand Prix,33,6,True,True,success,
+2021,13,Dutch Grand Prix,Netherlands,Zandvoort,Race,2021_13_Dutch Grand Prix,130,3,True,True,success,
+2021,14,Italian Grand Prix,Italy,Monza,Race,2021_14_Italian Grand Prix,88,18,True,True,success,
+2021,15,Russian Grand Prix,Russia,Sochi,Race,2021_15_Russian Grand Prix,99,17,True,True,success,
+2021,16,Turkish Grand Prix,Turkey,Istanbul,Race,2021_16_Turkish Grand Prix,98,16,True,True,success,
+2021,17,United States Grand Prix,United States,Austin,Race,2021_17_United States Grand Prix,105,8,True,True,success,
+2021,18,Mexico City Grand Prix,Mexico,Mexico City,Race,2021_18_Mexico City Grand Prix,110,5,True,True,success,
+2021,19,São Paulo Grand Prix,Brazil,São Paulo,Race,2021_19_São Paulo Grand Prix,126,9,True,True,success,
+2021,20,Qatar Grand Prix,Qatar,Lusail,Race,2021_20_Qatar Grand Prix,85,27,True,True,success,
+2021,21,Saudi Arabian Grand Prix,Saudi Arabia,Jeddah,Race,2021_21_Saudi Arabian Grand Prix,98,25,True,True,success,
+2021,22,Abu Dhabi Grand Prix,Abu Dhabi,Yas Island,Race,2021_22_Abu Dhabi Grand Prix,74,9,True,True,success,
+2022,1,Bahrain Grand Prix,Bahrain,Sakhir,Race,2022_01_Bahrain Grand Prix,60,7,True,True,success,
+2022,2,Saudi Arabian Grand Prix,Saudi Arabia,Jeddah,Race,2022_02_Saudi Arabian Grand Prix,90,18,True,True,success,
+2022,3,Australian Grand Prix,Australia,Melbourne,Race,2022_03_Australian Grand Prix,63,17,True,True,success,
+2022,4,Emilia Romagna Grand Prix,Italy,Imola,Race,2022_04_Emilia Romagna Grand Prix,71,8,True,True,success,
+2022,5,Miami Grand Prix,United States,Miami,Race,2022_05_Miami Grand Prix,76,13,True,True,success,
+2022,6,Spanish Grand Prix,Spain,Barcelona,Race,2022_06_Spanish Grand Prix,0,0,False,False,race_failed,RateLimitExceededError: any API: 500 calls/h
+2022,7,Monaco Grand Prix,Monaco,Monaco,Race,2022_07_Monaco Grand Prix,0,0,False,False,race_failed,RateLimitExceededError: any API: 500 calls/h
+2022,8,Azerbaijan Grand Prix,Azerbaijan,Baku,Race,2022_08_Azerbaijan Grand Prix,0,0,False,False,race_failed,RateLimitExceededError: any API: 500 calls/h
+2022,9,Canadian Grand Prix,Canada,Montréal,Race,2022_09_Canadian Grand Prix,0,0,False,False,race_failed,RateLimitExceededError: any API: 500 calls/h
+2022,10,British Grand Prix,Great Britain,Silverstone,Race,2022_10_British Grand Prix,0,0,False,False,race_failed,RateLimitExceededError: any API: 500 calls/h
+2022,11,Austrian Grand Prix,Austria,Spielberg,Race,2022_11_Austrian Grand Prix,0,0,False,False,race_failed,RateLimitExceededError: any API: 500 calls/h
+2022,12,French Grand Prix,France,Le Castellet,Race,2022_12_French Grand Prix,0,0,False,False,race_failed,RateLimitExceededError: any API: 500 calls/h
+2022,13,Hungarian Grand Prix,Hungary,Budapest,Race,2022_13_Hungarian Grand Prix,0,0,False,False,race_failed,RateLimitExceededError: any API: 500 calls/h
+2022,14,Belgian Grand Prix,Belgium,Spa-Francorchamps,Race,2022_14_Belgian Grand Prix,0,0,False,False,race_failed,RateLimitExceededError: any API: 500 calls/h
+2022,15,Dutch Grand Prix,Netherlands,Zandvoort,Race,2022_15_Dutch Grand Prix,0,0,False,False,race_failed,RateLimitExceededError: any API: 500 calls/h
+2022,16,Italian Grand Prix,Italy,Monza,Race,2022_16_Italian Grand Prix,0,0,False,False,race_failed,RateLimitExceededError: any API: 500 calls/h
+2022,17,Singapore Grand Prix,Singapore,Marina Bay,Race,2022_17_Singapore Grand Prix,0,0,False,False,race_failed,RateLimitExceededError: any API: 500 calls/h
+2022,18,Japanese Grand Prix,Japan,Suzuka,Race,2022_18_Japanese Grand Prix,0,0,False,False,race_failed,RateLimitExceededError: any API: 500 calls/h
+2022,19,United States Grand Prix,United States,Austin,Race,2022_19_United States Grand Prix,0,0,False,False,race_failed,RateLimitExceededError: any API: 500 calls/h
+2022,20,Mexico City Grand Prix,Mexico,Mexico City,Race,2022_20_Mexico City Grand Prix,0,0,False,False,race_failed,RateLimitExceededError: any API: 500 calls/h
+2022,21,São Paulo Grand Prix,Brazil,São Paulo,Race,2022_21_São Paulo Grand Prix,0,0,False,False,race_failed,RateLimitExceededError: any API: 500 calls/h
+2022,22,Abu Dhabi Grand Prix,Abu Dhabi,Yas Island,Race,2022_22_Abu Dhabi Grand Prix,0,0,False,False,race_failed,RateLimitExceededError: any API: 500 calls/h
+2023,1,Bahrain Grand Prix,Bahrain,Sakhir,Race,2023_01_Bahrain Grand Prix,73,11,True,True,success,
+2023,2,Saudi Arabian Grand Prix,Saudi Arabia,Jeddah,Race,2023_02_Saudi Arabian Grand Prix,56,4,True,True,success,
+2023,3,Australian Grand Prix,Australia,Melbourne,Race,2023_03_Australian Grand Prix,103,23,True,True,success,
+2023,4,Azerbaijan Grand Prix,Azerbaijan,Baku,Race,2023_04_Azerbaijan Grand Prix,52,18,True,True,success,
+2023,5,Miami Grand Prix,United States,Miami,Race,2023_05_Miami Grand Prix,38,5,True,True,success,
+2023,6,Monaco Grand Prix,Monaco,Monaco,Race,2023_06_Monaco Grand Prix,242,29,True,True,success,
+2023,7,Spanish Grand Prix,Spain,Barcelona,Race,2023_07_Spanish Grand Prix,47,1,True,True,success,
+2023,8,Canadian Grand Prix,Canada,Montréal,Race,2023_08_Canadian Grand Prix,75,17,True,True,success,
+2023,9,Austrian Grand Prix,Austria,Spielberg,Race,2023_09_Austrian Grand Prix,217,9,True,True,success,
+2023,10,British Grand Prix,Great Britain,Silverstone,Race,2023_10_British Grand Prix,44,5,True,True,success,
+2023,11,Hungarian Grand Prix,Hungary,Budapest,Race,2023_11_Hungarian Grand Prix,87,5,True,True,success,
+2023,12,Belgian Grand Prix,Belgium,Spa-Francorchamps,Race,2023_12_Belgian Grand Prix,54,11,True,True,success,
+2023,13,Dutch Grand Prix,Netherlands,Zandvoort,Race,2023_13_Dutch Grand Prix,74,16,True,True,success,
+2023,14,Italian Grand Prix,Italy,Monza,Race,2023_14_Italian Grand Prix,43,3,True,True,success,
+2023,15,Singapore Grand Prix,Singapore,Marina Bay,Race,2023_15_Singapore Grand Prix,74,20,True,True,success,
+2023,16,Japanese Grand Prix,Japan,Suzuka,Race,2023_16_Japanese Grand Prix,71,12,True,True,success,
+2023,17,Qatar Grand Prix,Qatar,Lusail,Race,2023_17_Qatar Grand Prix,135,8,True,True,success,
+2023,18,United States Grand Prix,United States,Austin,Race,2023_18_United States Grand Prix,79,7,True,True,success,
+2023,19,Mexico City Grand Prix,Mexico,Mexico City,Race,2023_19_Mexico City Grand Prix,96,21,True,True,success,
+2023,20,São Paulo Grand Prix,Brazil,São Paulo,Race,2023_20_São Paulo Grand Prix,51,11,True,True,success,
+2023,21,Las Vegas Grand Prix,United States,Las Vegas,Race,2023_21_Las Vegas Grand Prix,73,24,True,True,success,
+2023,22,Abu Dhabi Grand Prix,Abu Dhabi,Yas Island,Race,2023_22_Abu Dhabi Grand Prix,65,3,True,True,success,

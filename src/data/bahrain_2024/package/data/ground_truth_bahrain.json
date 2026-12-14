@@ -1,0 +1,86 @@
+{
+  "year": 2024,
+  "event": "Bahrain Grand Prix",
+  "session": "Race",
+  "source": "FastF1",
+  "drivers": {
+    "VER": {
+      "abbreviation": "VER",
+      "stints": [
+        {
+          "stint": 1,
+          "compound": "SOFT",
+          "lap_start": 1,
+          "lap_end": 17,
+          "lap_count": 17
+        },
+        {
+          "stint": 2,
+          "compound": "HARD",
+          "lap_start": 18,
+          "lap_end": 37,
+          "lap_count": 20
+        },
+        {
+          "stint": 3,
+          "compound": "SOFT",
+          "lap_start": 38,
+          "lap_end": 57,
+          "lap_count": 20
+        }
+      ]
+    },
+    "PER": {
+      "abbreviation": "PER",
+      "stints": [
+        {
+          "stint": 1,
+          "compound": "SOFT",
+          "lap_start": 1,
+          "lap_end": 12,
+          "lap_count": 12
+        },
+        {
+          "stint": 2,
+          "compound": "HARD",
+          "lap_start": 13,
+          "lap_end": 36,
+          "lap_count": 24
+        },
+        {
+          "stint": 3,
+          "compound": "SOFT",
+          "lap_start": 37,
+          "lap_end": 57,
+          "lap_count": 21
+        }
+      ]
+    },
+    "SAI": {
+      "abbreviation": "SAI",
+      "stints": [
+        {
+          "stint": 1,
+          "compound": "SOFT",
+          "lap_start": 1,
+          "lap_end": 14,
+          "lap_count": 14
+        },
+        {
+          "stint": 2,
+          "compound": "HARD",
+          "lap_start": 15,
+          "lap_end": 35,
+          "lap_count": 21
+        },
+        {
+          "stint": 3,
+          "compound": "HARD",
+          "lap_start": 36,
+          "lap_end": 57,
+          "lap_count": 22
+        }
+      ]
+    }
+  }
+}

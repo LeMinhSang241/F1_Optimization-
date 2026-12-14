@@ -7,6 +7,7 @@ import fastf1
 import pandas as pd
 
 YEAR = 2023
+SUPPORTED_YEARS = (2023, 2024)
 SESSION = "Race"
 DATA_DIR = Path(__file__).resolve().parent
 DEFAULT_CACHE = DATA_DIR / "f1_cache"
@@ -14,6 +15,10 @@ DEFAULT_CACHE = DATA_DIR / "f1_cache"
 CIRCUITS = {
     "monza": {"event": "Italian Grand Prix", "n_laps": 53},
     "silverstone": {"event": "British Grand Prix", "n_laps": 52},
+    "bahrain": {"event": "Bahrain Grand Prix", "n_laps": 56},
+    "barcelona": {"event": "Spanish Grand Prix", "n_laps": 57},
+    "red_bull_ring": {"event": "Austrian Grand Prix", "n_laps": 71},
+    "suzuka": {"event": "Japanese Grand Prix", "n_laps": 53},
 }
 
 WEATHER_COLUMNS = [
@@ -42,10 +47,10 @@ def enable_cache(cache_path: Path) -> None:
         fastf1.Cache.configure(cache_dir=str(cache_path))
 
 
-def load_session(circuit: str, cache_path: Path):
+def load_session(circuit: str, cache_path: Path, year: int = YEAR):
     """Load laps + weather only. Car telemetry is not needed and is slow to load."""
     enable_cache(cache_path)
-    session = fastf1.get_session(YEAR, CIRCUITS[circuit]["event"], SESSION)
+    session = fastf1.get_session(year, CIRCUITS[circuit]["event"], SESSION)
     session.load(laps=True, telemetry=False, weather=True, messages=False)
     return session
 
@@ -58,9 +63,25 @@ def build_driver_lap_weather(laps: pd.DataFrame, weather: pd.DataFrame) -> pd.Da
     l = laps[LAP_COLUMNS].copy()
     l["LapNumber"] = pd.to_numeric(l["LapNumber"], errors="coerce")
 
-    # Lap midpoint in session time. Fall back to (end - lap time) if the start is missing.
-    start = l["LapStartTime"].fillna(l["Time"] - l["LapTime"])
-    duration = l["LapTime"].fillna(l["Time"] - start).fillna(FALLBACK_LAP_DURATION)
+    # FastF1 stores these as elapsed-time values. Normalize explicitly because
+    # an all-missing column in a small DataFrame can otherwise be inferred as
+    # datetime64, which cannot be subtracted from a Timedelta column.
+    for column in ("LapStartTime", "Time", "LapTime"):
+        values = l[column]
+        if pd.api.types.is_datetime64_any_dtype(values.dtype) and values.isna().all():
+            # A column containing only pd.NaT may be inferred as datetime64.
+            l[column] = pd.Series(pd.NaT, index=l.index, dtype="timedelta64[ns]")
+        else:
+            l[column] = pd.to_timedelta(values, errors="coerce")
+
+    # Prefer the recorded start; otherwise infer it from end - lap duration.
+    inferred_start = l["Time"] - l["LapTime"]
+    start = l["LapStartTime"].combine_first(inferred_start)
+
+    # Prefer the recorded duration; otherwise infer it from end - start.
+    inferred_duration = l["Time"] - start
+    duration = l["LapTime"].combine_first(inferred_duration)
+    duration = duration.fillna(FALLBACK_LAP_DURATION)
     l["LapMid"] = start + duration / 2
 
     n_no_time = int(l["LapMid"].isna().sum())
@@ -144,13 +165,18 @@ def collect_weather(
     cache_path: Path = DEFAULT_CACHE,
     smooth: int = 0,
     join_clean: bool = False,
+    year: int = YEAR,
 ) -> pd.DataFrame:
     """Collect weather for one circuit and write the session-level and per-lap tables."""
+    if year not in SUPPORTED_YEARS:
+        raise ValueError(
+            f"Unsupported year {year}. Choose from: {', '.join(map(str, SUPPORTED_YEARS))}"
+        )
     cfg = CIRCUITS[circuit]
-    folder = data_dir / f"{circuit}_2023"
+    folder = data_dir / f"{circuit}_{year}"
     folder.mkdir(parents=True, exist_ok=True)
 
-    session = load_session(circuit, cache_path)
+    session = load_session(circuit, cache_path, year=year)
     weather = session.weather_data.loc[:, WEATHER_COLUMNS].copy()
     laps = session.laps
 
@@ -178,7 +204,8 @@ def collect_weather(
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Collect weather and map it to laps.")
     p.add_argument("--circuit", default="monza", choices=sorted(CIRCUITS) + ["all"])
-    p.add_argument("--data-dir", default=str(DATA_DIR), help="Folder containing <circuit>_2023/")
+    p.add_argument("--year", type=int, choices=SUPPORTED_YEARS, default=YEAR)
+    p.add_argument("--data-dir", default=str(DATA_DIR), help="Folder containing <circuit>_<year>/")
     p.add_argument("--cache-dir", default=str(DEFAULT_CACHE), help="FastF1 cache folder")
     p.add_argument("--smooth", type=int, default=0,
                    help="Add TrackTempSmooth: centred rolling median over N laps (0 = off)")
@@ -197,6 +224,7 @@ def main() -> None:
             cache_path=Path(args.cache_dir).resolve(),
             smooth=args.smooth,
             join_clean=args.join_clean,
+            year=args.year,
         )
 
 

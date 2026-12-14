@@ -1,0 +1,86 @@
+{
+  "year": 2023,
+  "event": "Spanish Grand Prix",
+  "session": "Race",
+  "source": "FastF1",
+  "drivers": {
+    "VER": {
+      "abbreviation": "VER",
+      "stints": [
+        {
+          "stint": 1,
+          "compound": "MEDIUM",
+          "lap_start": 1,
+          "lap_end": 26,
+          "lap_count": 26
+        },
+        {
+          "stint": 2,
+          "compound": "HARD",
+          "lap_start": 27,
+          "lap_end": 52,
+          "lap_count": 26
+        },
+        {
+          "stint": 3,
+          "compound": "SOFT",
+          "lap_start": 53,
+          "lap_end": 66,
+          "lap_count": 14
+        }
+      ]
+    },
+    "HAM": {
+      "abbreviation": "HAM",
+      "stints": [
+        {
+          "stint": 1,
+          "compound": "SOFT",
+          "lap_start": 1,
+          "lap_end": 24,
+          "lap_count": 24
+        },
+        {
+          "stint": 2,
+          "compound": "MEDIUM",
+          "lap_start": 25,
+          "lap_end": 50,
+          "lap_count": 26
+        },
+        {
+          "stint": 3,
+          "compound": "SOFT",
+          "lap_start": 51,
+          "lap_end": 66,
+          "lap_count": 16
+        }
+      ]
+    },
+    "RUS": {
+      "abbreviation": "RUS",
+      "stints": [
+        {
+          "stint": 1,
+          "compound": "SOFT",
+          "lap_start": 1,
+          "lap_end": 25,
+          "lap_count": 25
+        },
+        {
+          "stint": 2,
+          "compound": "MEDIUM",
+          "lap_start": 26,
+          "lap_end": 45,
+          "lap_count": 20
+        },
+        {
+          "stint": 3,
+          "compound": "SOFT",
+          "lap_start": 46,
+          "lap_end": 66,
+          "lap_count": 21
+        }
+      ]
+    }
+  }
+}

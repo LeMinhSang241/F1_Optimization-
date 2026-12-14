@@ -1,0 +1,17 @@
+{
+  "algorithm": "sha256",
+  "files": {
+    "data/clean_data.parquet": "5fd69550db6860fc7d15a99e0cb19a0dbc1c90b55b2a55bbfa0281f1243faa45",
+    "data/ground_truth_bahrain.json": "020d1d7571ce364101bb386f27b01f9055e788bf125914df3ed211acfed3d7ec",
+    "data/lap_weather.parquet": "10701bdaeec47b001fc1b02104985a6da96ff604251b7cfbe90755895430b461",
+    "data/lap_weather_by_driver.parquet": "379782077c97716b667a5aa1333935f5bde7e2bd67b50f5ba6a2e5652b608f3b",
+    "data/pit_loss/pit_loss_report.json": "6f653aed356f8ccd7df787f6a6d47c10f61e8252491f1def70a4b8fd35e75071",
+    "data/pit_loss/pit_loss_samples.csv": "326b239fa0d15fd6b221a96466bcbaa26028f215066e9196b5339fb688432bfe",
+    "data/pit_loss/pit_loss_samples.parquet": "53f1bda81984cea6a0140ad7f0c72cd199c327d7a958c90054d0d4437f01eba8",
+    "data/pit_loss/pit_loss_summary.csv": "2c8ca0b6fd4a2333e43af016fa8ae3f7eafc69e9d09e7b9458237e8cf362be16",
+    "data/pit_loss/pit_loss_summary.parquet": "e3baccd0e8f6246e5ac7f153477bd510850406b3663affa353af50f3c346ded9",
+    "data/raw_laps.parquet": "76c577cce6e69f9bd7e9e49783a5de40ac045744166e143724f4b9dd80a56dd5",
+    "data/weather_telemetry.parquet": "4f73f59f6d53643b52184cafa9b438113f770b60a12cee3d61e998c3054c7ede",
+    "metadata.json": "30de20043acd8d5a6893b6879e908c6ab066e6b5bedf3b8d29a6186adad86509"
+  }
+}

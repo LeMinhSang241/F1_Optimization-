@@ -1,0 +1,2 @@
+circuit,year,event,status,quality,method,pit_loss_s,sample_count,candidate_pair_count,rejected_nonpositive_count,fallback_used,warnings
+suzuka,2024,Japanese Grand Prix,estimated,estimated,adjacent_driver_in_out_excess_over_clean_median,22.78200000000001,33,33,0,False,

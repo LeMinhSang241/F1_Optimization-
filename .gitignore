@@ -33,3 +33,6 @@ context_init_tv1.md
 .gemini/
 GEMINI.md
 *gemini*
+
+# FastF1 cache
+src/data/f1_cache/

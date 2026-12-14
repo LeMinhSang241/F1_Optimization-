@@ -1,0 +1,292 @@
+DATA CHARACTERIZATION AND PREPARATION FOR FORMULA 1 RACE STRATEGY ANALYSIS
+
+1. INTRODUCTION
+
+The objective of this work is to collect, process, and characterize historical Formula 1 race data to prepare reliable inputs for a race strategy analysis framework. The work focuses on transforming raw race information into structured datasets that can be used by the Monte Carlo simulation component developed by another team member.
+
+The data preparation covers several aspects of race strategy, including lap performance, tyre characteristics, pit-stop information, weather conditions, race control events, and Safety Car (SC) and Virtual Safety Car (VSC) interventions.
+
+The primary responsibility of this stage is to ensure that the data supplied to the simulation is structured, traceable, and accompanied by appropriate statistical descriptions. The implementation of the Monte Carlo simulation itself is outside the scope of this work.
+
+2. DATA SOURCES AND COLLECTION
+
+Historical Formula 1 data is collected using the FastF1 Python library. FastF1 provides access to race session information, lap timing, tyre information, weather observations, race control messages, and track-status records.
+
+2.1 LAP DATA COLLECTION
+
+The lap data collection module retrieves race-session lap records for selected circuits and seasons. The current collector supports the following circuits:
+
+- Bahrain
+- Barcelona
+- Monza
+- Silverstone
+- Suzuka
+
+The collector extracts the following variables:
+
+- Driver: Driver identifier
+- LapNumber: Sequential lap number
+- LapTime: Recorded lap time
+- TyreLife: Age of the tyre in laps
+- Compound: Tyre compound used
+- TrackStatus: Track condition or status code
+- PitDuration: Derived pit duration associated with a pit-entry lap
+
+The collected data is stored in Parquet format to preserve structured data types and support efficient downstream processing.
+
+Pit duration is derived by matching a driver's pit-entry time with the subsequent pit-exit time. This provides a pit-related time measurement for the corresponding entry lap, although it should not be interpreted as a direct measurement of pit-lane transit loss.
+
+2.2 WEATHER DATA COLLECTION
+
+Weather observations are collected from the corresponding race sessions and associated with individual driver laps.
+
+Weather samples are matched to lap timing using the lap midpoint. This provides a consistent temporal reference for associating weather conditions with each lap.
+
+The weather preparation includes variables such as:
+
+- Air temperature
+- Track temperature
+- Humidity
+- Pressure
+- Wind speed
+- Wind direction
+- Rainfall information, where available
+
+For now, only track temperature and rainfall is being utilized.
+The weather data is processed into two levels:
+
+1. Driver-lap-level weather data, which associates weather observations with individual driver laps.
+2. Lap-level aggregated weather data, which summarizes weather conditions across the race at each lap.
+
+The resulting weather data can be joined with cleaned lap records to support analysis of the relationship between environmental conditions and race performance.
+
+2.3 RACE CONTROL AND TRACK-STATUS DATA
+
+A separate collection process was developed for Safety Car and Virtual Safety Car analysis.
+
+The collector retrieves completed Grand Prix race sessions and extracts:
+
+- Race control messages
+- Track-status transitions
+- Event and circuit metadata
+- Session identifiers
+- Collection status and error information
+
+The initial historical collection was designed to begin in 2020. The duration analysis currently uses observations from the 2020–2023 seasons.
+
+3. DATA CLEANING AND PREPARATION
+
+Raw data may contain incomplete observations, invalid lap records, pit-related timing effects, and other irregularities. A dedicated cleaning process was therefore developed before the data is used for statistical characterization.
+
+3.1 LAP DATA CLEANING
+
+The lap cleaning module applies a series of filters to produce a dataset suitable for race pace and tyre-performance analysis.
+
+The principal cleaning procedures include:
+
+1. Track-status filtering: Only laps recorded under the exact green-track status are retained.
+2. Pit-lap exclusion: Pit-entry laps and inferred pit-exit laps are removed to avoid including pit-related timing effects in normal lap-performance observations.
+3. Lap-time validation: Missing, invalid, or non-finite lap times are excluded.
+4. Tyre validation: Records with invalid tyre-life information or unsupported tyre compounds are removed.
+5. Lap-number validation: Invalid lap numbers are excluded.
+6. Duplicate removal: Duplicate driver-lap records are removed.
+7. Outlier filtering: Lap-time outliers are filtered using a driver-and-compound-based reference. The current default upper threshold is 1.07 times the corresponding median lap time.
+
+The cleaning module also produces a report containing input and output record counts, exclusion counts, and warnings about checks that could not be verified from the available columns.
+
+This process aims to retain representative racing laps while reducing the influence of pit stops, non-green conditions, and anomalous timing records.
+
+3.2 WEATHER DATA INTEGRATION
+
+After weather observations have been associated with driver laps, the weather dataset can be joined with the cleaned lap records.
+
+This creates a combined dataset containing lap performance, tyre information, and environmental conditions. The combined data provides a basis for investigating how track and weather conditions relate to lap-time variation.
+
+3.3 GROUND-TRUTH STINT DATA
+
+A separate module extracts race results and tyre-stint information from FastF1.
+
+The extracted information includes the leading classified finishers and their corresponding stint records. This provides a reference dataset for comparing observed race outcomes and tyre strategies with outputs from the broader race strategy analysis.
+
+The ground-truth extraction is intended to preserve actual race observations in a structured format rather than generate or simulate alternative strategies.
+
+4. PIT-STOP DATA CHARACTERIZATION
+
+Pit-stop information is an important input for race strategy analysis because it helps characterize the time cost associated with changing tyres.
+
+The data preparation includes the extraction of pit-entry and pit-exit information and the derivation of pit duration.
+
+A separate pit-loss calculation module estimates pit-stop loss by comparing the relevant in-lap and out-lap performance against a driver's clean-lap reference pace.
+
+The resulting pit-loss estimate is based on the difference between pit-affected laps and the driver's representative clean-lap pace. It should therefore be distinguished from the direct time spent travelling through the pit lane.
+
+The calculation module exports individual observations and summary statistics to support further analysis.
+
+5. SAFETY CAR AND VIRTUAL SAFETY CAR DATA CHARACTERIZATION
+
+5.1 EVENT RECONSTRUCTION
+
+Safety Car and Virtual Safety Car information is collected from race-control and track-status records.
+
+The cleaning module reconstructs intervention events using track-status transitions. The current reconstruction identifies:
+
+- Safety Car deployment
+- Virtual Safety Car deployment
+- VSC ending phases
+- Return to normal track status
+- VSC-to-SC escalation
+- Red-flag interruptions
+
+Each reconstructed event is assigned race metadata and event-level information, including intervention type, start time, end time, duration, transition statuses, and event completeness.
+
+The event dataset is accompanied by a race-level summary containing the number of SC and VSC interventions in each race and indicators showing whether either intervention type occurred.
+
+5.2 HANDLING CENSORED AND INCOMPLETE EVENTS
+
+A key data-quality issue concerns interventions interrupted by red flags or missing terminating track-status records.
+
+These events cannot always be assigned a valid completed duration. Treating their observed time interval as a normal intervention duration could introduce misleading values into the duration analysis.
+
+The adopted procedure distinguishes between:
+
+- Complete events: Events with a reconstructed start and valid terminating transition.
+- Censored events: Events interrupted by a red-flag transition.
+- Incomplete events: Events without an available terminating boundary.
+
+For duration characterization, only complete events with valid, finite duration values are retained.
+
+Importantly, the exclusion is applied at the event level rather than the race level. A completed intervention remains eligible even if another intervention in the same race was censored or incomplete.
+
+All excluded events are retained in a separate audit dataset with their corresponding exclusion reasons.
+
+5.3 HISTORICAL DURATION DATASET
+
+To increase the number of observations available for duration characterization, the historical collection was expanded beyond the initial 2023 dataset.
+
+The current duration dataset covers the 2020–2023 seasons and contains:
+
+- Safety Car: 46 completed observations
+- Virtual Safety Car: 34 completed observations
+- Total: 80 completed observations
+
+The exclusion audit contains 14 events: 13 censored events and one incomplete event.
+
+The resulting duration samples preserve their season, race, circuit, event identifier, intervention type, start time, end time, and duration. This allows each observation to be traced to its original race.
+
+5.4 DURATION DESCRIPTIVE STATISTICS
+
+The completed intervention observations produce the following descriptive statistics:
+
+Statistic                  Safety Car       Virtual Safety Car
+Sample size                46                34
+Mean duration (s)          515.19            110.62
+Standard deviation (s)     185.95            89.61
+Minimum (s)                89.42             19.04
+25th percentile (s)        382.22            49.52
+Median (s)                 503.24            78.99
+75th percentile (s)        658.56            138.57
+90th percentile (s)        766.79            205.07
+Maximum (s)                889.43            441.24
+
+The observed Safety Car durations are generally longer than the Virtual Safety Car durations. The VSC observations also exhibit considerable variation relative to their median.
+
+These statistics characterize the completed observations only. They do not represent the durations of censored or incomplete interventions.
+
+5.5 EMPIRICAL DISTRIBUTION REPRESENTATION
+
+The duration data is prepared as empirical observations rather than fitted to a predefined theoretical distribution.
+
+Separate samples are maintained for SC and VSC. Each observation retains its original duration and race-level provenance.
+
+This representation preserves the observed data without imposing assumptions about normality or another parametric distribution. It also allows the downstream simulation developer to select an appropriate sampling method.
+
+Binned frequency and probability tables can be generated as supporting descriptive outputs. However, the original observation-level samples remain the primary duration input because binning can remove information about individual durations.
+
+6. STATISTICAL INPUT PREPARATION FOR THE MONTE CARLO COMPONENT
+
+The data preparation work is intended to provide the Monte Carlo development team with structured historical inputs. The expanded race-level summary now covers the 2020–2023 seasons and includes 83 race records, including races with no SC or VSC interventions.
+
+The prepared input categories are:
+
+- SC occurrence: Race-level occurrence indicators and empirical proportions, calculated across 83 races from 2020–2023.
+- VSC occurrence: Race-level occurrence indicators and empirical proportions, calculated across the same 83 races.
+- Intervention counts: Empirical per-race count distributions for SC and VSC.
+- SC duration: 46 completed empirical duration observations from 2020–2023.
+- VSC duration: 34 completed empirical duration observations from 2020–2023.
+- Intervention timing: Start and end lap information. Requires further lap mapping.
+- Event sequence: Ordered SC/VSC events and transitions. Requires further validation.
+
+6.1 EXPANDED RACE-LEVEL OCCURRENCE
+
+The expanded race summary contains 83 race records: 17 from 2020, 22 from 2021, 22 from 2022, and 22 from 2023. Across these races, 59 SC events and 35 VSC events are recorded, for 94 interventions in total.
+
+The empirical race occurrence proportions are:
+
+- SC occurred in 43 of 83 races (51.8%).
+- VSC occurred in 27 of 83 races (32.5%).
+- At least one SC or VSC occurred in 47 of 83 races (56.6%).
+
+The joint race outcomes are:
+
+- Neither SC nor VSC: 36 races (43.4%).
+- VSC only: 4 races (4.8%).
+- SC only: 20 races (24.1%).
+- Both SC and VSC: 23 races (27.7%).
+
+These are descriptive proportions from the collected 2020–2023 race sample. They are not universal probabilities for all Formula 1 races.
+
+6.2 EMPIRICAL INTERVENTION-COUNT DISTRIBUTIONS
+
+The number of interventions per race is retained as a discrete empirical distribution. The observed counts across all 83 races are:
+
+Safety Car count:
+- 0 events: 40 races (48.2%).
+- 1 event: 30 races (36.1%).
+- 2 events: 10 races (12.0%).
+- 3 events: 3 races (3.6%).
+
+Virtual Safety Car count:
+- 0 events: 56 races (67.5%).
+- 1 event: 21 races (25.3%).
+- 2 events: 5 races (6.0%).
+- 4 events: 1 race (1.2%).
+
+No race in this sample has exactly three VSC events. These frequencies are empirical observations; they are not fitted theoretical count distributions.
+
+The race-level summary and event-level file reconcile: the summary reports 59 SC and 35 VSC events, matching the 94 event records. The event file contains 80 complete events, 13 censored events, and one incomplete event. The 80 complete events correspond to the duration samples: 46 SC and 34 VSC observations.
+
+The occurrence and count inputs retain race-level structure, including the joint outcomes. This is important because SC and VSC events can occur in the same race. The downstream simulation developer can decide how to use these inputs; this data-preparation work does not prescribe or implement a sampling procedure.
+
+7. DATA VISUALIZATION AND QUALITY ASSURANCE
+
+A plotting and reporting module was also developed to support data inspection and characterization.
+
+The visualization process includes a cleaning funnel, weather-related plots, and tyre-stint timelines. These visualizations help communicate the effect of cleaning procedures and illustrate the structure of the collected data.
+
+Unit tests were developed for several processing components, including lap cleaning, pit-loss calculations, weather processing, ground-truth extraction, and data collection.
+
+The tests use controlled inputs and mocked dependencies where appropriate, reducing reliance on repeated live data downloads.
+
+These tests are intended to verify individual processing rules and expected outputs. They should be distinguished from full end-to-end validation against every historical race.
+
+8. LIMITATIONS AND FURTHER WORK
+
+Several limitations remain in the current data preparation.
+
+First, intervention start and end lap numbers are currently unavailable in the exported SC/VSC event records. The timestamp-based event reconstruction is available, but the current race-control-message matching procedure has not successfully populated the lap fields. A direct join against the original lap timing data is therefore required before a reliable intervention timing distribution can be produced.
+
+Second, the duration samples exclude censored and incomplete events. This provides a consistent completed-event dataset, but the resulting distributions may not represent interventions interrupted by red flags or other unusual race conditions.
+
+Finally, the duration samples span multiple seasons and circuits. Season and circuit identifiers have been retained so that the downstream analysis can inspect possible differences across these groups.
+
+The expanded SC/VSC race-level summary is now available for 2020–2023 and includes 83 races, including races with zero interventions. Its event totals reconcile with the event-level file. However, the exported event file still has missing StartLap and EndLap values for all 94 events, so intervention timing distributions cannot yet be prepared from these fields. Event sequences also require further validation against the original track-status timelines before they are treated as final inputs.
+
+9. CONCLUSION
+
+The work completed establishes a data preparation framework for Formula 1 race strategy analysis. It covers historical lap data collection, lap cleaning, pit-stop information extraction, pit-loss estimation, weather integration, ground-truth stint extraction, and Safety Car/Virtual Safety Car event reconstruction.
+
+For SC/VSC duration characterization, the historical sample has been expanded to 2020–2023. The resulting dataset contains 46 completed Safety Car observations and 34 completed Virtual Safety Car observations, with censored and incomplete events documented separately.
+
+The prepared outputs consist of structured raw and cleaned datasets, 2020–2023 race-level occurrence and intervention-count summaries, empirical SC/VSC duration samples, descriptive statistics, exclusion audits, and supporting visualizations.
+
+The final responsibility of this stage is to provide transparent and traceable historical inputs. The implementation of sampling procedures, race simulations, and strategy evaluation remains the responsibility of the Monte Carlo development team.

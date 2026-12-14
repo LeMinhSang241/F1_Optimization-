@@ -1,0 +1,2 @@
+circuit,year,event,status,quality,method,pit_loss_s,sample_count,candidate_pair_count,rejected_nonpositive_count,fallback_used,warnings
+silverstone,2023,British Grand Prix,estimated,estimated,adjacent_driver_in_out_excess_over_clean_median,19.673000000000002,9,9,0,False,

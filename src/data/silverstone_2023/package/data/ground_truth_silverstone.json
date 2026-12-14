@@ -1,0 +1,65 @@
+{
+  "year": 2023,
+  "event": "British Grand Prix",
+  "session": "Race",
+  "source": "FastF1",
+  "drivers": {
+    "VER": {
+      "abbreviation": "VER",
+      "stints": [
+        {
+          "stint": 1,
+          "compound": "MEDIUM",
+          "lap_start": 1,
+          "lap_end": 33,
+          "lap_count": 33
+        },
+        {
+          "stint": 2,
+          "compound": "SOFT",
+          "lap_start": 34,
+          "lap_end": 52,
+          "lap_count": 19
+        }
+      ]
+    },
+    "NOR": {
+      "abbreviation": "NOR",
+      "stints": [
+        {
+          "stint": 1,
+          "compound": "MEDIUM",
+          "lap_start": 1,
+          "lap_end": 33,
+          "lap_count": 33
+        },
+        {
+          "stint": 2,
+          "compound": "HARD",
+          "lap_start": 34,
+          "lap_end": 52,
+          "lap_count": 19
+        }
+      ]
+    },
+    "HAM": {
+      "abbreviation": "HAM",
+      "stints": [
+        {
+          "stint": 1,
+          "compound": "MEDIUM",
+          "lap_start": 1,
+          "lap_end": 33,
+          "lap_count": 33
+        },
+        {
+          "stint": 2,
+          "compound": "SOFT",
+          "lap_start": 34,
+          "lap_end": 52,
+          "lap_count": 19
+        }
+      ]
+    }
+  }
+}

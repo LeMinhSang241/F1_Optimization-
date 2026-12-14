@@ -1,0 +1,194 @@
+{
+  "package_info": {
+    "name": "bahrain_2024_race_data",
+    "version": "1.0.0",
+    "created_at": "2026-12-14T02:12:56.700948+00:00"
+  },
+  "event": {
+    "circuit": "Bahrain",
+    "season": 2024,
+    "grand_prix": "Bahrain Grand Prix"
+  },
+  "session": {
+    "type": "Race"
+  },
+  "datasets": [
+    {
+      "file": "clean_data.parquet",
+      "format": "parquet",
+      "row_count": 1006,
+      "columns": [
+        "Driver",
+        "LapNumber",
+        "LapTime",
+        "TyreLife",
+        "Compound",
+        "TrackStatus",
+        "PitDuration",
+        "LapTimeSeconds"
+      ]
+    },
+    {
+      "file": "ground_truth_bahrain.json",
+      "format": "json",
+      "row_count": null,
+      "columns": null
+    },
+    {
+      "file": "lap_weather.parquet",
+      "format": "parquet",
+      "row_count": 56,
+      "columns": [
+        "LapNumber",
+        "TrackTemp",
+        "AirTemp",
+        "Humidity",
+        "WindSpeed",
+        "Rainfall",
+        "n_drivers",
+        "dTrackTemp"
+      ]
+    },
+    {
+      "file": "lap_weather_by_driver.parquet",
+      "format": "parquet",
+      "row_count": 1129,
+      "columns": [
+        "Driver",
+        "LapNumber",
+        "LapStartTime",
+        "Time",
+        "LapTime",
+        "LapMid",
+        "WeatherTime",
+        "AirTemp",
+        "Humidity",
+        "Rainfall",
+        "TrackTemp",
+        "WindDirection",
+        "WindSpeed"
+      ]
+    },
+    {
+      "file": "pit_loss/pit_loss_report.json",
+      "format": "json",
+      "row_count": null,
+      "columns": null
+    },
+    {
+      "file": "pit_loss/pit_loss_samples.csv",
+      "format": "csv",
+      "row_count": 36,
+      "columns": [
+        "driver",
+        "in_lap",
+        "out_lap",
+        "in_lap_time_s",
+        "out_lap_time_s",
+        "baseline_lap_time_s",
+        "estimated_loss_s"
+      ]
+    },
+    {
+      "file": "pit_loss/pit_loss_samples.parquet",
+      "format": "parquet",
+      "row_count": 36,
+      "columns": [
+        "driver",
+        "in_lap",
+        "out_lap",
+        "in_lap_time_s",
+        "out_lap_time_s",
+        "baseline_lap_time_s",
+        "estimated_loss_s"
+      ]
+    },
+    {
+      "file": "pit_loss/pit_loss_summary.csv",
+      "format": "csv",
+      "row_count": 1,
+      "columns": [
+        "circuit",
+        "year",
+        "event",
+        "status",
+        "quality",
+        "method",
+        "pit_loss_s",
+        "sample_count",
+        "candidate_pair_count",
+        "rejected_nonpositive_count",
+        "fallback_used",
+        "warnings"
+      ]
+    },
+    {
+      "file": "pit_loss/pit_loss_summary.parquet",
+      "format": "parquet",
+      "row_count": 1,
+      "columns": [
+        "circuit",
+        "year",
+        "event",
+        "status",
+        "quality",
+        "method",
+        "pit_loss_s",
+        "sample_count",
+        "candidate_pair_count",
+        "rejected_nonpositive_count",
+        "fallback_used",
+        "warnings"
+      ]
+    },
+    {
+      "file": "raw_laps.parquet",
+      "format": "parquet",
+      "row_count": 1129,
+      "columns": [
+        "Driver",
+        "LapNumber",
+        "LapTime",
+        "TyreLife",
+        "Compound",
+        "TrackStatus",
+        "PitDuration"
+      ]
+    },
+    {
+      "file": "weather_telemetry.parquet",
+      "format": "parquet",
+      "row_count": 157,
+      "columns": [
+        "Time",
+        "AirTemp",
+        "Humidity",
+        "Rainfall",
+        "TrackTemp",
+        "WindDirection",
+        "WindSpeed"
+      ]
+    }
+  ],
+  "processing": {
+    "script": "src/data/package.py",
+    "steps": [
+      "Copy all files from the bahrain 2024 dataset directory into package/data.",
+      "Convert pit_loss CSV files to Parquet with pandas; CSV copies are retained."
+    ]
+  },
+  "data_quality": {
+    "pit_loss_quality": "estimated",
+    "pit_loss_method": "adjacent_driver_in_out_excess_over_clean_median",
+    "pit_loss_sample_count": 33,
+    "notes": [
+      "Pit-loss values are an uncalibrated timing proxy, not directly measured pit-lane transit time.",
+      "See data/pit_loss/pit_loss_report.json for assumptions and validation details."
+    ]
+  },
+  "software": {
+    "python": "3.13.7",
+    "pandas": "3.1.2",
+    "pyarrow": "26.0.1"
+  }
+}

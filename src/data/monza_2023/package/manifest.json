@@ -1,0 +1,18 @@
+{
+  "algorithm": "sha256",
+  "files": {
+    "data/clean_data.parquet": "1ba56bf698c7763597d31c5d17e1680391bd501255b5ef567e56524d8ce7f123",
+    "data/clean_laps.parquet": "891d6a944ebd00a7c222111a88f47103db0d985a8fd749f0e4f3e537c7c4b1ef",
+    "data/ground_truth_monza.json": "be76d78586bdecfdaefe41965b37a85b6df7d04381da27e2c62ad5c528acffc6",
+    "data/lap_weather.parquet": "3cb68066526b4f02d34c63eddce606de1c970a7cb6cea324af11695ecbc792a3",
+    "data/lap_weather_by_driver.parquet": "8d6d55f6df4ae6744d7b3c5b0cd70fad3d888adaf7afdefe297cf16590d7b37b",
+    "data/pit_loss/pit_loss_report.json": "906d25227968e3110e2056bb0dfee6e002d2146b2eb5907f61685d5af7f91693",
+    "data/pit_loss/pit_loss_samples.csv": "0275372a836c487ab7556655994509512d38c35261f50a19c6d34e85735c4890",
+    "data/pit_loss/pit_loss_samples.parquet": "6d737fc8c99fd2bd2e8c8093a87e3651aed9c157500a26b5ab24cd63b86e9b42",
+    "data/pit_loss/pit_loss_summary.csv": "87c67b7f96f76be2eeca2d3ee9e313d8d8a71684c9fb314a45dd37a97ea71702",
+    "data/pit_loss/pit_loss_summary.parquet": "eddc79b8dd562f8b7d9240d0749ff3436f4735dd3154dffbafaea640ad8ce8f2",
+    "data/raw_laps.parquet": "aa16da6488e5d000c0727516ce6a1f91734a70353c20f881b1322e48c5033d5a",
+    "data/weather_telemetry.parquet": "b12b692548b1ba6dcf83a3b724e3efa40dde3dee9db9fb4d291e90b66d32429d",
+    "metadata.json": "af2584a054084868b845265e5d54a24e01ec0cb46ebb1b8fe5d40ab14929f52e"
+  }
+}

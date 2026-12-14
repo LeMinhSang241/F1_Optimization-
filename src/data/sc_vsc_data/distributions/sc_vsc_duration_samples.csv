@@ -1,0 +1,81 @@
+Year,RoundNumber,EventName,RaceId,Country,Location,EventNumber,Type,StartTime,EndTime,DurationSeconds
+2020,1,Austrian Grand Prix,2020_01_Austrian Grand Prix,Austria,Spielberg,1,SC,0 days 01:02:31.497000,0 days 01:10:47.603000,496.106
+2020,1,Austrian Grand Prix,2020_01_Austrian Grand Prix,Austria,Spielberg,2,SC,0 days 01:34:38.932000,0 days 01:40:24.625000,345.693
+2020,1,Austrian Grand Prix,2020_01_Austrian Grand Prix,Austria,Spielberg,3,SC,0 days 01:40:55.235000,0 days 01:51:02.467000,607.232
+2020,2,Styrian Grand Prix,2020_02_Styrian Grand Prix,Austria,Spielberg,1,SC,0 days 00:33:51.938000,0 days 00:37:48.141000,236.203
+2020,4,British Grand Prix,2020_04_British Grand Prix,Great Britain,Silverstone,1,SC,0 days 00:35:21.022000,0 days 00:44:16.115000,535.093
+2020,4,British Grand Prix,2020_04_British Grand Prix,Great Britain,Silverstone,2,SC,0 days 00:55:05.878000,0 days 01:09:55.304000,889.426
+2020,7,Belgian Grand Prix,2020_07_Belgian Grand Prix,Belgium,Spa-Francorchamps,1,SC,0 days 00:52:19.307000,0 days 01:03:21.213000,661.906
+2020,8,Italian Grand Prix,2020_08_Italian Grand Prix,Italy,Monza,1,SC,0 days 01:01:35.482000,0 days 01:08:43.757000,428.275
+2020,9,Tuscan Grand Prix,2020_09_Tuscan Grand Prix,Italy,Mugello,1,SC,0 days 00:34:03.516000,0 days 00:46:35.103000,751.587
+2020,10,Russian Grand Prix,2020_10_Russian Grand Prix,Russia,Sochi,1,SC,0 days 00:34:32.789000,0 days 00:47:13.597000,760.808
+2020,10,Russian Grand Prix,2020_10_Russian Grand Prix,Russia,Sochi,2,VSC,0 days 01:49:53.243000,0 days 01:50:33.695000,40.452
+2020,11,Eifel Grand Prix,2020_11_Eifel Grand Prix,Germany,Nürburgring,1,VSC,0 days 00:24:07.065000,0 days 00:25:23.675000,76.61
+2020,11,Eifel Grand Prix,2020_11_Eifel Grand Prix,Germany,Nürburgring,2,SC,0 days 01:08:33.328000,0 days 01:19:20.193000,646.865
+2020,13,Emilia Romagna Grand Prix,2020_13_Emilia Romagna Grand Prix,Italy,Imola,1,VSC,0 days 01:12:38.062000,0 days 01:13:15.888000,37.826
+2020,13,Emilia Romagna Grand Prix,2020_13_Emilia Romagna Grand Prix,Italy,Imola,2,SC,0 days 01:40:35.530000,0 days 01:53:53.388000,797.858
+2020,14,Turkish Grand Prix,2020_14_Turkish Grand Prix,Turkey,Istanbul,1,VSC,0 days 00:58:00.357000,0 days 01:01:13.477000,193.12
+2020,15,Bahrain Grand Prix,2020_15_Bahrain Grand Prix,Bahrain,Sakhir,1,SC,0 days 02:00:18.673000,0 days 02:13:13.766000,775.093
+2020,16,Sakhir Grand Prix,2020_16_Sakhir Grand Prix,Bahrain,Sakhir,1,SC,0 days 00:33:23.916000,0 days 00:41:22.426000,478.51
+2020,16,Sakhir Grand Prix,2020_16_Sakhir Grand Prix,Bahrain,Sakhir,2,VSC,0 days 01:28:53.834000,0 days 01:29:48.810000,54.976
+2020,16,Sakhir Grand Prix,2020_16_Sakhir Grand Prix,Bahrain,Sakhir,3,VSC,0 days 01:35:17.792000,0 days 01:36:18.690000,60.898
+2020,16,Sakhir Grand Prix,2020_16_Sakhir Grand Prix,Bahrain,Sakhir,4,SC,0 days 01:36:18.690000,0 days 01:45:48.950000,570.26
+2020,17,Abu Dhabi Grand Prix,2020_17_Abu Dhabi Grand Prix,Abu Dhabi,Yas Island,1,VSC,0 days 00:49:35.215000,0 days 00:52:35.245000,180.03
+2020,17,Abu Dhabi Grand Prix,2020_17_Abu Dhabi Grand Prix,Abu Dhabi,Yas Island,2,SC,0 days 00:52:35.245000,0 days 00:58:45.423000,370.178
+2021,1,Bahrain Grand Prix,2021_01_Bahrain Grand Prix,Bahrain,Sakhir,1,SC,0 days 00:38:12.198000,0 days 00:43:48.936000,336.738
+2021,1,Bahrain Grand Prix,2021_01_Bahrain Grand Prix,Bahrain,Sakhir,2,VSC,0 days 00:45:33.063000,0 days 00:46:29.986000,56.923
+2021,2,Emilia Romagna Grand Prix,2021_02_Emilia Romagna Grand Prix,Italy,Imola,1,SC,0 days 00:34:55.943000,0 days 00:46:44.410000,708.467
+2021,3,Portuguese Grand Prix,2021_03_Portuguese Grand Prix,Portugal,Portimão,1,SC,0 days 00:35:04.391000,0 days 00:44:53.571000,589.18
+2021,4,Spanish Grand Prix,2021_04_Spanish Grand Prix,Spain,Barcelona,1,SC,0 days 00:44:22.323000,0 days 00:48:47.890000,265.567
+2021,6,Azerbaijan Grand Prix,2021_06_Azerbaijan Grand Prix,Azerbaijan,Baku,1,SC,0 days 01:28:32.488000,0 days 01:41:42.267000,789.779
+2021,9,Austrian Grand Prix,2021_09_Austrian Grand Prix,Austria,Spielberg,1,SC,0 days 01:02:54.246000,0 days 01:06:57.843000,243.597
+2021,14,Italian Grand Prix,2021_14_Italian Grand Prix,Italy,Monza,1,VSC,0 days 01:03:21.515000,0 days 01:04:10.726000,49.211
+2021,14,Italian Grand Prix,2021_14_Italian Grand Prix,Italy,Monza,2,SC,0 days 01:39:40.973000,0 days 01:50:52.042000,671.069
+2021,14,Italian Grand Prix,2021_14_Italian Grand Prix,Italy,Monza,3,VSC,0 days 02:10:03.983000,0 days 02:11:10.949000,66.966
+2021,17,United States Grand Prix,2021_17_United States Grand Prix,United States,Austin,1,VSC,0 days 01:48:33.645000,0 days 01:49:06.486000,32.841
+2021,18,Mexico City Grand Prix,2021_18_Mexico City Grand Prix,Mexico,Mexico City,1,SC,0 days 01:03:02.255000,0 days 01:10:07.807000,425.552
+2021,19,São Paulo Grand Prix,2021_19_São Paulo Grand Prix,Brazil,São Paulo,1,SC,0 days 01:08:53.051000,0 days 01:15:55.042000,421.991
+2021,19,São Paulo Grand Prix,2021_19_São Paulo Grand Prix,Brazil,São Paulo,2,VSC,0 days 01:19:10.057000,0 days 01:22:40.247000,210.19
+2021,19,São Paulo Grand Prix,2021_19_São Paulo Grand Prix,Brazil,São Paulo,3,VSC,0 days 01:43:09.876000,0 days 01:44:11.332000,61.456
+2021,20,Qatar Grand Prix,2021_20_Qatar Grand Prix,Qatar,Lusail,1,VSC,0 days 02:23:09.971000,0 days 02:25:59.667000,169.696
+2021,21,Saudi Arabian Grand Prix,2021_21_Saudi Arabian Grand Prix,Saudi Arabia,Jeddah,2,VSC,0 days 02:23:10.025000,0 days 02:25:09.931000,119.906
+2021,21,Saudi Arabian Grand Prix,2021_21_Saudi Arabian Grand Prix,Saudi Arabia,Jeddah,3,VSC,0 days 02:30:07.808000,0 days 02:30:58.271000,50.463
+2021,21,Saudi Arabian Grand Prix,2021_21_Saudi Arabian Grand Prix,Saudi Arabia,Jeddah,4,VSC,0 days 02:33:02.530000,0 days 02:40:23.767000,441.237
+2021,21,Saudi Arabian Grand Prix,2021_21_Saudi Arabian Grand Prix,Saudi Arabia,Jeddah,5,VSC,0 days 02:44:52.318000,0 days 02:45:39.453000,47.135
+2021,22,Abu Dhabi Grand Prix,2021_22_Abu Dhabi Grand Prix,Abu Dhabi,Yas Island,1,VSC,0 days 01:55:03.019000,0 days 01:58:06.176000,183.157
+2021,22,Abu Dhabi Grand Prix,2021_22_Abu Dhabi Grand Prix,Abu Dhabi,Yas Island,2,SC,0 days 02:20:54.313000,0 days 02:31:02.298000,607.985
+2022,1,Bahrain Grand Prix,2022_01_Bahrain Grand Prix,Bahrain,Sakhir,1,VSC,0 days 02:17:19.828000,0 days 02:17:39.726000,19.898
+2022,1,Bahrain Grand Prix,2022_01_Bahrain Grand Prix,Bahrain,Sakhir,2,SC,0 days 02:17:39.726000,0 days 02:28:54.157000,674.431
+2022,2,Saudi Arabian Grand Prix,2022_02_Saudi Arabian Grand Prix,Saudi Arabia,Jeddah,1,VSC,0 days 01:27:32.923000,0 days 01:27:51.962000,19.039
+2022,2,Saudi Arabian Grand Prix,2022_02_Saudi Arabian Grand Prix,Saudi Arabia,Jeddah,2,SC,0 days 01:27:51.962000,0 days 01:38:40.471000,648.509
+2022,2,Saudi Arabian Grand Prix,2022_02_Saudi Arabian Grand Prix,Saudi Arabia,Jeddah,3,VSC,0 days 02:06:20.738000,0 days 02:11:36.808000,316.07
+2022,3,Australian Grand Prix,2022_03_Australian Grand Prix,Australia,Melbourne,1,VSC,0 days 01:05:47.999000,0 days 01:06:34.882000,46.883
+2022,3,Australian Grand Prix,2022_03_Australian Grand Prix,Australia,Melbourne,2,SC,0 days 01:06:34.882000,0 days 01:13:33.242000,418.36
+2022,3,Australian Grand Prix,2022_03_Australian Grand Prix,Australia,Melbourne,3,SC,0 days 01:37:40.082000,0 days 01:45:30.263000,470.181
+2022,3,Australian Grand Prix,2022_03_Australian Grand Prix,Australia,Melbourne,4,VSC,0 days 02:02:57.882000,0 days 02:04:56.094000,118.212
+2022,4,Emilia Romagna Grand Prix,2022_04_Emilia Romagna Grand Prix,Italy,Imola,1,SC,0 days 01:03:13.645000,0 days 01:10:53.647000,460.002
+2022,5,Miami Grand Prix,2022_05_Miami Grand Prix,United States,Miami,1,VSC,0 days 02:05:28.608000,0 days 02:06:49.739000,81.131
+2022,5,Miami Grand Prix,2022_05_Miami Grand Prix,United States,Miami,2,SC,0 days 02:06:49.739000,0 days 02:19:42.516000,772.777
+2023,1,Bahrain Grand Prix,2023_01_Bahrain Grand Prix,Bahrain,Sakhir,1,VSC,0 days 02:09:18.298000,0 days 02:11:06.437000,108.139
+2023,2,Saudi Arabian Grand Prix,2023_02_Saudi Arabian Grand Prix,Saudi Arabia,Jeddah,1,SC,0 days 01:30:11.102000,0 days 01:37:27.407000,436.305
+2023,3,Australian Grand Prix,2023_03_Australian Grand Prix,Australia,Melbourne,1,SC,0 days 01:03:25.831000,0 days 01:08:10.984000,285.153
+2023,3,Australian Grand Prix,2023_03_Australian Grand Prix,Australia,Melbourne,3,VSC,0 days 01:47:34.722000,0 days 01:49:51.267000,136.545
+2023,4,Azerbaijan Grand Prix,2023_04_Azerbaijan Grand Prix,Azerbaijan,Baku,1,SC,0 days 01:21:22.441000,0 days 01:28:42.308000,439.867
+2023,8,Canadian Grand Prix,2023_08_Canadian Grand Prix,Canada,Montréal,1,VSC,0 days 01:11:28.125000,0 days 01:12:14.311000,46.186
+2023,8,Canadian Grand Prix,2023_08_Canadian Grand Prix,Canada,Montréal,2,SC,0 days 01:17:44.509000,0 days 01:26:16.875000,512.366
+2023,9,Austrian Grand Prix,2023_09_Austrian Grand Prix,Austria,Spielberg,1,SC,0 days 01:02:55.281000,0 days 01:06:45.308000,230.027
+2023,9,Austrian Grand Prix,2023_09_Austrian Grand Prix,Austria,Spielberg,2,VSC,0 days 01:19:51.372000,0 days 01:22:10.620000,139.248
+2023,10,British Grand Prix,2023_10_British Grand Prix,Great Britain,Silverstone,1,VSC,0 days 01:51:52.838000,0 days 01:53:16.633000,83.795
+2023,10,British Grand Prix,2023_10_British Grand Prix,Great Britain,Silverstone,2,SC,0 days 01:53:16.633000,0 days 02:05:50.823000,754.19
+2023,13,Dutch Grand Prix,2023_13_Dutch Grand Prix,Netherlands,Zandvoort,1,SC,0 days 01:25:04.107000,0 days 01:35:18.487000,614.38
+2023,13,Dutch Grand Prix,2023_13_Dutch Grand Prix,Netherlands,Zandvoort,3,SC,0 days 03:13:13.226000,0 days 03:17:43.893000,270.667
+2023,15,Singapore Grand Prix,2023_15_Singapore Grand Prix,Singapore,Marina Bay,1,SC,0 days 01:35:40.282000,0 days 01:41:49.293000,369.011
+2023,15,Singapore Grand Prix,2023_15_Singapore Grand Prix,Singapore,Marina Bay,2,VSC,0 days 02:17:05.534000,0 days 02:20:43.673000,218.139
+2023,16,Japanese Grand Prix,2023_16_Japanese Grand Prix,Japan,Suzuka,1,SC,0 days 01:04:16.546000,0 days 01:12:55.099000,518.553
+2023,16,Japanese Grand Prix,2023_16_Japanese Grand Prix,Japan,Suzuka,2,VSC,0 days 01:28:32.895000,0 days 01:29:49.738000,76.843
+2023,17,Qatar Grand Prix,2023_17_Qatar Grand Prix,Qatar,Lusail,1,SC,0 days 01:03:42.880000,0 days 01:11:23.546000,460.666
+2023,19,Mexico City Grand Prix,2023_19_Mexico City Grand Prix,Mexico,Mexico City,1,VSC,0 days 01:08:04.985000,0 days 01:09:34.046000,89.061
+2023,19,Mexico City Grand Prix,2023_19_Mexico City Grand Prix,Mexico,Mexico City,3,SC,0 days 02:12:19.214000,0 days 02:13:48.634000,89.42
+2023,21,Las Vegas Grand Prix,2023_21_Las Vegas Grand Prix,United States,Las Vegas,1,VSC,0 days 00:15:46.666000,0 days 00:17:55.538000,128.872
+2023,21,Las Vegas Grand Prix,2023_21_Las Vegas Grand Prix,United States,Las Vegas,2,SC,0 days 00:19:24.896000,0 days 00:27:55.262000,510.366
+2023,21,Las Vegas Grand Prix,2023_21_Las Vegas Grand Prix,United States,Las Vegas,3,SC,0 days 01:01:22.070000,0 days 01:07:14.721000,352.651

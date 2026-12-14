@@ -1,0 +1,2 @@
+circuit,year,event,status,quality,method,pit_loss_s,sample_count,candidate_pair_count,rejected_nonpositive_count,fallback_used,warnings
+monza,2023,Italian Grand Prix,estimated,estimated,adjacent_driver_in_out_excess_over_clean_median,25.454999999999984,25,25,0,False,

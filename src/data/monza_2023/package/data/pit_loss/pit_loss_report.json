@@ -1,0 +1,294 @@
+{
+  "status": "estimated",
+  "pit_loss_s": 25.454999999999984,
+  "estimated_pit_loss_s": 25.454999999999984,
+  "quality": "estimated",
+  "method": "adjacent_driver_in_out_excess_over_clean_median",
+  "sample_count": 25,
+  "candidate_pair_count": 25,
+  "rejected_nonpositive_count": 0,
+  "samples": [
+    {
+      "driver": "ALB",
+      "in_lap": 15,
+      "out_lap": 16,
+      "in_lap_time_s": 92.301,
+      "out_lap_time_s": 107.605,
+      "baseline_lap_time_s": 86.8955,
+      "estimated_loss_s": 26.11500000000001
+    },
+    {
+      "driver": "ALO",
+      "in_lap": 21,
+      "out_lap": 22,
+      "in_lap_time_s": 92.377,
+      "out_lap_time_s": 107.272,
+      "baseline_lap_time_s": 86.929,
+      "estimated_loss_s": 25.790999999999997
+    },
+    {
+      "driver": "BOT",
+      "in_lap": 25,
+      "out_lap": 26,
+      "in_lap_time_s": 92.814,
+      "out_lap_time_s": 106.575,
+      "baseline_lap_time_s": 87.1765,
+      "estimated_loss_s": 25.036
+    },
+    {
+      "driver": "GAS",
+      "in_lap": 10,
+      "out_lap": 11,
+      "in_lap_time_s": 92.034,
+      "out_lap_time_s": 110.17,
+      "baseline_lap_time_s": 87.189,
+      "estimated_loss_s": 27.826000000000022
+    },
+    {
+      "driver": "GAS",
+      "in_lap": 31,
+      "out_lap": 32,
+      "in_lap_time_s": 92.204,
+      "out_lap_time_s": 106.72,
+      "baseline_lap_time_s": 87.189,
+      "estimated_loss_s": 24.545999999999992
+    },
+    {
+      "driver": "HAM",
+      "in_lap": 27,
+      "out_lap": 28,
+      "in_lap_time_s": 93.228,
+      "out_lap_time_s": 105.978,
+      "baseline_lap_time_s": 86.8755,
+      "estimated_loss_s": 25.454999999999984
+    },
+    {
+      "driver": "HUL",
+      "in_lap": 14,
+      "out_lap": 15,
+      "in_lap_time_s": 92.658,
+      "out_lap_time_s": 109.615,
+      "baseline_lap_time_s": 87.294,
+      "estimated_loss_s": 27.685000000000002
+    },
+    {
+      "driver": "HUL",
+      "in_lap": 39,
+      "out_lap": 40,
+      "in_lap_time_s": 92.506,
+      "out_lap_time_s": 106.37,
+      "baseline_lap_time_s": 87.294,
+      "estimated_loss_s": 24.28800000000001
+    },
+    {
+      "driver": "LAW",
+      "in_lap": 13,
+      "out_lap": 14,
+      "in_lap_time_s": 92.053,
+      "out_lap_time_s": 107.344,
+      "baseline_lap_time_s": 87.089,
+      "estimated_loss_s": 25.218999999999994
+    },
+    {
+      "driver": "LAW",
+      "in_lap": 33,
+      "out_lap": 34,
+      "in_lap_time_s": 91.843,
+      "out_lap_time_s": 106.71,
+      "baseline_lap_time_s": 87.089,
+      "estimated_loss_s": 24.375
+    },
+    {
+      "driver": "LEC",
+      "in_lap": 20,
+      "out_lap": 21,
+      "in_lap_time_s": 91.155,
+      "out_lap_time_s": 105.842,
+      "baseline_lap_time_s": 86.448,
+      "estimated_loss_s": 24.101000000000028
+    },
+    {
+      "driver": "MAG",
+      "in_lap": 12,
+      "out_lap": 13,
+      "in_lap_time_s": 93.273,
+      "out_lap_time_s": 108.424,
+      "baseline_lap_time_s": 87.384,
+      "estimated_loss_s": 26.929000000000002
+    },
+    {
+      "driver": "MAG",
+      "in_lap": 33,
+      "out_lap": 34,
+      "in_lap_time_s": 93.158,
+      "out_lap_time_s": 107.333,
+      "baseline_lap_time_s": 87.384,
+      "estimated_loss_s": 25.722999999999985
+    },
+    {
+      "driver": "NOR",
+      "in_lap": 22,
+      "out_lap": 23,
+      "in_lap_time_s": 91.647,
+      "out_lap_time_s": 106.282,
+      "baseline_lap_time_s": 86.9665,
+      "estimated_loss_s": 23.99600000000001
+    },
+    {
+      "driver": "OCO",
+      "in_lap": 24,
+      "out_lap": 25,
+      "in_lap_time_s": 93.499,
+      "out_lap_time_s": 107.378,
+      "baseline_lap_time_s": 87.582,
+      "estimated_loss_s": 25.713000000000022
+    },
+    {
+      "driver": "PER",
+      "in_lap": 21,
+      "out_lap": 22,
+      "in_lap_time_s": 90.934,
+      "out_lap_time_s": 105.228,
+      "baseline_lap_time_s": 86.329,
+      "estimated_loss_s": 23.50399999999999
+    },
+    {
+      "driver": "PIA",
+      "in_lap": 23,
+      "out_lap": 24,
+      "in_lap_time_s": 91.866,
+      "out_lap_time_s": 106.854,
+      "baseline_lap_time_s": 86.862,
+      "estimated_loss_s": 24.99600000000001
+    },
+    {
+      "driver": "PIA",
+      "in_lap": 41,
+      "out_lap": 42,
+      "in_lap_time_s": 94.52,
+      "out_lap_time_s": 113.593,
+      "baseline_lap_time_s": 86.862,
+      "estimated_loss_s": 34.38900000000001
+    },
+    {
+      "driver": "RUS",
+      "in_lap": 19,
+      "out_lap": 20,
+      "in_lap_time_s": 91.885,
+      "out_lap_time_s": 105.31,
+      "baseline_lap_time_s": 86.41,
+      "estimated_loss_s": 24.375
+    },
+    {
+      "driver": "SAI",
+      "in_lap": 19,
+      "out_lap": 20,
+      "in_lap_time_s": 91.912,
+      "out_lap_time_s": 106.762,
+      "baseline_lap_time_s": 86.224,
+      "estimated_loss_s": 26.226
+    },
+    {
+      "driver": "SAR",
+      "in_lap": 14,
+      "out_lap": 15,
+      "in_lap_time_s": 93.074,
+      "out_lap_time_s": 107.389,
+      "baseline_lap_time_s": 87.2925,
+      "estimated_loss_s": 25.877999999999986
+    },
+    {
+      "driver": "STR",
+      "in_lap": 20,
+      "out_lap": 21,
+      "in_lap_time_s": 93.026,
+      "out_lap_time_s": 108.851,
+      "baseline_lap_time_s": 87.34,
+      "estimated_loss_s": 27.197000000000003
+    },
+    {
+      "driver": "VER",
+      "in_lap": 20,
+      "out_lap": 21,
+      "in_lap_time_s": 90.849,
+      "out_lap_time_s": 105.66,
+      "baseline_lap_time_s": 86.02199999999999,
+      "estimated_loss_s": 24.465000000000032
+    },
+    {
+      "driver": "ZHO",
+      "in_lap": 11,
+      "out_lap": 12,
+      "in_lap_time_s": 92.187,
+      "out_lap_time_s": 107.237,
+      "baseline_lap_time_s": 87.153,
+      "estimated_loss_s": 25.117999999999967
+    },
+    {
+      "driver": "ZHO",
+      "in_lap": 33,
+      "out_lap": 34,
+      "in_lap_time_s": 92.052,
+      "out_lap_time_s": 107.962,
+      "baseline_lap_time_s": 87.153,
+      "estimated_loss_s": 25.708
+    }
+  ],
+  "warnings": [],
+  "fallback_used": false,
+  "provenance": {
+    "source": "fastf1://2023/Italian%20Grand%20Prix/R",
+    "quality": "telemetry_derived",
+    "provider": "FastF1",
+    "provider_version": "3.10.0",
+    "data_kind": "race_lap_timing",
+    "table_checksum_sha256": "e9fe1e7b89bb28aeb9637656e94dc8dffc1c216b1b02c6a2c2a3b39c6cdc66d2",
+    "selection": {},
+    "assumptions": [
+      "Timing/telemetry data is not a tyre-model fit or verified track centerline.",
+      "Raw provider channels/units are retained; no coordinate calibration is inferred."
+    ],
+    "license": "Provider/source terms must be checked for the intended use."
+  },
+  "assumptions": [
+    "Paired in/out laps must be adjacent and from the same driver.",
+    "Baseline is the median retained clean lap of that driver, not a causal counterfactual.",
+    "Tyre pace, fuel, traffic, weather and race evolution may bias this uncalibrated proxy.",
+    "No clipping or fixed pit-loss constant is inferred from missing evidence."
+  ],
+  "baseline_cleaning_report": {
+    "input_count": 957,
+    "output_count": 864,
+    "status": "cleaned",
+    "checks": {
+      "green_track": "applied_exact_green_only",
+      "non_pit": "applied",
+      "IsAccurate": "applied",
+      "Deleted": "applied",
+      "duplicate_driver_lap": "applied_keep_first",
+      "outlier": {
+        "method": "upper_group_median_ratio",
+        "groups": [
+          "Driver",
+          "Compound"
+        ]
+      }
+    },
+    "excluded_counts": {
+      "non_green_or_unknown_status": 0,
+      "PitInTime": 26,
+      "PitOutTime": 25,
+      "IsAccurate": 28,
+      "Deleted": 14,
+      "invalid_lap_time": 0,
+      "unknown_or_non_dry_compound": 0,
+      "invalid_tyre_life": 0,
+      "invalid_lap_number": 0,
+      "duplicate_driver_lap": 0,
+      "above_group_median_cutoff": 0
+    },
+    "warnings": [],
+    "outlier_ratio": 1.07,
+    "time_unit": "seconds"
+  }
+}

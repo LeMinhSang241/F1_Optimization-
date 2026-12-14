@@ -1,0 +1,2 @@
+circuit,year,event,status,quality,method,pit_loss_s,sample_count,candidate_pair_count,rejected_nonpositive_count,fallback_used,warnings
+barcelona,2023,Spanish Grand Prix,estimated,estimated,adjacent_driver_in_out_excess_over_clean_median,24.236999999999995,43,43,0,False,
