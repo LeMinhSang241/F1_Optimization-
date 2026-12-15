@@ -30,10 +30,10 @@
 - [x] Viết test (`results.test.ts`, `tests/test_plots_monte_carlo.py`), check `npm test` + `npm run build`, chụp ảnh UI 300 DPI + xuất hình vector cho Thông. *(Hoàn thành ở `a132528`/`5d36f3b` tại `output/v2/khang_charts/`; tùy chọn thêm: nối `daga_v2`/`beam` vào dropdown UI khi cần demo trên web.)*
 
 ## 5. Nguyễn Minh Quốc (Related Work, Chuẩn Tạp chí & QA Bản thảo)
-- [ ] Viết trọn vẹn mục **Related Work** theo hướng Giao thông/Vận trù học kèm **Bảng ma trận so sánh** công trình của nhóm với các nghiên cứu nền tảng & gần đây.
-- [ ] Mở rộng `refs.bib` lên **35–45 bài Q1/Q2 kiểm chứng 100% DOI** (ưu tiên 2020–2026: *TR Part C/E*, *IEEE TITS*, *Transportmetrica*, *JORS*, *ASOC*, *ESWA*).
-- [ ] Rà Author Guidelines tạp chí mục tiêu để chuẩn hóa template `main.tex`, soạn **Highlights**, **Graphical Abstract**, **Cover Letter** & gợi ý Reviewers.
-- [ ] QA độc lập toàn bài: đối chiếu 100% số liệu `main.tex` với CSV `v2`, check đồng nhất ký hiệu, chạy `scripts/check_report_structure.py` và kiểm biên dịch sạch trên Overleaf.
+- [x] Viết trọn vẹn mục **Related Work** theo hướng Giao thông/Vận trù học kèm **Bảng ma trận so sánh** công trình của nhóm với các nghiên cứu nền tảng & gần đây.
+- [x] Mở rộng `refs.bib` lên **35–45 bài Q1/Q2 kiểm chứng 100% DOI** (ưu tiên 2020–2026: *TR Part C/E*, *IEEE TITS*, *Transportmetrica*, *JORS*, *ASOC*, *ESWA*).
+- [x] Rà Author Guidelines tạp chí mục tiêu để chuẩn hóa template `main.tex`, soạn **Highlights**, **Graphical Abstract**, **Cover Letter** & gợi ý Reviewers.
+- [x] QA độc lập toàn bài: đối chiếu 100% số liệu `main.tex` với CSV `v2`, check đồng nhất ký hiệu, chạy `scripts/check_report_structure.py` và kiểm biên dịch sạch trên Overleaf.
 
 ## Done trước khi nộp
 - [ ] Toàn bộ `pytest` + `npm test` + `npm run build` xanh; `v1` nguyên vẹn, `v2` đủ ledger/SHA256.
